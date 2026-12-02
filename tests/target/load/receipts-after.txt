@@ -1,0 +1,5 @@
+Saved example events. These times come from the test data.
+CPU load: 1 distinct trip, 20 ms pickup to trip, 6 ms trip to breaker acknowledgement
+Page traffic: 1 distinct trip, 30 ms pickup to trip, 10 ms trip to breaker acknowledgement
+After relay restart: 1 distinct trip, 30 ms pickup to trip, 5 ms trip to breaker acknowledgement
+PASS: rejects wrong and reused sequences and counts repeated trips once
