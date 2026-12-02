@@ -25,3 +25,10 @@ exit 127
 Second cards
 bash: /mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/scripts/run-two-guests.sh: No such file or directory
 exit 127
+
+First exchange before the server log fix
+Connecting to 127.0.0.1:22262
+Connected
+read float value: 0.198669
+| T0 | Start a fresh server and read its model | FAIL |
+| T2 | Read a measurement and receive a report | FAIL |

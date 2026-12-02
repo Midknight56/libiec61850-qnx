@@ -1,0 +1,13 @@
+diff --git a/examples/server_example_basic_io/server_example_basic_io.c b/examples/server_example_basic_io/server_example_basic_io.c
+index 850a2d9..2d9f6aa 100644
+--- a/examples/server_example_basic_io/server_example_basic_io.c
++++ b/examples/server_example_basic_io/server_example_basic_io.c
+@@ -82,7 +82,7 @@ rcbEventHandler(void* parameter, ReportControlBlock* rcb, ClientConnection conne
+ 
+     if ((event == RCB_EVENT_SET_PARAMETER) || (event == RCB_EVENT_GET_PARAMETER))
+     {
+-        printf("  param:  %s\n", parameterName);
++        printf("  param:  %s\n", parameterName ? parameterName : "(all)");
+         printf("  result: %i\n", serviceError);
+     }
+ 
