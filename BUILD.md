@@ -13,4 +13,14 @@
 2. `source ~/qnx800/qnxsdp-env.sh`
 3. `./scripts/build.sh`
 4. `./scripts/run-qemu.sh <path to the quick start image's output folder>`
-5. `./scripts/gate.sh`
+5. Install tshark 4.2.3 or newer on the host. Test T3 uses it to decode the GOOSE messages, and the 4.2.2 that
+   Ubuntu 24.04 ships stops after the first fields (fixed in 4.2.3). The Wireshark team's own package source, linked
+   from https://www.wireshark.org/download.html, has a fixed version:
+   ```bash
+   sudo add-apt-repository ppa:wireshark-dev/stable
+   sudo apt update
+   sudo apt install tshark
+   tshark --version
+   ```
+   To use another copy, set `TSHARK` to its path.
+6. `./scripts/gate.sh`
