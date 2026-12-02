@@ -1,0 +1,21 @@
+Session 1
+PASS: connected
+PASS: read simpleIOGenericIO/GGIO1.AnIn1.mag.f = 0.295520
+PASS: subscribed and received simpleIOGenericIO/LLN0.RP.EventsRCB01
+PASS: disconnected
+Session 2
+PASS: connected
+PASS: read simpleIOGenericIO/GGIO1.AnIn2.mag.f = 0.985450
+PASS: subscribed and received simpleIOGenericIO/LLN0.RP.EventsRCB01
+PASS: disconnected
+PASS: idle socket timeout
+PASS: socket ready and byte read
+PASS: signal preserves the socket timeout
+PASS: semaphore waits for the worker post after a signal
+PASS: worker created, signalled and joined
+PASS: wall clock milliseconds match the Unix clock
+PASS: wall clock nanoseconds match the Unix clock
+PASS: wall clock setter reports denied permission
+PASS: monotonic milliseconds use the monotonic clock
+PASS: monotonic nanoseconds use the monotonic clock
+PASS: two client sessions, sockets, worker and clocks
