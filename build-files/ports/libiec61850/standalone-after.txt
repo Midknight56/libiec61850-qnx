@@ -1,0 +1,17 @@
+PASS: isolated port built both x86_64 libraries
+PASS: port patches, hardware support and toolchain match the repository
+PASS: pinned source built and staged static and shared libraries for both CPUs
+PASS: standalone check rejects an edited toolchain copy
+
+| Test | Check | Result |
+| --- | --- | --- |
+| T1 | Build before and after the port | PASS |
+| T0 | Start a fresh server and read its model | PASS |
+| T2 | Check transport, worker threads and time calls | PASS |
+| T3 | Exchange and decode raw frames | PASS |
+| T4 | Build and exercise the example set | PASS |
+| T5 | Check relay settings and fault rules | PASS |
+| T6 | Receive all planted trips and stay quiet without faults | RED (planned) |
+| T7 | Deliver trips during load and restart | RED (planned) |
+| T8 | Check the page and settings helper | PASS |
+PASS: Linux client read the guest measurement and received its report

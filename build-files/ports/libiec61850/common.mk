@@ -1,4 +1,4 @@
-ROOT := $(abspath ../../../..)
+PORT_DIR := $(abspath ..)
 FOUNDATION_WORK ?= $(HOME)/lane5/l5-12-h
 BUILD_JOBS ?= 2
 RECIPE_WORK := $(abspath $(FOUNDATION_WORK))/recipe
@@ -9,9 +9,9 @@ STAGE ?= $(BUILD)/stage
 .PHONY: all install
 all:
 	@mkdir -p "$(RECIPE_WORK)"
-	flock "$(RECIPE_WORK)/source.lock" bash "$(ROOT)/scripts/fetch-upstream.sh" "$(SOURCE)"
+	flock "$(RECIPE_WORK)/source.lock" bash "$(PORT_DIR)/fetch-upstream.sh" "$(SOURCE)"
 	flock -s "$(RECIPE_WORK)/source.lock" cmake -S "$(SOURCE)" -B "$(BUILD)" -G Ninja \
-		-DCMAKE_TOOLCHAIN_FILE="$(ROOT)/cmake/qnx.toolchain.cmake" \
+		-DCMAKE_TOOLCHAIN_FILE="$(PORT_DIR)/cmake/qnx.toolchain.cmake" \
 		-DQNX_ARCH="$(RECIPE_CPU)" -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF \
 		-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local
 	flock -s "$(RECIPE_WORK)/source.lock" cmake --build "$(BUILD)" --parallel "$(BUILD_JOBS)"

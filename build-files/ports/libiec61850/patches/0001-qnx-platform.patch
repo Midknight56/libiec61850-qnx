@@ -1,0 +1,95 @@
+diff --git a/hal/CMakeLists.txt b/hal/CMakeLists.txt
+index 9742bec..856b83b 100644
+--- a/hal/CMakeLists.txt
++++ b/hal/CMakeLists.txt
+@@ -100,6 +100,15 @@ IF(APPLE)
+ set (libhal_SRCS
+     ${libhal_macos_SRCS}
+ )
++ELSEIF(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++set(libhal_SRCS
++    ${CMAKE_CURRENT_LIST_DIR}/qnx/socket_qnx.c
++    ${CMAKE_CURRENT_LIST_DIR}/qnx/ethernet_qnx.c
++    ${CMAKE_CURRENT_LIST_DIR}/qnx/thread_qnx.c
++    ${CMAKE_CURRENT_LIST_DIR}/filesystem/linux/file_provider_linux.c
++    ${CMAKE_CURRENT_LIST_DIR}/time/unix/time.c
++    ${CMAKE_CURRENT_LIST_DIR}/memory/lib_memory.c
++)
+ ELSEIF(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
+ set (libhal_SRCS
+     ${libhal_bsd_SRCS}
+@@ -187,12 +196,15 @@ SET_TARGET_PROPERTIES(hal-shared PROPERTIES
+   COMPILE_FLAGS "-fPIC"
+ )
+ 
+-IF(UNIX)
++IF(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++    target_link_libraries(hal socket)
++    target_link_libraries(hal-shared socket)
++ELSEIF(UNIX)
+     target_link_libraries (hal
+         -lpthread
+         -lrt
+     )
+-ENDIF(UNIX)
++ENDIF()
+ 
+ IF(CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+   target_link_libraries(hal mbedcrypto mbedx509 mbedtls)
+diff --git a/hal/filesystem/linux/file_provider_linux.c b/hal/filesystem/linux/file_provider_linux.c
+index d37a7db..2798dd3 100644
+--- a/hal/filesystem/linux/file_provider_linux.c
++++ b/hal/filesystem/linux/file_provider_linux.c
+@@ -30,6 +30,10 @@
+ #include <sys/stat.h>
+ #include <unistd.h>
+ 
++#ifdef __QNXNTO__
++#include <fcntl.h>
++#endif
++
+ #include "hal_filesystem.h"
+ #include "lib_memory.h"
+ 
+@@ -132,10 +136,16 @@ FileSystem_readDirectory(DirectoryHandle directory, bool* isDirectory)
+             return FileSystem_readDirectory(directory, isDirectory);
+         else {
+             if (isDirectory != NULL) {
++#ifdef __QNXNTO__
++                struct stat entry;
++                *isDirectory = fstatat(dirfd(directory->handle), dir->d_name, &entry, AT_SYMLINK_NOFOLLOW) == 0
++                    && S_ISDIR(entry.st_mode);
++#else
+                 if (dir->d_type == DT_DIR)
+                     *isDirectory = true;
+                 else
+                     *isDirectory = false;
++#endif
+             }
+ 
+             return dir->d_name;
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 81fa20d..abc93ff 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -358,7 +358,10 @@ target_link_libraries(iec61850
+ 	hal
+ )
+ 
+-IF(UNIX)
++IF(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++    target_link_libraries(iec61850 m)
++    target_link_libraries(iec61850-shared m)
++ELSEIF(UNIX)
+   IF (NOT APPLE)
+     IF (CONFIG_SYSTEM_HAS_CLOCK_GETTIME)
+         target_link_libraries (iec61850
+@@ -378,7 +381,7 @@ IF(UNIX)
+             -lm
+         )
+   ENDIF(NOT APPLE)
+-ENDIF(UNIX)
++ENDIF()
+ IF(MINGW)
+   target_link_libraries(iec61850-shared ws2_32 iphlpapi bcrypt)
+   target_link_libraries(iec61850 ws2_32 iphlpapi)

@@ -1,23 +1,34 @@
 # libiec61850 port recipe
 
-Run these commands in Ubuntu from the root of the entry. Load the QNX 8.0
-development kit first. The recipe uses the same source pin and port patches as
-the main build. It builds static and shared libraries for x86_64 and AArch64.
-Builds use CMake and Ninja. The recipe check also uses readelf from binutils.
+Run these commands in Ubuntu from this port folder. The whole folder can be
+copied to another checkout. The recipe fetches libiec61850 at tag `v1.6.2.1`
+and checks commit `6e7a603c771d6124cd3cafea7ec38b7e0f2e7aaf` before applying
+the patches in this folder. It builds static and shared libraries for x86_64
+and AArch64. Builds use the QNX 8.0 development kit, CMake and Ninja. The
+recipe check also uses readelf from binutils.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
 export FOUNDATION_WORK=~/lane5/l5-12-h
-make -C build-files/ports/libiec61850
-bash build-files/ports/libiec61850/test.sh
-make -C build-files/ports/libiec61850 install
+make
+bash test.sh
+make install
 ```
 
 The source and build outputs live under `$FOUNDATION_WORK/recipe`. Install
 stages files under `recipe/<cpu>/stage/usr/local` for each CPU. The SDK stays
 untouched. Run make inside either CPU folder to build that target alone.
 
-## Run the gate
+## Check from the entry repository
+
+Run these commands from the root of the entry with the development kit loaded.
+The first check builds from a temporary copy of this port alone and compares
+the port patches, hardware support files and toolchain file with the entry
+copies.
+
+```bash
+bash build-files/ports/libiec61850/check-standalone.sh
+```
 
 T3 needs tshark 4.2.3 or newer to decode GOOSE fields. Set `TSHARK` to a
 compatible executable if one is already available. On Ubuntu 24.04 you can
