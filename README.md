@@ -18,7 +18,7 @@ Protection engineers need to see whether a report reaches a client and a trip re
 
 ## Run it
 
-From the root of a fresh copy, use a host set up as described in [BUILD.md](BUILD.md). It needs the QNX 8.0 kit and image, the guest manager `qvm`, a browser that runs without a window, and `tshark` 4.2.3 or newer to decode the capture. The recorded decoder version is 4.6.9. [Kit record](evidence/first-checks/12-C1-C2.md), [decoder notes](evidence/first-checks/12-C3-C4.md), [decoder run](evidence/gate-2026-12-02.txt).
+From the root of a fresh copy, use a host set up as described in [BUILD.md](BUILD.md). It needs the QNX 8.0 kit and image, the guest manager [tools/qvm](tools/qvm) from this repository, a browser that runs without a window, and `tshark` 4.2.3 or newer to decode the capture. The recorded decoder version is 4.6.9. [Kit record](evidence/first-checks/12-C1-C2.md), [decoder notes](evidence/first-checks/12-C3-C4.md), [decoder run](evidence/gate-2026-12-02.txt).
 
 ```bash
 source "$HOME/qnx800/qnxsdp-env.sh"

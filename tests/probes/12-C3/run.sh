@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Use this repository's own guest manager first.
+PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 
 probe=$(cd -- "$(dirname -- "$0")" && pwd)
 build=$HOME/lane5/l5-sol-d/build/examples

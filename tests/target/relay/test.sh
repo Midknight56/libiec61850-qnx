@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -eo pipefail
+# Use this repository's own guest manager first.
+PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 trap 'echo "T6 stopped at line $LINENO with status $?" >&2' ERR
 
 here=$(cd -- "$(dirname -- "$0")" && pwd)

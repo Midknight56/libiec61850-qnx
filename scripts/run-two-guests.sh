@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Use this repository's own guest manager first.
+PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/tools:$PATH"
 # Also supplies guest start and cleanup functions to skeleton.sh.
 set -euo pipefail
 
