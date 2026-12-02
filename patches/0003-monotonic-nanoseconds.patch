@@ -1,0 +1,12 @@
+diff --git a/hal/time/unix/time.c b/hal/time/unix/time.c
+--- a/hal/time/unix/time.c
++++ b/hal/time/unix/time.c
+@@ -70,7 +70,7 @@ Hal_getMonotonicTimeInNs()
+     uint64_t nsTime = 0;
+ 
+     struct timespec ts;
+ 
+-    if (clock_gettime(CLOCK_REALTIME, &ts) == 0)
++    if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0)
+     {
+         nsTime = ts.tv_sec * 1000000000UL;

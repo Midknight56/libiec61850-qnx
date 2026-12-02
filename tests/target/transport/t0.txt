@@ -1,0 +1,9 @@
+Connecting to 127.0.0.1:22992
+Connected
+read float value: 0.783327
+RptEna = 0
+received report for simpleIOGenericIO/LLN0.RP.EventsRCB01
+  GGIO1.SPCSO0.stVal: 0 (included for reason 16)
+  GGIO1.SPCSO1.stVal: 0 (included for reason 16)
+  GGIO1.SPCSO2.stVal: 0 (included for reason 16)
+PASS: Linux client read the guest measurement and received its report

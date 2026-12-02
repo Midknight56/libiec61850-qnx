@@ -12,6 +12,7 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <stdio.h>
@@ -27,6 +28,7 @@
 #include <signal.h>
 
 #include "hal_thread.h"
+#include "hal_time.h"
 #include "lib_memory.h"
 #include "linked_list.h"
 
@@ -155,22 +157,33 @@ Handleset_waitReady(HandleSet self, unsigned int timeoutMs)
         self->pollfdIsUpdated = true;
     }
 
-    if (self->fds && self->nfds > 0)
-    {
-        int result = poll(self->fds, self->nfds, timeoutMs);
+    if (self->fds == NULL || self->nfds == 0)
+        return 0;
 
-        if (result == -1)
+    uint64_t deadline = Hal_getMonotonicTimeInMs() + timeoutMs;
+
+    for (;;)
+    {
+        int waitMs = timeoutMs > INT_MAX ? INT_MAX : (int)timeoutMs;
+        int result = poll(self->fds, self->nfds, waitMs);
+
+        if (result > 0 || (result == 0 && timeoutMs <= INT_MAX))
+            return result;
+
+        if (result < 0 && errno != EINTR)
         {
             if (DEBUG_SOCKET)
                 printf("SOCKET: poll error (errno: %i)\n", errno);
+
+            return result;
         }
 
-        return result;
-    }
-    else
-    {
-        /* there is no socket to wait for */
-        return 0;
+        /* Keep the original deadline after a signal. */
+        uint64_t now = Hal_getMonotonicTimeInMs();
+        if (now >= deadline)
+            return 0;
+
+        timeoutMs = (unsigned int)(deadline - now);
     }
 }
 

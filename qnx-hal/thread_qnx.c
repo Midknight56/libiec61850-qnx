@@ -8,6 +8,7 @@
  * for libiec61850, libmms, and lib60870.
  */
 
+#include <errno.h>
 #include <pthread.h>
 #include <semaphore.h>
 #include <unistd.h>
@@ -36,7 +37,10 @@ Semaphore_create(int initialValue)
 void
 Semaphore_wait(Semaphore self)
 {
-    sem_wait((sem_t*) self);
+    while (sem_wait((sem_t*) self) == -1 && errno == EINTR)
+    {
+        /* Wait until a post can be consumed. */
+    }
 }
 
 void
