@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-import signal
+import select
 import subprocess
 import sys
 import tempfile
@@ -56,14 +56,14 @@ class Browser:
         browser_in, self.send = os.pipe()
         self.read, browser_out = os.pipe()
         self.process = subprocess.Popen(
-            ["bash", "-c", 'eval "exec 3<&$1 4>&$2"; shift 2; exec "$@"',
+            ["bash", "-c", 'exec 3<&"$1" 4>&"$2"; shift 2; exec "$@"',
              "chrome", str(browser_in), str(browser_out), chrome,
-             "--remote-debugging-pipe", "--disable-gpu", f"--user-data-dir={profile}"],
+             "--headless", "--remote-debugging-pipe", "--disable-gpu",
+             f"--user-data-dir={profile}"],
             pass_fds=(browser_in, browser_out), stderr=subprocess.DEVNULL,
         )
         os.close(browser_in)
         os.close(browser_out)
-        self.messages = os.fdopen(self.read, "rb")
         self.buffer = bytearray()
         self.request = 0
 
@@ -72,7 +72,7 @@ class Browser:
 
     def __exit__(self, *exc):
         os.close(self.send)
-        self.messages.close()
+        os.close(self.read)
         self.process.terminate()
         self.process.wait(timeout=10)
 
@@ -84,7 +84,9 @@ class Browser:
         os.write(self.send, json.dumps(message).encode() + b"\0")
         while True:
             while b"\0" not in self.buffer:
-                chunk = self.messages.read1(65536)
+                if not select.select([self.read], [], [], 5)[0]:
+                    raise TimeoutError(f"Browser did not reply to {method}")
+                chunk = os.read(self.read, 65536)
                 if not chunk:
                     raise RuntimeError("Browser closed its control pipe")
                 self.buffer.extend(chunk)
@@ -104,47 +106,44 @@ def until(read, check):
     raise AssertionError(value)
 
 
-def browser_check(chrome, scratch, url, finish_line, state=None):
-    signal.alarm(30)
-    try:
-        with Browser(chrome, scratch / "chrome") as browser:
-            target = browser.call("Target.createTarget", {"url": url})["targetId"]
-            session = browser.call("Target.attachToTarget", {
-                "targetId": target, "flatten": True,
-            })["sessionId"]
+def browser_check(chrome, scratch, url, finish_line, reject=None):
+    with Browser(chrome, scratch / "chrome") as browser:
+        target = browser.call("Target.createTarget", {"url": url})["targetId"]
+        session = browser.call("Target.attachToTarget", {
+            "targetId": target, "flatten": True,
+        })["sessionId"]
 
-            def read_page():
-                result = browser.call("Runtime.evaluate", {
-                    "expression": """({
-                        rows: [...document.querySelectorAll('#events tbody tr')]
-                              .map(row => [...row.cells].map(cell => cell.textContent)),
-                        equipment: ['source', 'breaker', 'line'].map(id =>
-                            document.getElementById(id)?.innerText),
-                        settings: document.getElementById('accepted')?.innerText,
-                        result: document.getElementById('settings-result')?.innerText
-                    })""",
-                    "returnByValue": True,
-                }, session)
-                return result["result"].get("value")
+        def read_page():
+            result = browser.call("Runtime.evaluate", {
+                "expression": """({
+                    rows: [...document.querySelectorAll('#events tbody tr')]
+                          .map(row => [...row.cells].map(cell => cell.textContent)),
+                    equipment: ['source', 'breaker', 'line'].map(id =>
+                        document.getElementById(id)?.innerText),
+                    settings: document.getElementById('accepted')?.innerText,
+                    result: document.getElementById('settings-result')?.innerText
+                })""",
+                "returnByValue": True,
+            }, session)
+            return result["result"].get("value")
 
-            rows = [["1", "1000 ms", "Pickup", "600 A"], ["1", "1100 ms", "Trip", "625.5 A"]]
-            page = until(read_page, lambda value: value and value["rows"] == rows)
-            assert page["equipment"] == ["Source\nSimulated current", "Breaker\nClosed", "Line\nTrip sent"], page
-            if state is not None:
-                assert page["settings"].strip() == GOOD.decode().strip(), page
-                (state / "result.txt").write_text("Rejected\nRELAY_ERR_FORMAT\n")
-                page = until(read_page, lambda value: "RELAY_ERR_FORMAT" in value["result"])
-                assert page["settings"].strip() == GOOD.decode().strip(), page
-            finish_line()
-            rows.append(["1", "1104 ms", "Breaker open", "625.5 A"])
-            page = until(read_page, lambda value: value["rows"] == rows)
-            assert page["equipment"] == ["Source\nSimulated current", "Breaker\nOpen", "Line\nIsolated"], page
-            print("PASS: headless page shows pickup, trip and breaker open in order with A and ms")
-            print("PASS: breaker stays closed until the acknowledgement newline arrives")
-            if state is not None:
-                print("PASS: page shows checker rejection and keeps accepted settings visible")
-    finally:
-        signal.alarm(0)
+        rows = [["1", "1000 ms", "Pickup", "600 A"], ["1", "1100 ms", "Trip", "625.5 A"]]
+        page = until(read_page, lambda value: value and value["rows"] == rows)
+        assert page["equipment"] == ["Source\nSimulated current", "Breaker\nClosed", "Line\nTrip sent"], page
+        if reject is not None:
+            expected = GOOD.decode().strip()
+            until(read_page, lambda value: (value["settings"] or "").strip() == expected)
+            reject()
+            page = until(read_page, lambda value: "RELAY_ERR_FORMAT" in value["result"])
+            assert page["settings"].strip() == expected, page
+        finish_line()
+        rows.append(["1", "1104 ms", "Breaker open", "625.5 A"])
+        page = until(read_page, lambda value: value["rows"] == rows)
+        assert page["equipment"] == ["Source\nSimulated current", "Breaker\nOpen", "Line\nIsolated"], page
+        print("PASS: headless page shows pickup, trip and breaker open in order with A and ms")
+        print("PASS: breaker stays closed until the acknowledgement newline arrives")
+        if reject is not None:
+            print("PASS: page shows checker rejection and keeps accepted settings visible")
 
 
 def host_page(root, work, scratch, chrome):
@@ -168,7 +167,12 @@ def host_page(root, work, scratch, chrome):
             def finish():
                 with log.open("ab") as stream:
                     stream.write(b"\n")
-            browser_check(chrome, scratch, url, finish, state)
+
+            def reject():
+                result = run_helper(root, work, state, REJECTED[2][0])
+                assert result.returncode == 1, result.stderr
+
+            browser_check(chrome, scratch, url, finish, reject)
         finally:
             server.terminate()
             server.wait(timeout=5)
@@ -180,9 +184,19 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("--chrome", type=Path)
     parser.add_argument("--settings", action="store_true")
+    parser.add_argument("--guest-port", type=int)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir=args.work) as folder:
         if args.settings:
             test_settings(args.root, args.work, Path(folder))
+        elif args.guest_port is not None:
+            def finish_guest_line():
+                subprocess.run(
+                    ["qvm", "ssh", "l5-12-g-1", "echo >> /tmp/relay-page/events.jsonl"],
+                    check=True, timeout=10,
+                )
+
+            browser_check(args.chrome, Path(folder),
+                          f"http://127.0.0.1:{args.guest_port}/", finish_guest_line)
         else:
             host_page(args.root, args.work, Path(folder), args.chrome)
