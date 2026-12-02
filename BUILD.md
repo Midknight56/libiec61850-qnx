@@ -3,19 +3,20 @@
 | Item | Value |
 | --- | --- |
 | QNX version | QNX Software Development Platform 8.0 (free QNX Everywhere licence) |
-| Target | QEMU, x86_64, the QNX 8.0 quick start image __QSTI_VERSION__ __ALSO__ |
+| Target | QEMU, x86_64, the QNX 8.0 Quick Start Target Image |
 | Toolchain | qcc (`ntox86_64`), from the SDP |
 | Host | Ubuntu 22.04 or 24.04 (WSL2 works) |
 
 ## Steps
 
-1. Install SDP 8.0 and the quick start image for QEMU with the QNX Software Center.
-2. `source ~/qnx800/qnxsdp-env.sh`
-3. `./scripts/build.sh`
-4. `./scripts/run-qemu.sh <path to the quick start image's output folder>`
-5. Install tshark 4.2.3 or newer on the host. Test T3 uses it to decode the GOOSE messages, and the 4.2.2 that
-   Ubuntu 24.04 ships stops after the first fields (fixed in 4.2.3). The Wireshark team's own package source, linked
-   from https://www.wireshark.org/download.html, has a fixed version:
+1. Install SDP 8.0 and the Quick Start Target Image for QEMU with the QNX Software Center.
+2. Use a host with hardware virtualization and the `qvm` guest manager on `PATH`. That manager is provided by the test host. It reads `disk-qemu` and `ifs.bin` from `$HOME/qsti/qemu/output` by default. Set `QVM_IMG` to the image output folder if you installed it elsewhere.
+3. Install the host build and test packages. The scripts fetch the source into the work folder.
+   ```bash
+   sudo apt install build-essential binutils cmake ninja-build git curl python3 openssh-client sshpass qemu-system-x86 qemu-utils software-properties-common
+   ```
+4. Install a browser that can run without a window for the page check. The check looks for `$HOME/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell`. Set `CHROME` to the full executable path for another install.
+5. Install tshark 4.2.3 or newer to decode the GOOSE frames. See the [download page](https://www.wireshark.org/download.html) for the Ubuntu package source.
    ```bash
    sudo add-apt-repository ppa:wireshark-dev/stable
    sudo apt update
@@ -23,4 +24,14 @@
    tshark --version
    ```
    To use another copy, set `TSHARK` to its path.
-6. `./scripts/gate.sh`
+6. From the root of a fresh copy, run the full check. It builds the code and starts and stops its own guests.
+   ```bash
+   source "$HOME/qnx800/qnxsdp-env.sh"
+   FOUNDATION_WORK=$(mktemp -d "$HOME/iec61850.XXXXXX") || exit 1
+   export FOUNDATION_WORK
+   export GUEST_PREFIX="iec61850-$$"
+   bash scripts/gate.sh
+   ```
+   The script prints the check table and the path to its logs under `FOUNDATION_WORK`.
+
+For the guided lab with manual guest setup, see the [lab guide](codelab/markdown/iec61850-first-device/iec61850-first-device.md).
