@@ -1,0 +1,100 @@
+diff --git a/hal/CMakeLists.txt b/hal/CMakeLists.txt
+index 9742bec..3dab606 100644
+--- a/hal/CMakeLists.txt
++++ b/hal/CMakeLists.txt
+@@ -100,7 +100,7 @@ IF(APPLE)
+ set (libhal_SRCS
+     ${libhal_macos_SRCS}
+ )
+-ELSEIF(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
++ELSEIF(CMAKE_SYSTEM_NAME STREQUAL "QNX" OR CMAKE_SYSTEM_NAME MATCHES "FreeBSD")
+ set (libhal_SRCS
+     ${libhal_bsd_SRCS}
+ )
+@@ -187,12 +187,15 @@ SET_TARGET_PROPERTIES(hal-shared PROPERTIES
+   COMPILE_FLAGS "-fPIC"
+ )
+
+-IF(UNIX)
++IF(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++    target_link_libraries(hal socket)
++    target_link_libraries(hal-shared socket)
++ELSEIF(UNIX)
+     target_link_libraries (hal
+         -lpthread
+         -lrt
+     )
+-ENDIF(UNIX)
++ENDIF()
+
+ IF(CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+   target_link_libraries(hal mbedcrypto mbedx509 mbedtls)
+diff --git a/hal/filesystem/linux/file_provider_linux.c b/hal/filesystem/linux/file_provider_linux.c
+index d37a7db..2798dd3 100644
+--- a/hal/filesystem/linux/file_provider_linux.c
++++ b/hal/filesystem/linux/file_provider_linux.c
+@@ -30,6 +30,10 @@
+ #include <sys/stat.h>
+ #include <unistd.h>
+
++#ifdef __QNXNTO__
++#include <fcntl.h>
++#endif
++
+ #include "hal_filesystem.h"
+ #include "lib_memory.h"
+
+@@ -132,10 +136,16 @@ FileSystem_readDirectory(DirectoryHandle directory, bool* isDirectory)
+             return FileSystem_readDirectory(directory, isDirectory);
+         else {
+             if (isDirectory != NULL) {
++#ifdef __QNXNTO__
++                struct stat entry;
++                *isDirectory = fstatat(dirfd(directory->handle), dir->d_name, &entry, AT_SYMLINK_NOFOLLOW) == 0
++                    && S_ISDIR(entry.st_mode);
++#else
+                 if (dir->d_type == DT_DIR)
+                     *isDirectory = true;
+                 else
+                     *isDirectory = false;
++#endif
+             }
+
+             return dir->d_name;
+diff --git a/hal/socket/bsd/socket_bsd.c b/hal/socket/bsd/socket_bsd.c
+index 009b770..885d747 100644
+--- a/hal/socket/bsd/socket_bsd.c
++++ b/hal/socket/bsd/socket_bsd.c
+@@ -146,7 +146,7 @@ Handleset_waitReady(HandleSet self, unsigned int timeoutMs)
+                 if (sock)
+                 {
+                     self->fds[i].fd = sock->fd;
+-                    self->fds[i].events = POLL_IN;
++                    self->fds[i].events = POLLIN;
+                 }
+             }
+         }
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 81fa20d..abc93ff 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -359,6 +359,9 @@ target_link_libraries(iec61850
+ )
+
+-IF(UNIX)
++IF(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++    target_link_libraries(iec61850 m)
++    target_link_libraries(iec61850-shared m)
++ELSEIF(UNIX)
+   IF (NOT APPLE)
+     IF (CONFIG_SYSTEM_HAS_CLOCK_GETTIME)
+         target_link_libraries (iec61850
+@@ -378,7 +381,7 @@ IF(UNIX)
+             -lm
+         )
+   ENDIF(NOT APPLE)
+-ENDIF(UNIX)
++ENDIF()
+ IF(MINGW)
+   target_link_libraries(iec61850-shared ws2_32 iphlpapi bcrypt)
+   target_link_libraries(iec61850 ws2_32 iphlpapi)
