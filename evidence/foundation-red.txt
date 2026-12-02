@@ -1,0 +1,27 @@
+
+Host contract
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/tests/host'
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic -I../../demo test_contracts.c -o "/home/qnx/lane5/foundation-12/build-tests/test_contracts"
+test_contracts.c:1:10: fatal error: gridrelay/core/relay.h: No such file or directory
+    1 | #include "gridrelay/core/relay.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Makefile:9: test] Error 1
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/tests/host'
+exit 2
+
+Patched build
+run: source ~/qnx800/qnxsdp-env.sh
+exit 1
+
+Fetch
+bash: /mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/scripts/fetch-upstream.sh: No such file or directory
+exit 127
+
+Skeleton
+bash: /mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/scripts/skeleton.sh: No such file or directory
+exit 127
+
+Second cards
+bash: /mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/scripts/run-two-guests.sh: No such file or directory
+exit 127

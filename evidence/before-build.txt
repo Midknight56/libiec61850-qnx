@@ -1,0 +1,48 @@
+Note: switching to '6e7a603c771d6124cd3cafea7ec38b7e0f2e7aaf'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+[1/8] Building C object hal/CMakeFiles/hal.dir/ethernet/linux/ethernet_linux.c.o
+FAILED: hal/CMakeFiles/hal.dir/ethernet/linux/ethernet_linux.c.o 
+/home/qnx/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64  -I/home/qnx/lane5/foundation-12/build-before/config -I/home/qnx/lane5/foundation-12/baseline/src/common/inc -I/home/qnx/lane5/foundation-12/baseline/src/goose -I/home/qnx/lane5/foundation-12/baseline/src/sampled_values -I/home/qnx/lane5/foundation-12/baseline/src/r_session -I/home/qnx/lane5/foundation-12/baseline/src/hal/inc -I/home/qnx/lane5/foundation-12/baseline/src/iec61850/inc -I/home/qnx/lane5/foundation-12/baseline/src/iec61850/inc_private -I/home/qnx/lane5/foundation-12/baseline/src/mms/inc -I/home/qnx/lane5/foundation-12/baseline/src/mms/inc_private -I/home/qnx/lane5/foundation-12/baseline/src/mms/iso_mms/asn1c -I/home/qnx/lane5/foundation-12/baseline/src/logging -I/home/qnx/lane5/foundation-12/baseline/hal/inc -Wredundant-decls -Wundef -Wp,-MD,hal/CMakeFiles/hal.dir/ethernet/linux/ethernet_linux.c.o.d -Wp,-MT,hal/CMakeFiles/hal.dir/ethernet/linux/ethernet_linux.c.o -Wp,-MF,hal/CMakeFiles/hal.dir/ethernet/linux/ethernet_linux.c.o.d -o hal/CMakeFiles/hal.dir/ethernet/linux/ethernet_linux.c.o -c /home/qnx/lane5/foundation-12/baseline/hal/ethernet/linux/ethernet_linux.c
+/home/qnx/lane5/foundation-12/baseline/hal/ethernet/linux/ethernet_linux.c:26:10: fatal error: linux/filter.h: No such file or directory
+   26 | #include <linux/filter.h>
+      |          ^~~~~~~~~~~~~~~~
+compilation terminated.
+[2/8] Building C object hal/CMakeFiles/hal.dir/socket/linux/socket_linux.c.o
+FAILED: hal/CMakeFiles/hal.dir/socket/linux/socket_linux.c.o 
+/home/qnx/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64  -I/home/qnx/lane5/foundation-12/build-before/config -I/home/qnx/lane5/foundation-12/baseline/src/common/inc -I/home/qnx/lane5/foundation-12/baseline/src/goose -I/home/qnx/lane5/foundation-12/baseline/src/sampled_values -I/home/qnx/lane5/foundation-12/baseline/src/r_session -I/home/qnx/lane5/foundation-12/baseline/src/hal/inc -I/home/qnx/lane5/foundation-12/baseline/src/iec61850/inc -I/home/qnx/lane5/foundation-12/baseline/src/iec61850/inc_private -I/home/qnx/lane5/foundation-12/baseline/src/mms/inc -I/home/qnx/lane5/foundation-12/baseline/src/mms/inc_private -I/home/qnx/lane5/foundation-12/baseline/src/mms/iso_mms/asn1c -I/home/qnx/lane5/foundation-12/baseline/src/logging -I/home/qnx/lane5/foundation-12/baseline/hal/inc -Wredundant-decls -Wundef -Wp,-MD,hal/CMakeFiles/hal.dir/socket/linux/socket_linux.c.o.d -Wp,-MT,hal/CMakeFiles/hal.dir/socket/linux/socket_linux.c.o -Wp,-MF,hal/CMakeFiles/hal.dir/socket/linux/socket_linux.c.o.d -o hal/CMakeFiles/hal.dir/socket/linux/socket_linux.c.o -c /home/qnx/lane5/foundation-12/baseline/hal/socket/linux/socket_linux.c
+/home/qnx/lane5/foundation-12/baseline/hal/socket/linux/socket_linux.c:14:10: fatal error: linux/version.h: No such file or directory
+   14 | #include <linux/version.h>
+      |          ^~~~~~~~~~~~~~~~~
+compilation terminated.
+[3/8] Building C object hal/CMakeFiles/hal.dir/filesystem/linux/file_provider_linux.c.o
+FAILED: hal/CMakeFiles/hal.dir/filesystem/linux/file_provider_linux.c.o 
+/home/qnx/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64  -I/home/qnx/lane5/foundation-12/build-before/config -I/home/qnx/lane5/foundation-12/baseline/src/common/inc -I/home/qnx/lane5/foundation-12/baseline/src/goose -I/home/qnx/lane5/foundation-12/baseline/src/sampled_values -I/home/qnx/lane5/foundation-12/baseline/src/r_session -I/home/qnx/lane5/foundation-12/baseline/src/hal/inc -I/home/qnx/lane5/foundation-12/baseline/src/iec61850/inc -I/home/qnx/lane5/foundation-12/baseline/src/iec61850/inc_private -I/home/qnx/lane5/foundation-12/baseline/src/mms/inc -I/home/qnx/lane5/foundation-12/baseline/src/mms/inc_private -I/home/qnx/lane5/foundation-12/baseline/src/mms/iso_mms/asn1c -I/home/qnx/lane5/foundation-12/baseline/src/logging -I/home/qnx/lane5/foundation-12/baseline/hal/inc -Wredundant-decls -Wundef -Wp,-MD,hal/CMakeFiles/hal.dir/filesystem/linux/file_provider_linux.c.o.d -Wp,-MT,hal/CMakeFiles/hal.dir/filesystem/linux/file_provider_linux.c.o -Wp,-MF,hal/CMakeFiles/hal.dir/filesystem/linux/file_provider_linux.c.o.d -o hal/CMakeFiles/hal.dir/filesystem/linux/file_provider_linux.c.o -c /home/qnx/lane5/foundation-12/baseline/hal/filesystem/linux/file_provider_linux.c
+/home/qnx/lane5/foundation-12/baseline/hal/filesystem/linux/file_provider_linux.c: In function 'FileSystem_readDirectory':
+/home/qnx/lane5/foundation-12/baseline/hal/filesystem/linux/file_provider_linux.c:135:24: error: 'struct dirent' has no member named 'd_type'
+  135 |                 if (dir->d_type == DT_DIR)
+      |                        ^~
+/home/qnx/lane5/foundation-12/baseline/hal/filesystem/linux/file_provider_linux.c:135:36: error: 'DT_DIR' undeclared (first use in this function)
+  135 |                 if (dir->d_type == DT_DIR)
+      |                                    ^~~~~~
+/home/qnx/lane5/foundation-12/baseline/hal/filesystem/linux/file_provider_linux.c:135:36: note: each undeclared identifier is reported only once for each function it appears in
+[4/8] Building C object hal/CMakeFiles/hal.dir/thread/linux/thread_linux.c.o
+[5/8] Building C object hal/CMakeFiles/hal.dir/time/unix/time.c.o
+[6/8] Building C object hal/CMakeFiles/hal.dir/serial/linux/serial_port_linux.c.o
+[7/8] Building C object hal/CMakeFiles/hal.dir/memory/lib_memory.c.o
+ninja: build stopped: cannot make progress due to previous errors.
+unmodified build exit 1
