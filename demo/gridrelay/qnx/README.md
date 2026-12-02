@@ -14,7 +14,7 @@ Run these commands on the test guests. Use the card name reported by the guest l
 
 ```bash
 ./sim-breaker CARD
-./grid-relay CARD /path/to/accepted.conf /path/to/events.jsonl
+./grid-relay CARD /path/to/settings/accepted.conf /path/to/events.jsonl
 ./relay-page-qnx 8080 /path/to/page /path/to/events.jsonl /path/to/settings
 ```
 

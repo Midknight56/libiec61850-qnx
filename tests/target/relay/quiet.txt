@@ -1,0 +1,6 @@
+Quiet completed: 3600 seconds, 0 planted faults
+Breaker stopped: 0 open, 0 duplicate trip frames
+PASS: separate 3600 second quiet run. 0 planted faults, 0 trips, 0 acknowledgements
+Event log: 0 bytes
+Both test guests stopped
+Exit 0
