@@ -75,9 +75,9 @@ def check_entry_links(sections):
 
 def check(text):
     errors = []
-    title = re.match(r"^# (.+) \(working name\)\s*$", text, re.MULTILINE)
+    title = re.match(r"^# (?!.*QNX)(?!.*working name)(.+?)\s*$", text, re.MULTILINE)
     if not title or title.start() != 0:
-        errors.append("missing title with (working name)")
+        errors.append("missing title, or the title names QNX")
 
     parts = re.split(r"^## (.+)$|^(Pull request URL):(?= )", text, flags=re.MULTILINE)
     sections = {(a or b): body.strip() for a, b, body in zip(parts[1::3], parts[2::3], parts[3::3])}

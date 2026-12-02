@@ -1,5 +1,5 @@
 id: iec61850-first-device
-title: Speak the grid's language from QNX: a first IEC 61850 device
+title: Speak the grid's language: a first IEC 61850 device
 summary: Build libiec61850 for QNX, read a measurement from a guest, and decode a GOOSE message sent between two guests.
 categories: Networking
 tags: intermediate
@@ -10,7 +10,7 @@ authors: Adrian
 feedback_link: https://github.com/qnx/codelabs/issues
 
 
-# Speak the grid's language from QNX: a first IEC 61850 device
+# Speak the grid's language: a first IEC 61850 device
 
 ## Introduction
 Duration: 1:00

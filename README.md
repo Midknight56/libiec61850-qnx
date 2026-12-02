@@ -1,4 +1,4 @@
-# libiec61850 for QNX
+# Grid Relay Lab
 
 An IEC 61850 library port and a simulated grid protection relay on QNX 8.0.
 

@@ -1,4 +1,4 @@
-# Grid relay demo on QNX
+# Grid Relay Lab design
 
 Two virtual devices share a test network. The relay reads a simulated current. When the current meets its settings, the relay sends a trip. The second device models a breaker. It opens and reports its state. The page shows the fault, trip and open events.
 

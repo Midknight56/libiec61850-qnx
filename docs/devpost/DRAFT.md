@@ -1,4 +1,4 @@
-# Grid Relay Lab (working name)
+# Grid Relay Lab
 
 ## Tagline
 
