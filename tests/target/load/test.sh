@@ -89,8 +89,9 @@ page_url=$(drive page-url)
         if status=$(curl -fsS --max-time 3 -o /dev/null -w '%{http_code}' "$page_url") &&
             [[ $status == 200 ]]; then
             echo OK >>"$LOAD_OUTPUT/page-requests.txt"
+        else
+            sleep 0.1
         fi
-        sleep 0.1
     done
 ) 2>"$LOAD_OUTPUT/page-client.log" &
 page_pid=$!
@@ -104,8 +105,14 @@ wait_for_request() {
     return 1
 }
 wait_for_request 0
+requests_before_fault=$(wc -l <"$LOAD_OUTPUT/page-requests.txt")
 drive fault page >"$LOAD_OUTPUT/page.jsonl"
-wait_for_request "$(wc -l <"$LOAD_OUTPUT/page-requests.txt")"
+requests_after_fault=$(wc -l <"$LOAD_OUTPUT/page-requests.txt")
+if (( requests_after_fault == requests_before_fault )); then
+    echo "No successful page response was recorded during the fault check." >&2
+    exit 1
+fi
+wait_for_request "$requests_after_fault"
 stop_page
 
 drive restart
