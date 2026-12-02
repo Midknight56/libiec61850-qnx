@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -eo pipefail
+trap 'echo "T6 stopped at line $LINENO with status $?" >&2' ERR
 
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 root=$(cd -- "$here/../../.." && pwd)
@@ -39,6 +40,8 @@ if [[ $mode != quiet ]]; then
 fi
 
 pair_started=false
+relay_job=
+breaker_job=
 cleanup() {
     local status=$?
     if $pair_started; then
@@ -51,6 +54,8 @@ cleanup() {
             status=1
         fi
     fi
+    if [[ -n $relay_job ]]; then wait "$relay_job" 2>/dev/null || true; fi
+    if [[ -n $breaker_job ]]; then wait "$breaker_job" 2>/dev/null || true; fi
     exit "$status"
 }
 trap cleanup EXIT
@@ -60,7 +65,11 @@ bash "$pair" >"$output/cards.log"
 pair_started=true
 relay_card=$(awk -v name="$relay" '$1 == name {print $4}' "$output/cards.log")
 breaker_card=$(awk -v name="$breaker" '$1 == name {print $4}' "$output/cards.log")
+relay_mac=$(awk -v name="$relay" '$1 == name {gsub(/[()]/, "", $5); print $5}' "$output/cards.log")
+breaker_mac=$(awk -v name="$breaker" '$1 == name {gsub(/[()]/, "", $5); print $5}' "$output/cards.log")
 [[ $relay_card =~ ^[[:alnum:]_]+$ && $breaker_card =~ ^[[:alnum:]_]+$ ]]
+mac_pattern='^([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}$'
+[[ $relay_mac =~ $mac_pattern && $breaker_mac =~ $mac_pattern ]]
 
 cat >"$output/current.conf" <<'EOF'
 pickup_a = 600
@@ -77,8 +86,15 @@ qvm sudo "$relay" 'chmod +x /tmp/t6/grid-relay'
 
 run_case() {
     local name=$1 value=$2 timeout=$3 port
-    qvm sudo "$breaker" "cd /tmp/t6 && ./sim-breaker $breaker_card --test-reclose </dev/null >$name-breaker.log 2>&1 & echo \$! >/tmp/t6/breaker.pid"
-    qvm ssh "$breaker" "i=0; until grep -qx 'Breaker ready: closed' /tmp/t6/$name-breaker.log; do i=\$((i+1)); [ \$i -lt 10 ] || exit 1; sleep 1; done"
+    QVM_TIMEOUT=$timeout qvm sudo "$breaker" "echo \$\$ >/tmp/t6/breaker.pid; exec env GRID_PEER_MAC=$relay_mac /tmp/t6/sim-breaker $breaker_card --test-reclose" \
+        >"$output/$name-breaker.log" 2>&1 &
+    breaker_job=$!
+    for _ in {1..50}; do
+        if grep -qx 'Breaker ready: closed' "$output/$name-breaker.log"; then break; fi
+        kill -0 "$breaker_job" 2>/dev/null || break
+        sleep 0.2
+    done
+    grep -qx 'Breaker ready: closed' "$output/$name-breaker.log" || { cat "$output/$name-breaker.log" >&2; return 1; }
 
     if [[ $name == faults ]]; then
         port=$(qvm info "$relay" | tr ' ' '\n' | sed -n 's/^port8080=\([0-9]*\)$/\1/p')
@@ -89,22 +105,22 @@ run_case() {
         qvm ssh "$relay" "i=0; until grep -qx 'Page port: 8080' /tmp/t6/page.log; do i=\$((i+1)); [ \$i -lt 10 ] || exit 1; sleep 1; done; grep -x 'Page priority: round robin 10' /tmp/t6/page.log"
     fi
 
-    qvm sudo "$relay" "cd /tmp/t6 && (./grid-relay $relay_card current.conf $name.jsonl $name $value </dev/null >$name-relay.log 2>&1; echo \$? >$name.exit) </dev/null >/dev/null 2>&1 &"
+    QVM_TIMEOUT=$timeout qvm sudo "$relay" "exec env GRID_PEER_MAC=$breaker_mac /tmp/t6/grid-relay $relay_card /tmp/t6/current.conf /tmp/t6/$name.jsonl $name $value" \
+        >"$output/$name-relay.log" 2>&1 &
+    relay_job=$!
     printf 'Started %s run with %s\n' "$name" "$value"
     if [[ $name == faults ]]; then
         python3 "$here/check.py" page "$root" "$output" "$chrome" "$port"
     fi
-    QVM_TIMEOUT=$timeout qvm ssh "$relay" "until [ -s /tmp/t6/$name.exit ]; do sleep 1; done"
-    qvm sudo "$breaker" 'kill -s TERM $(cat /tmp/t6/breaker.pid)'
-    qvm ssh "$breaker" "i=0; until grep -q '^Breaker stopped:' /tmp/t6/$name-breaker.log; do i=\$((i+1)); [ \$i -lt 10 ] || exit 1; sleep 1; done"
-    qvm get "$relay" "/tmp/t6/$name.exit" "$output"
-    qvm get "$relay" "/tmp/t6/$name.jsonl" "$output"
-    qvm get "$relay" "/tmp/t6/$name-relay.log" "$output"
-    qvm get "$breaker" "/tmp/t6/$name-breaker.log" "$output"
-    if [[ $(cat "$output/$name.exit") != 0 ]]; then
+    if ! wait "$relay_job"; then
         cat "$output/$name-relay.log" >&2
         return 1
     fi
+    relay_job=
+    qvm sudo "$breaker" 'kill -s TERM $(cat /tmp/t6/breaker.pid)'
+    wait "$breaker_job"
+    breaker_job=
+    qvm get "$relay" "/tmp/t6/$name.jsonl" "$output"
     python3 "$here/check.py" counts "$output" "$name" "$value"
 }
 
