@@ -1,0 +1,11 @@
+{"version": 2, "width": 84, "height": 18, "timestamp": 1796249328, "env": {"SHELL": "/bin/bash", "TERM": "dumb"}}
+[0.517928, "o", "> ./apply 'Trip if current is over 600 A for 100 ms'\r\n"]
+[2.09568, "o", "pickup_a = 600\r\ndelay_ms = 100\r\ncurve = definite_time\r\nhysteresis_a = 20"]
+[2.100807, "o", "\r\n"]
+[2.101671, "o", "Accepted\r\n"]
+[3.105134, "o", "> ./apply 'Trip over 11000 A after 100 ms with hysteresis of 20 A'\r\n"]
+[5.253343, "o", "RELAY_ERR_PICKUP\r\npickup_a = 11000\r\ndelay_ms = 100\r\ncurve = definite_time\r\nhysteresis_a = 20"]
+[5.261901, "o", "\r\n"]
+[5.263155, "o", "Rejected\r\n"]
+[5.266284, "o", "\r\nAccepted file unchanged.\r\n"]
+[5.267455, "o", "pickup_a = 600\r\ndelay_ms = 100\r\ncurve = definite_time\r\nhysteresis_a = 20"]

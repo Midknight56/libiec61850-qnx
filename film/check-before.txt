@@ -1,1 +1,1 @@
-FAIL film: 01-fault-00.png: missing screen text 'Relay events from the run'
+FAIL film: first 10 s have no live capture record

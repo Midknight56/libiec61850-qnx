@@ -1,0 +1,11 @@
+{"version": 2, "width": 84, "height": 18, "timestamp": 1796249234, "env": {"SHELL": "/bin/bash", "TERM": "dumb"}}
+[1.394915, "o", "QNX> ./client | head -n 5\r\r\r\n"]
+[1.485576, "o", "Session 1\r\r\n"]
+[1.520816, "o", "PASS: connected\r\r\n"]
+[1.534142, "o", "PASS: read simpleIOGenericIO/GGIO1.AnIn1.mag.f = 0.973848\r\r\n"]
+[1.561081, "o", "PASS: subscribed and received simpleIOGenericIO/LLN0.RP.EventsRCB01\r\r\n"]
+[1.57234, "o", "PASS: disconnected\r\r\n"]
+[1.585438, "o", "QNX> "]
+[4.715604, "o", "exi"]
+[4.715834, "o", "t 0"]
+[4.716054, "o", "\r\r\r\n"]

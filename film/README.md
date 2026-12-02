@@ -1,50 +1,59 @@
 # Grid relay film
 
-The five silent clips run for 51 seconds in order. Open them from `evidence/film/`.
-They have captions on the picture and in `captions.srt`. The subtitle times use the
-start of the full sequence.
+Play the five clips in order. They run for 55 seconds with no audio.
+The captions on screen match the words and times in `captions.srt`.
 
-| Clip | Length | Source |
-| --- | ---: | --- |
-| Fault | 12 s | The status page replays recorded events for the first fault from the relay run. The first event is visible at the start. The event clock shows a 9 ms span from pickup to open. |
-| Repeats | 8 s | The relay and breaker run recorded 1,000 faults, 2,000 repeat messages and 1,000 opens. |
-| Client | 10 s | The client recorded a measurement and three fields from the received report. |
-| Settings | 12 s | The local helper proposed a good value and then an unsafe value. The checker rejected the unsafe value. The accepted file was identical before and after. |
-| Gate | 9 s | The table comes from the checks run on a fresh clone on 2 December 2026. |
+| Clip | Length | Source | What it shows |
+| --- | ---: | --- | --- |
+| Fault | 12 s | Live browser capture on the QNX guest | The breaker starts closed. The relay picks up the fault. The trip and open rows show the relay clock. |
+| Repeats | 12 s | QNX terminal recording | The relay runs three faults. The breaker opens three times and counts six duplicate trip frames. |
+| Client | 10 s | QNX terminal recording | The client reads a value and receives a report from the server on the same guest. |
+| Settings | 12 s | Local terminal recording | The settings helper rejects the unsafe pickup value. The accepted file stays the same. |
+| Results | 9 s | Final card | All nine project checks passed on a fresh clone on 2 December 2026. |
 
-The first clip holds each of the three page states on screen for reading. The page
-and event rows are real. The replay feeds the recorded rows to the unchanged page
-code in order. The capture adds the subtitle and changes the source label on
-screen. The clock in the table shows the relay event times.
+The opening records the page served directly by the QNX guest. The browser
+starts recording before the fault is sent to the running relay. A valid
+1500 ms pickup delay lets the viewer see the pickup state. The trip and open
+rows then appear together at the next page refresh. The page displays their
+original relay clock values. All 12 seconds come from the live page.
+
+The page labels the source `Simulated current`. The capture hides that box
+and the unused settings panel. It enlarges the rest of the page for reading.
+These changes apply to the recording only. The page reads the live event file
+from the guest throughout the take.
+
+The terminal pictures use the original text and times from the recordings.
+Each clip holds the final screen so there is time to read the result.
 
 ## Rebuild
 
-Run this from the repository root in the Linux shell.
+Run from the repository root in the Linux shell. The guest kit, hidden
+browser from the local browser cache, terminal recorder, and media programs
+must be installed. The encoder, probe and text reader must be on the PATH.
+The settings helper uses the local model with networking disabled.
 
 ```bash
 bash film/make.sh capture
 ```
 
-The scripts use the existing relay, client and page checks. They build and save
-the raw run logs in the path given by `FILM_WORK`. The default path is
-`~/lane5/l5-sol-b/film`. Set `CHROME` for the headless browser. Set `FILM_MODEL`
-and `FILM_COMPLETION` if their paths differ from the local settings helper install.
-The settings helper runs with networking off.
-
-The film needs the media encoder, media probe, English text reader, imaging
-package and DejaVu fonts. Set `FILM_TOOLS` to the package root if the
-media and text programs are installed in a private directory.
-
-Run these commands to render again from the same receipts, check the delivered
-files, or check that a blocked word is detected in a temporary copy of a frame.
-The last command must exit with status 1.
+The build and raw run logs are under `FILM_WORK`. The default path is
+`~/lane5/l5-sol-b/live-film`. Set `CHROME` for a different hidden browser.
+Set `FILM_MODEL` and `FILM_COMPLETION` if the local model paths differ.
+`evidence/film/capture/` holds the media sources for the submitted film.
+`shutdown.txt` records the browser exit and both guest states.
 
 ```bash
+bash film/make.sh build
+bash film/make.sh collect
 bash film/make.sh render
 bash film/make.sh check
 bash film/make.sh planted
 ```
 
-The delivered stills are exact frames from clips 1, 3 and 4. Each picture state
-is a still held on screen. The word check reads frames every two seconds and at
-each picture change and clip end.
+The last command writes a blocked word into a temporary copy of a still.
+It must exit with status 1. It leaves the delivered media untouched.
+
+The check compares each opening frame with the timed browser source. It
+reads and checks every decoded frame, reusing the text read when two
+pictures have identical pixels. The three stills come from clips 1, 3,
+and 4.

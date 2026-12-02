@@ -1,25 +1,31 @@
-"""Format the captured states and write silent clips and stills."""
+"""Render the recordings with captions and the final project check table."""
 
 import argparse
+import json
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from check import CLIPS, OUTPUT, STILLS, extract, srt
+from check import CLIPS, OUTPUT, STILLS, digest, extract, srt
 
 
 SIZE = (1920, 1080)
+BODY_HEIGHT = 956
 BG = "#101c22"
 PANEL = "#17282f"
 EDGE = "#39515a"
 TEXT = "#edf4f6"
 MUTED = "#b9cbd0"
 MINT = "#97edce"
-AMBER = "#ffca91"
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
+GATE = OUTPUT.parent / "gate-lead-20261202-repo-qvm.md"
+GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]
+TERMINAL = ("02-repeats", "03-client", "04-settings")
 
 
 def font(size, face="Sans"):
@@ -30,83 +36,23 @@ def label(draw, position, text, size, color=TEXT, face="Sans"):
     draw.text(position, text, font=font(size, face), fill=color)
 
 
-def box(draw, rectangle):
-    draw.rounded_rectangle(rectangle, radius=14, fill=PANEL, outline=EDGE, width=2)
-
-
 def canvas(stem):
     image = Image.new("RGB", SIZE, BG)
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 957, 1920, 1080), fill="#0b1419")
-    draw.line((0, 956, 1920, 956), fill=EDGE, width=2)
+    draw.rectangle((0, BODY_HEIGHT, 1920, 1080), fill="#0b1419")
+    draw.line((0, BODY_HEIGHT, 1920, BODY_HEIGHT), fill=EDGE, width=2)
     draw.text((960, 1018), CLIPS[stem][1], font=font(42), fill=TEXT, anchor="mm")
     return image, draw
 
 
-def header(draw, title, subtitle):
-    label(draw, (90, 60), title, 72, face="Sans-Bold")
-    label(draw, (94, 160), subtitle, 36, MUTED)
-
-
-def fault(screenshot, elapsed=None):
-    image, draw = canvas("01-fault")
-    image.paste(Image.open(screenshot).convert("RGB"), (0, 0))
-    if elapsed is not None:
-        box(draw, (96, 820, 1824, 918))
-        label(draw, (130, 846), "Pickup to breaker open", 37, MUTED)
-        label(draw, (690, 836), f"{elapsed} ms", 53, MINT, "Sans-Bold")
-    return image
-
-
-def repeats(faults, opened, repeats):
-    image, draw = canvas("02-repeats")
-    header(draw, "Trip messages and breaker receipts", "Counts from the relay and breaker run")
-    for index, (title, count) in enumerate((
-            ("Faults", faults), ("Repeated trip messages", repeats), ("Breaker opens", opened))):
-        x = 90 + index * 590
-        box(draw, (x, 310, x + 560, 655))
-        label(draw, (x + 36, 355), title, 33, MUTED)
-        label(draw, (x + 36, 434), f"{count:,}", 106, MINT, "Sans-Bold")
-    label(draw, (94, 755), "The breaker opened once for each fault.", 44)
-    return image
-
-
-def client(value, report=None, details=()):
-    image, draw = canvas("03-client")
-    header(draw, "Client read and report", "Client output from the server connection")
-    box(draw, (90, 250, 1830, 437))
-    label(draw, (128, 286), "Value read", 34, MUTED)
-    label(draw, (128, 334), value, 60, MINT, "SansMono-Bold")
-    if report is not None:
-        box(draw, (90, 467, 1830, 881))
-        label(draw, (128, 505), "Report received", 39, MINT, "Sans-Bold")
-        label(draw, (128, 573), report, 38, TEXT, "SansMono")
-        for index, line in enumerate(details):
-            label(draw, (128, 650 + index * 58), line, 34, MUTED, "SansMono")
-    return image
-
-
-def settings(request, candidate, accepted, rejected=None):
-    image, draw = canvas("04-settings")
-    header(draw, "Settings helper", request)
-    for x, title, values in (
-            (90, "Proposed settings", candidate), (979, "Last accepted settings", accepted)):
-        box(draw, (x, 285, x + 851, 678))
-        label(draw, (x + 38, 320), title, 39, MUTED, "Sans-Bold")
-        for index, line in enumerate(values.splitlines()):
-            label(draw, (x + 38, 401 + 53 * index), line, 37, TEXT, "SansMono")
-    status = "Accepted" if rejected is None else "Rejected"
-    label(draw, (96, 741), status, 55, MINT if rejected is None else AMBER, "Sans-Bold")
-    if rejected is not None:
-        label(draw, (96, 823), rejected, 35, TEXT, "SansMono")
-        label(draw, (979, 752), "Accepted file unchanged", 39, MINT)
-    return image
-
-
-def gate(rows):
+def gate_card():
+    rows = re.findall(r"^\| (T\d+) \| (.*?) \| (PASS) \|$", GATE.read_text(), re.M)
+    if [number for number, _, _ in rows] != GATE_ORDER:
+        raise ValueError("Expected all nine passing checks in the project receipt")
     image, draw = canvas("05-gate")
-    header(draw, "Project check results", "Fresh clone  /  2 December 2026")
-    box(draw, (90, 232, 1830, 912))
+    label(draw, (90, 60), "Project check results", 72, face="Sans-Bold")
+    label(draw, (94, 160), "Fresh clone  /  2 December 2026", 36, MUTED)
+    draw.rounded_rectangle((90, 232, 1830, 912), radius=14, fill=PANEL, outline=EDGE, width=2)
     label(draw, (128, 251), "Check", 30, MUTED, "Sans-Bold")
     label(draw, (1620, 251), "Result", 30, MUTED, "Sans-Bold")
     for index, (number, title, result) in enumerate(rows):
@@ -120,33 +66,113 @@ def gate(rows):
     return image
 
 
-def write_clips(states, scratch, output):
-    output.mkdir(parents=True, exist_ok=True)
-    for stem, (duration, _, starts) in CLIPS.items():
-        if len(states[stem]) != len(starts):
-            raise ValueError(f"{stem}: expected {len(starts)} picture states")
-        segments = []
-        for index, (image, begin, end) in enumerate(zip(states[stem], starts, (*starts[1:], duration))):
-            frame = scratch / f"{stem}.{index}.png"
-            segment = frame.with_suffix(".mp4")
-            image.save(frame)
-            subprocess.run(
-                ["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "24", "-i", frame,
-                 "-t", str(end - begin), "-an", "-c:v", "libx264", "-threads", "2",
-                 "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p", segment],
-                check=True,
-            )
-            segments.append(segment.name)
-        listing = scratch / "segments.txt"
-        listing.write_text("".join(f"file '{segment}'\n" for segment in segments))
-        clip = output / f"{stem}.mp4"
-        subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", listing, "-c", "copy",
-             "-movflags", "+faststart", clip], check=True,
-        )
-        if stem in STILLS:
-            extract(clip, STILLS[stem], output / f"{stem}.png")
-    (output / "captions.srt").write_text(srt(), encoding="utf-8")
+def media(output, *inputs):
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", *inputs, "-an",
+         "-c:v", "libx264", "-threads", "2", "-preset", "fast", "-crf", "16",
+         "-pix_fmt", "yuv420p", "-movflags", "+faststart", output], check=True,
+    )
+
+
+def browser_clip(source, scratch, output):
+    image, _ = canvas("01-fault")
+    caption = scratch / "caption.png"
+    image.crop((0, BODY_HEIGHT, SIZE[0], SIZE[1])).save(caption)
+    media(output, "-i", source, "-loop", "1", "-framerate", "24", "-i", caption,
+          "-filter_complex", "[0:v]fps=24[body];[body][1:v]vstack=shortest=1",
+          "-t", str(CLIPS["01-fault"][0]))
+
+
+def terminal_events(path):
+    with path.open(encoding="utf-8") as recording:
+        header = json.loads(next(recording))
+        if (header["version"], header["width"], header["height"]) != (2, 84, 18):
+            raise ValueError(f"{path.name}: unexpected terminal size or format")
+        for record in recording:
+            at, kind, text = json.loads(record)
+            if kind != "o":
+                continue
+            # Both terminals can add a carriage return on the way to a newline.
+            text = re.sub(r"\r+\n", "\n", text)
+            if re.search(r"[\x00-\x09\x0b-\x1f\x7f]", text):
+                raise ValueError(f"{path.name}: unexpected terminal control sequence {text!r}")
+            yield at, text
+
+
+def terminal_image(stem, body):
+    image, draw = canvas(stem)
+    for index, line in enumerate(body.split("\n")[-18:]):
+        face = "SansMono"
+        size = 34
+        color = MINT if line.startswith(("QNX> ", "> ")) else TEXT
+        if font(size, face).getlength(line) > SIZE[0] - 128:
+            raise ValueError(f"{stem}: terminal line does not fit: {line!r}")
+        label(draw, (64, 48 + index * 47), line, size, color, face)
+    return image
+
+
+def terminal_clip(stem, source, scratch, output):
+    events = iter(terminal_events(source))
+    pending = next(events, None)
+    duration = CLIPS[stem][0]
+    body = ""
+    folder = scratch / stem
+    folder.mkdir()
+    previous = None
+    for index in range(duration * 24):
+        while pending and pending[0] <= index / 24:
+            body += pending[1]
+            pending = next(events, None)
+        frame = folder / f"{index:04d}.png"
+        if previous is None or body != previous[0]:
+            terminal_image(stem, body).save(frame)
+            previous = body, frame
+        else:
+            frame.hardlink_to(previous[1])
+    if pending:
+        raise ValueError(f"{source.name}: terminal output exceeds the clip")
+    media(output, "-framerate", "24", "-i", folder / "%04d.png")
+
+
+def render(work, scratch):
+    run = work / "recordings"
+    source = OUTPUT / "capture"
+    source.mkdir(parents=True, exist_ok=True)
+    files = ("01-fault.mp4", "01-fault.json", *(f"{stem}.cast" for stem in TERMINAL))
+    for filename in files:
+        shutil.copyfile(run / filename, source / filename)
+    shutil.copyfile(run / "shutdown.txt", OUTPUT / "shutdown.txt")
+
+    opening = source / "01-fault.mp4"
+    browser_clip(opening, scratch, OUTPUT / opening.name)
+    for stem in TERMINAL:
+        terminal_clip(stem, source / f"{stem}.cast", scratch, OUTPUT / f"{stem}.mp4")
+    gate = scratch / "gate.png"
+    gate_card().save(gate)
+    media(OUTPUT / "05-gate.mp4", "-loop", "1", "-framerate", "24", "-i", gate,
+          "-t", str(CLIPS["05-gate"][0]))
+
+    for stem, second in STILLS.items():
+        extract(OUTPUT / f"{stem}.mp4", second, OUTPUT / f"{stem}.png")
+    (OUTPUT / "captions.srt").write_text(srt(), encoding="utf-8")
+
+    manifest = {}
+    for stem in CLIPS:
+        if stem == "01-fault":
+            candidates = ("01-fault.mp4", "01-fault.json")
+            kind = "browser capture"
+        elif stem in TERMINAL:
+            candidates = (f"{stem}.cast",)
+            kind = "terminal recording"
+        else:
+            candidates = ()
+            kind = "card"
+        manifest[stem] = {
+            "source": kind,
+            "files": {f"capture/{name}": digest(source / name) for name in candidates},
+            "clip_sha256": digest(OUTPUT / f"{stem}.mp4"),
+        }
+    (OUTPUT / "capture-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 def planted():
@@ -164,6 +190,12 @@ def planted():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--planted", action="store_true", required=True)
-    parser.parse_args()
-    sys.exit(planted())
+    parser.add_argument("work", type=Path, nargs="?")
+    parser.add_argument("--planted", action="store_true")
+    args = parser.parse_args()
+    if args.planted:
+        sys.exit(planted())
+    if args.work is None:
+        parser.error("a recording directory is required")
+    with tempfile.TemporaryDirectory(prefix="film-render-", dir=args.work) as directory:
+        render(args.work, Path(directory))
