@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+work=${FOUNDATION_WORK:-$HOME/lane5/l5-12-h}
+make -C "$here" FOUNDATION_WORK="$work" all
+pin=6e7a603c771d6124cd3cafea7ec38b7e0f2e7aaf
+src=$work/recipe/upstream
+[[ $(git -C "$src" rev-parse HEAD) == "$pin" ]]
+for cpu in x86_64 aarch64; do
+    case $cpu in
+        x86_64) machine="Advanced Micro Devices X86-64" ;;
+        aarch64) machine=AArch64 ;;
+    esac
+    dir="$work/recipe/$cpu/src"
+    test -s "$dir/libiec61850.a"
+    test -s "$dir/libiec61850.so"
+    readelf -h "$dir/libiec61850.so" | grep -F "Machine:" | grep -F "$machine"
+    readelf -h "$dir/libiec61850.a" | awk -v machine="$machine" '
+        /Machine:/ { count++; if (!index($0, machine)) wrong = 1 }
+        END { exit (!count || wrong) }
+    '
+done
+echo "PASS: pinned source built static and shared libraries for both CPUs"
