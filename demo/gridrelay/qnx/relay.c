@@ -257,9 +257,10 @@ int main(int argc, char **argv)
     else if (argc == 6 && !strcmp(argv[4], "quiet"))
         mode = QUIET;
 
-    if ((argc != 4 && (mode == MANUAL || !positive_u32(argv[5], &limit))) ||
+    if ((mode == MANUAL && argc != 4 && (argc != 5 || !positive_u32(argv[4], &first))) ||
+        (mode != MANUAL && !positive_u32(argv[5], &limit)) ||
         (argc == 7 && !positive_u32(argv[6], &first))) {
-        fprintf(stderr, "Usage: %s CARD SETTINGS EVENTS [faults COUNT [FIRST] | quiet SECONDS]\n", argv[0]);
+        fprintf(stderr, "Usage: %s CARD SETTINGS EVENTS [FIRST | faults COUNT [FIRST] | quiet SECONDS]\n", argv[0]);
         return 2;
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
