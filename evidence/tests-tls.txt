@@ -1,0 +1,5 @@
+PASS: all eight examples built.
+PASS: logging server wrote the startup value 123 to its database.
+PASS: trusted client read a value and disconnected.
+PASS: server refused the unlisted client certificate.
+PASS: untrusted client reported refusal and exited normally.
