@@ -1,0 +1,21 @@
+Build the Library and Examples
+Build and logs: /home/qnx/lane5/l5-12-k/run.evDAlL
+Machine: Advanced Micro Devices X86-64
+Read a Measurement and Receive a Report
+Warning: Permanently added '[127.0.0.1]:22200' (ED25519) to the list of known hosts.
+Server listening on port 8080
+Connected
+read float value: 0.198669
+received report for simpleIOGenericIO/LLN0.RP.EventsRCB01
+Send and Receive GOOSE
+Warning: Permanently added '[127.0.0.1]:22300' (ED25519) to the list of known hosts.
+Listening
+  message is valid
+  allData: {1234,19840101000000.000Z,5678}
+  message is INVALID
+Decode One Captured Frame
+0x88b8,simpleIOGenericIO/LLN0$GO$gcbAnalogValues,1,0,3
+Next Steps
+Example server stopped.
+Test guests stopped.
+PASS: all codelab output lines matched
