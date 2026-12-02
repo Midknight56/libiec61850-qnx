@@ -1,0 +1,77 @@
+# Grid Relay Lab (working name)
+
+## Tagline
+
+See a grid protection relay detect a fault, send a trip and show the breaker opening on QNX.
+<!-- 92 characters -->
+
+## Judging criteria at a glance
+
+**Technological Implementation**. All 9 checks passed from a fresh copy. They cover the port build, measurement reports and raw Ethernet messages. [Check it](../../evidence/gate-lead-20261202-repo-qvm.md)
+
+**Design**. The status page shows pickup, trip and breaker open in order. The quiet run recorded 0 trips. [Check it](../../evidence/gate-lead-20261202-fresh.md)
+
+**Potential Impact**. Protection engineers can rehearse a message exchange before connecting field equipment. The lab subscriber accepts 3 messages and rejects a message with an extra value. [Check it](../../codelab/markdown/iec61850-first-device/iec61850-first-device.md)
+
+**Innovation & AI Creativity**. A local helper turns plain text into proposed relay settings. The same checker used by the relay rejects invalid values. The settings check records 3 rejections that kept the last accepted file. [Check it](../../tests/host/page/test_page.py)
+
+## In short
+
+We ported libiec61850 to QNX so engineers can practice substation message exchanges. The demo sends a trip and shows the breaker's reply on a status page. A local helper proposes relay settings that the project checks before saving.
+
+## What it does
+
+The [IEC 61850 lab](../../codelab/markdown/iec61850-first-device/iec61850-first-device.md) shows how a client reads a measurement and receives an MMS report. MMS carries device readings over a network connection. The demo sends trips and breaker replies using GOOSE, an event message that travels directly over Ethernet.
+
+A current generator inside the relay program provides its input. The relay detects a fault and sends a trip. The breaker replies when it opens and treats repeat messages as part of the original trip. The status page shows the order of events.
+
+## How it was built
+
+We used the QNX C compiler, `qcc`, in [`cmake/qnx.toolchain.cmake`](../../cmake/qnx.toolchain.cmake). The [platform patch](../../patches/0001-qnx-platform.patch) links the QNX socket library for network connections. The port sends and receives raw frames through the QNX packet device in [`qnx-hal/ethernet_qnx.c`](../../qnx-hal/ethernet_qnx.c).
+
+The relay uses fixed priority thread scheduling in [`demo/gridrelay/qnx/relay.c`](../../demo/gridrelay/qnx/relay.c). The page sets its own lower priority in [`demo/page/server.c`](../../demo/page/server.c). The trip path records elapsed time with a clock that stays steady across changes to the wall clock, in [`demo/gridrelay/qnx/goose_link.c`](../../demo/gridrelay/qnx/goose_link.c).
+
+## Challenges
+
+The upstream build selected headers that the QNX kit does not provide. The [port changes](../../PORTING.md) select QNX socket, Ethernet and thread code. A report could omit the field name, so the [report patch](../../patches/0002-report-field-name.patch) supplies a name for the log to print. The [Ethernet filter](../../qnx-hal/ethernet_qnx.c) reads the message type inside a network tag so it can accept tagged frames.
+
+The relay and breaker run in virtual machines. The checks cover the demo and its network exchanges. Physical devices and formal checks against the standard remain future work.
+
+## What we learned
+
+One trip can have several copies on the wire. Counting distinct fault sequences let us check trip delivery even when those copies arrived. The [relay check](../../tests/target/relay/green.txt) shows the result.
+
+Checking each proposed settings file before saving it let the helper accept plain text while keeping the last good settings after a rejected request. The [settings check](../../tests/host/page/test_page.py) covers that path.
+
+## What is next
+
+Run the lab with physical substation devices on an isolated network. Check the port against the standard. Extend the full check to cover secure links and event logging.
+
+## Built with
+
+* QNX
+* C
+* Python
+* CMake
+* QEMU
+* Ethernet
+* MMS
+* GOOSE
+
+## Upstream project URL
+
+[libiec61850](https://github.com/mz-automation/libiec61850) ([source fetch script](../../scripts/fetch-upstream.sh))
+
+Pull request URL: N/A until opened
+
+## Codelab
+
+[`codelab/markdown/iec61850-first-device/iec61850-first-device.md`](../../codelab/markdown/iec61850-first-device/iec61850-first-device.md)
+
+## Video guide
+
+* 0:00 Pickup, trip, then breaker open on the status page. [Captions](../../evidence/film/captions.srt)
+* 0:12 Repeated messages count as one trip per fault. [Captions](../../evidence/film/captions.srt)
+* 0:24 The client reads a value and receives a report. [Captions](../../evidence/film/captions.srt)
+* 0:34 The helper rejects the request and keeps the last good settings. [Captions](../../evidence/film/captions.srt)
+* 0:46 All nine checks pass. [Captions](../../evidence/film/captions.srt)
