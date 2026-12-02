@@ -16,18 +16,16 @@ LENGTH = 12
 WIDTH = 1920
 BODY_HEIGHT = 956
 STYLE = """
-    html { scrollbar-width: none; }
-    main { max-width: none; padding: 46px 96px; }
+    main { max-width: none; padding: 32px 96px; }
     h1 { font-size: 72px; }
-    header p { font-size: 35px; margin: 12px 0 30px; }
+    header p { font-size: 35px; margin: 12px 0 24px; }
     #event-count { font-size: 29px; }
     .equipment { gap: 20px; }
-    .equipment > div, .panel { padding: 22px 30px; }
+    .equipment > div, .panel { padding: 14px 30px; }
     .equipment span { font-size: 30px; }
     .equipment strong { font-size: 45px; }
-    h2 { font-size: 35px; margin: 0 0 12px; }
-    th, td { font-size: 34px; padding: 9px 14px; }
-    #source, .panel:has(#accepted) { display: none; }
+    h2 { font-size: 31px; margin: 0 0 12px; }
+    th, td { font-size: 30px; padding: 5px 14px; }
 """
 READ_PAGE = """({
     status: document.querySelector('#connection')?.textContent,
@@ -101,7 +99,7 @@ def capture(args, folder):
         helpers["until"](read_page, lambda page: page["status"] == "Live relay log")
         assert evaluate(browser, session, "location.origin") == url.rstrip("/")
         assert evaluate(browser, session,
-                        "document.querySelector('#source strong').textContent") == "Simulated current"
+                        "document.querySelector('#source strong').innerText") == "Current generator"
         evaluate(browser, session, f"""(() => {{
             const css = document.createElement('style');
             css.textContent = {json.dumps(STYLE)};
@@ -116,6 +114,8 @@ def capture(args, folder):
         assert [event["kind"] for event in events] == ["pickup", "trip", "breaker_open", "reset"]
         assert len({event["sequence"] for event in events}) == 1
         assert read_page()["rows"] == rows
+        assert evaluate(browser, session,
+                        "document.querySelector('main').getBoundingClientRect().bottom") <= BODY_HEIGHT
         browser_pid = browser.process.pid
     if browser.process.returncode is None:
         raise RuntimeError("Browser process still active")

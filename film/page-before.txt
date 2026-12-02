@@ -1,0 +1,21 @@
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page'
+make -C ../relay relay-check OUT="/home/qnx/lane5/l5-sol-b/page-source-t8"
+make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/relay'
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic ../../../demo/gridrelay/core/relay-check.c ../../../demo/gridrelay/core/relay.c   -o "/home/qnx/lane5/l5-sol-b/page-source-t8/relay-check"
+make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/relay'
+make -C "../../../demo/page" host OUT="/home/qnx/lane5/l5-sol-b/page-source-t8" CC="gcc" CFLAGS="-std=c99 -Wall -Wextra -Werror -pedantic"
+make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/demo/page'
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic server.c   -o "/home/qnx/lane5/l5-sol-b/page-source-t8/relay-page"
+make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/demo/page'
+python3 test_page.py "../../.." "/home/qnx/lane5/l5-sol-b/page-source-t8" --chrome "/home/qnx/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell"
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page/test_page.py", line 202, in <module>
+    host_page(args.root, args.work, Path(folder), args.chrome)
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page/test_page.py", line 175, in host_page
+    browser_check(chrome, scratch, url, finish, reject)
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page/test_page.py", line 132, in browser_check
+    assert page["equipment"] == ["Source\nCurrent generator", "Breaker\nClosed", "Line\nTrip sent"], page
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'rows': [['1', '1000 ms', 'Pickup', '600 A'], ['1', '1100 ms', 'Trip', '625.5 A']], 'equipment': ['Source\nSimulated current', 'Breaker\nClosed', 'Line\nTrip sent'], 'settings': 'pickup_a = 600\ndelay_ms = 100\ncurve = definite_time\nhysteresis_a = 20\n', 'result': 'Accepted\n'}
+make: *** [Makefile:19: test-page] Error 1
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page'

@@ -2,31 +2,31 @@
   "01-fault": {
     "source": "browser capture",
     "files": {
-      "capture/01-fault.mp4": "cbde87b549243b2534a0804854fcf22ca08241bdff68b4c642297f1dd54ff75d",
-      "capture/01-fault.json": "633b1a81fbb97f4e113f7ed8d8e32c1e9510c66384a841c2d76a04dc1747e4d4"
+      "capture/01-fault.mp4": "08e125fd1ab1ff66bc20ca0c5ee86337a1aa84976b28b95d1360ec6f5dc976bb",
+      "capture/01-fault.json": "c646f8a179727ffc247751b380107e2f9dbc6879d64bfdae9013ba22b57a17eb"
     },
-    "clip_sha256": "0b1dacf66e062b6895ff14380deabd6e2a4a31ab344a393afc405da55579f7bd"
+    "clip_sha256": "b0321e67ebdb938ffe3036f0802dd76e266d9c5976fbdad798d8d6f09a16a399"
   },
   "02-repeats": {
     "source": "terminal recording",
     "files": {
-      "capture/02-repeats.cast": "30a5ac845b481997676813cd2f958ca63ee0d2ad608692511bce2460906c1e52"
+      "capture/02-repeats.cast": "958f86eecc5d4139c0d2ca3fc5488b4c859d3b82971672bbe2b63a9278f84ab1"
     },
-    "clip_sha256": "1b57f482cf6fd1329544d80dbffa5f415f6e3fdce21bb6fb3cd19aa65778569f"
+    "clip_sha256": "df5e65f71dd1f51d5db71b3f8a37aaa1790468b9b8c8865ee4d0a83fd831d843"
   },
   "03-client": {
     "source": "terminal recording",
     "files": {
-      "capture/03-client.cast": "a25ed20ccbe49ebd7682054b08d50255d2391b50295373ecdb3bb486fcd09091"
+      "capture/03-client.cast": "52bcabb4cf03b3128c78e36de695a27be168d5d870ad31806bc5b5d65c68b51a"
     },
-    "clip_sha256": "40aeb519c81bca65c966435341d8c787a72b091ccd17a1a537e213a9af3fa057"
+    "clip_sha256": "a37bad14064e4bd684b3abd69faf39c8836293d3352efd52ebb177a6bc66796e"
   },
   "04-settings": {
     "source": "terminal recording",
     "files": {
-      "capture/04-settings.cast": "0b76d53b53c889131c577c1facf594dfb990e3e19947bdcf034b10a34001d499"
+      "capture/04-settings.cast": "88bfe6bc7b7f6d9032b5bf5628cb6f60870853818fc8b0e49cca90156c9b2817"
     },
-    "clip_sha256": "0152785911fd5fd2171917d7abe79aebfe365615fcf751f95ed579aa4ab2ebb3"
+    "clip_sha256": "66a841f5ecd4e44cda3d7d82f9534742a1722897a68253afe80698dd599d8248"
   },
   "05-gate": {
     "source": "card",

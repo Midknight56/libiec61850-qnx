@@ -1,8 +1,9 @@
 PASS all 288 opening frames match the live browser capture.
+PASS source box shows Current generator in all 288 opening frames.
 PASS pickup at 1.42 s and open with all three clock rows at 2.92 s of film.
-PASS 01-fault.mp4: 12 s, all 288 frames checked (75 distinct).
-PASS 02-repeats.mp4: 12 s, all 288 frames checked (130 distinct).
-PASS 03-client.mp4: 10 s, all 240 frames checked (72 distinct).
-PASS 04-settings.mp4: 12 s, all 288 frames checked (142 distinct).
+PASS 01-fault.mp4: 12 s, all 288 frames checked (76 distinct).
+PASS 02-repeats.mp4: 12 s, all 288 frames checked (128 distinct).
+PASS 03-client.mp4: 10 s, all 240 frames checked (81 distinct).
+PASS 04-settings.mp4: 12 s, all 288 frames checked (133 distinct).
 PASS 05-gate.mp4: 9 s, all 216 frames checked (43 distinct).
 PASS 5 silent clips, 3 matching stills and exact captions. Total 55 s.
