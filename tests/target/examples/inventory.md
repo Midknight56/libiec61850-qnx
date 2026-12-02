@@ -21,10 +21,10 @@
 | iec61850_client_file_async | iec61850_client_file_async | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | iec61850_sv_client_example | iec61850_sv_client_example | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | mms_utility | mms_utility | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| r_goose_publisher_example | r_goose_publisher_example | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| r_goose_receiver_example | r_goose_subscriber_example | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| rsv_publisher_example | r_sv_publisher_example | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| rsv_subscriber_example | r_sv_subscriber_example | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
+| r_goose_publisher_example | r_goose_publisher_example | Built | Not run | Not run | Built with Mbed TLS. |
+| r_goose_receiver_example | r_goose_subscriber_example | Built | Not run | Not run | Built with Mbed TLS. |
+| rsv_publisher_example | r_sv_publisher_example | Built | Not run | Not run | Built with Mbed TLS. |
+| rsv_subscriber_example | r_sv_subscriber_example | Built | Not run | Not run | Built with Mbed TLS. |
 | server_example_61400_25 | server_example_61400_25 | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | server_example_access_control | server_example_access_control | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | server_example_basic_io | server_example_basic_io | Built | PASS (QNX) | PASS | Data read and report. |
@@ -35,7 +35,7 @@
 | server_example_dynamic | server_example_dynamic | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | server_example_files | server_example_files | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | server_example_goose | server_example_goose | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_logging | server_example_logging | Skipped | Not run | Not run | Needs the upstream bundled SQLite source. |
+| server_example_logging | server_example_logging | Built | PASS (QNX) | Not run | Wrote startup value 123 to the SQLite database. |
 | server_example_password_auth | server_example_password_auth | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | server_example_service_tracking | server_example_service_tracking | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | server_example_setting_groups | server_example_sg | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
@@ -43,8 +43,8 @@
 | server_example_substitution | server_example_substitution | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | server_example_threadless | server_example_threadless | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | server_example_write_handler | server_example_write_handler | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| sntp_example | sntp_example | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
+| sntp_example | sntp_example | Built | Not run | Not run | Built with Mbed TLS. |
 | sv_publisher | sv_publisher_example | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | sv_subscriber | sv_subscriber_example | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| tls_client_example | tls_client_example | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| tls_server_example | tls_server_example | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
+| tls_client_example | tls_client_example | Built | PASS (QNX) | PASS | The trusted client read a value and disconnected. The unlisted client exited abnormally. |
+| tls_server_example | tls_server_example | Built | PASS (QNX) | PASS | Served the trusted client and refused the unlisted certificate. |
