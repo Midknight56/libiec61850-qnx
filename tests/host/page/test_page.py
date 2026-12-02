@@ -129,7 +129,7 @@ def browser_check(chrome, scratch, url, finish_line, reject=None):
 
         rows = [["1", "1000 ms", "Pickup", "600 A"], ["1", "1100 ms", "Trip", "625.5 A"]]
         page = until(read_page, lambda value: value and value["rows"] == rows)
-        assert page["equipment"] == ["Source\nSimulated current", "Breaker\nClosed", "Line\nTrip sent"], page
+        assert page["equipment"] == ["Source\nCurrent generator", "Breaker\nClosed", "Line\nTrip sent"], page
         if reject is not None:
             expected = GOOD.decode().strip()
             until(read_page, lambda value: (value["settings"] or "").strip() == expected)
@@ -139,7 +139,7 @@ def browser_check(chrome, scratch, url, finish_line, reject=None):
         finish_line()
         rows.append(["1", "1104 ms", "Breaker open", "625.5 A"])
         page = until(read_page, lambda value: value["rows"] == rows)
-        assert page["equipment"] == ["Source\nSimulated current", "Breaker\nOpen", "Line\nIsolated"], page
+        assert page["equipment"] == ["Source\nCurrent generator", "Breaker\nOpen", "Line\nIsolated"], page
         print("PASS: headless page shows pickup, trip and breaker open in order with A and ms")
         print("PASS: breaker stays closed until the acknowledgement newline arrives")
         if reject is not None:

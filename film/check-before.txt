@@ -1,1 +1,2 @@
-FAIL film: first 10 s have no live capture record
+FAIL film: source box text missing in the opening clip
+PASS all 288 opening frames match the live browser capture.

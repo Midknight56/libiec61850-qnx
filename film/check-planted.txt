@@ -1,1 +1,2 @@
 FAIL film: blocked word 'LANE' in planted.png
+Exit status: 1

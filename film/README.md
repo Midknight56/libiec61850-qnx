@@ -17,10 +17,10 @@ starts recording before the fault is sent to the running relay. A valid
 rows then appear together at the next page refresh. The page displays their
 original relay clock values. All 12 seconds come from the live page.
 
-The page labels the source `Simulated current`. The capture hides that box
-and the unused settings panel. It enlarges the rest of the page for reading.
-These changes apply to the recording only. The page reads the live event file
-from the guest throughout the take.
+The source box says `Current generator`. It refers to the relay's signal
+generator. The recording shows the whole page, including the settings panel.
+It adjusts spacing and type size for reading. The page reads the live event
+file from the guest throughout the take.
 
 The terminal pictures use the original text and times from the recordings.
 Each clip holds the final screen so there is time to read the result.
@@ -54,6 +54,6 @@ The last command writes a blocked word into a temporary copy of a still.
 It must exit with status 1. It leaves the delivered media untouched.
 
 The check compares each opening frame with the timed browser source. It
-reads and checks every decoded frame, reusing the text read when two
-pictures have identical pixels. The three stills come from clips 1, 3,
-and 4.
+requires the source box text in every opening frame and checks every frame
+for blocked words. It reads identical pictures once. The three stills come
+from clips 1, 3, and 4.

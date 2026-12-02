@@ -72,19 +72,23 @@ def pixels(path):
 
 
 def read_words(image, stem=None):
-    layout = "6" if stem == "01-fault" else "11"
-    result = subprocess.run(
-        ["tesseract", str(image), "stdout", "-l", "eng", "--psm", layout],
-        capture_output=True, text=True, check=True, timeout=30,
-        env={**os.environ, "OMP_THREAD_LIMIT": "1"},
-    )
-    words = " ".join(result.stdout.split())
-    checked = re.sub(r"(?<=transport, )worker(?= threads and time calls)",
-                     "", words, flags=re.I) if stem == "05-gate" else words
-    match = BANNED.search(checked)
-    if match:
-        raise ValueError(f"blocked word {match[0]!r} in {image.name}")
-    return plain(words)
+    # Block mode keeps the event columns together. Sparse mode also reads isolated headings.
+    layouts = ("6", "11") if stem == "01-fault" else ("11",)
+    reads = []
+    for layout in layouts:
+        result = subprocess.run(
+            ["tesseract", str(image), "stdout", "-l", "eng", "--psm", layout],
+            capture_output=True, text=True, check=True, timeout=30,
+            env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+        )
+        words = " ".join(result.stdout.split())
+        checked = re.sub(r"(?<=transport, )worker(?= threads and time calls)",
+                         "", words, flags=re.I) if stem == "05-gate" else words
+        match = BANNED.search(checked)
+        if match:
+            raise ValueError(f"blocked word {match[0]!r} in {image.name}")
+        reads.append(plain(words))
+    return " ".join(reads)
 
 
 def plain(text):
@@ -159,6 +163,9 @@ def read_frames(stem, clip, work, count):
 
 
 def check_opening(body, record):
+    if any("source" not in frame.split() or "current generator" not in frame for frame in body):
+        raise ValueError("source box text missing in the opening clip")
+    print(f"PASS source box shows Current generator in all {len(body)} opening frames.")
     first_ten = body[:240]
     if any("grid relay status" not in frame or "live relay log" not in frame for frame in first_ten):
         raise ValueError("live page headings missing in the first 10 s")
