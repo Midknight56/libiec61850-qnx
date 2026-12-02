@@ -1,0 +1,26 @@
+diff --git a/examples/tls_client_example/tls_client_example.c b/examples/tls_client_example/tls_client_example.c
+index f20eace..3955acc 100644
+--- a/examples/tls_client_example/tls_client_example.c
++++ b/examples/tls_client_example/tls_client_example.c
+@@ -36,7 +36,7 @@ securityEventHandler(void* parameter, TLSEventLevel eventLevel, int eventCode, c
+ 
+     char* peerAddr = TLSConnection_getPeerAddress(con, NULL);
+ 
+-    printf("[SECURITY EVENT] %s (%s)(t: %i, c: %i)\n", msg, peerAddr, eventLevel, eventCode);
++    printf("[SECURITY EVENT] %s (%s)(t: %i, c: %i)\n", msg, peerAddr ? peerAddr : "unknown peer", eventLevel, eventCode);
+ 
+     free(peerAddr);
+ }
+diff --git a/examples/tls_server_example/tls_server_example.c b/examples/tls_server_example/tls_server_example.c
+index 6db2522..2040ff3 100644
+--- a/examples/tls_server_example/tls_server_example.c
++++ b/examples/tls_server_example/tls_server_example.c
+@@ -111,7 +111,7 @@ securityEventHandler(void* parameter, TLSEventLevel eventLevel, int eventCode, c
+ 
+     const char* tlsVersionStr = TLSConfigVersion_toString(TLSConnection_getTLSVersion(con));
+ 
+-    printf("[SECURITY EVENT - %s] %s (%s)(t: %i, c: %i)\n", tlsVersionStr, msg, peerAddr, eventLevel, eventCode);
++    printf("[SECURITY EVENT - %s] %s (%s)(t: %i, c: %i)\n", tlsVersionStr, msg, peerAddr ? peerAddr : "unknown peer", eventLevel, eventCode);
+ 
+     free(peerAddr);
+ }

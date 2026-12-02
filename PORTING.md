@@ -232,3 +232,12 @@ Linux. Build status refers to the QNX example build.
 | `sv_subscriber_example` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
 | `tls_client_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
 | `tls_server_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
+
+### Secure link examples print a missing peer address
+
+After the server refuses a client certificate it closes the link, and
+`TLSConnection_getPeerAddress` returns no address. Both secure link examples pass
+that value straight to `printf` with `%s`. The Linux C library prints `(null)`;
+the QNX C library stops the program with a segmentation fault (exit 139). The
+[peer address patch](patches/0004-null-peer-address.patch) prints `unknown peer`
+instead. It changes only the two example programs, not the library.
