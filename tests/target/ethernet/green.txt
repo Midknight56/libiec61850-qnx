@@ -1,0 +1,3 @@
+PASS: tagged messages from 52:54:00:42:7d:0c for simpleIOGenericIO/LLN0$GO$gcbAnalogValues
+PASS: subscriber accepted sequences 0 to 2 with 1234 and 5678 and rejected sequence 3 with an extra value
+Exit 0

@@ -155,7 +155,7 @@ setBpfEthertypeFilter(EthernetSocket self, uint16_t etherType)
         self->bpfProgram.bf_insns[6].k = 1;
 
         /* Set protocol. */
-        self->bpfProgram.bf_insns[9].k = etherType;
+        self->bpfProgram.bf_insns[11].k = etherType;
 
         return activateBpdFilter(self);
     }
@@ -207,8 +207,6 @@ Ethernet_getInterfaceMACAddress(const char* interfaceId, uint8_t* addr)
 EthernetSocket
 Ethernet_createSocket(const char* interfaceId, uint8_t* destAddress)
 {
-    char bpfFileStringBuffer[11] = { 0 };
-    int i;
     struct ifreq ifr;
     memset(&ifr, 0, sizeof(struct ifreq));
 
@@ -221,41 +219,27 @@ Ethernet_createSocket(const char* interfaceId, uint8_t* destAddress)
 
         /* Load 4 bytes starting at offest 2 into the accu and compare it with 4 bytes of the destination address. */
         {0x20, 0, 0, 0x00000002},   /* A1:  ld [2] */
-        {0x15, 0, 7, 0x00000000},   /*      jeq #0, A2, KO */
+        {0x15, 0, 9, 0x00000000},   /*      jeq #0, A2, KO */
 
         /* Load 2 bytes starting at offest 0 into the accu and compare it with 2 bytes of the destination address. */
         {0x28, 0, 0, 0x00000000},   /* A2:  ldh [0] */
-        {0x15, 0, 5, 0x00000000},   /*      jeq #0, P0, KO */
+        {0x15, 0, 7, 0x00000000},   /*      jeq #0, P0, KO */
 
         /* Load 0 into accumulator. Change to 1 to enable ethernet protocol filter. */
         {0x00, 0, 0, 0x00000000},   /* P0:  ld #0 */
-        {0x15, 2, 0, 0x00000000},   /*      jeq #0, OK, P1 */
+        {0x15, 4, 0, 0x00000000},   /*      jeq #0, OK, P1 */
 
-        /* Load 2 bytes starting at offset 12 into the accu and compare it with the given ethertype. */
+        /* Load the outer EtherType. Read the inner type when a VLAN tag is present. */
         {0x28, 0, 0, 0x0000000c},   /* P1:  ldh [12] */
-        {0x15, 0, 1, 0x00000000},   /*      jeq #0, OK, KO */
+        {0x15, 0, 1, 0x00008100},   /*      jeq #0x8100, P2, P3 */
+        {0x28, 0, 0, 0x00000010},   /* P2:  ldh [16] */
+        {0x15, 0, 1, 0x00000000},   /* P3:  jeq #0, OK, KO */
 
         /* Accept packet. */
         {0x6, 0, 0, 0x0000ffff},    /* OK:  ret #65535 */
 
         /* Drop packet. */
         {0x6, 0, 0, 0x00000000}     /* KO:  ret #0 */
-
-        /* The whole BPF VM assembler program compiled with bpfc into the machine code above:
-         *
-         * A0: ld #0
-         *     jeq #0, P0, A1
-         * A1: ld [2]
-         *     jeq #0, A2, KO
-         * A2: ldh [0]
-         *     jeq #0, P0, KO
-         * P0: ld #0
-         *     jeq #0, OK, P1
-         * P1: ldh [12]
-         *     jeq #0, OK, KO
-         * OK: ret #65535
-         * KO: ret #0
-         */
     };
 
     EthernetSocket self = GLOBAL_CALLOC(1, sizeof(struct sEthernetSocket));
@@ -273,19 +257,9 @@ Ethernet_createSocket(const char* interfaceId, uint8_t* destAddress)
         return NULL;
     }
     memcpy(self->bpfProgram.bf_insns, &destAddrFiltCode, sizeof(destAddrFiltCode));
-    self->bpfProgram.bf_len = 12;
+    self->bpfProgram.bf_len = sizeof(destAddrFiltCode) / sizeof(destAddrFiltCode[0]);
 
-    /* Find the first unused BPF device node. */
-    self->bpf = -1;
-    for (i = 0; i < 99; ++i)
-    {
-        sprintf(bpfFileStringBuffer, "/dev/bpf%i", i);
-        self->bpf = open(bpfFileStringBuffer, O_RDWR);
-
-        if (self->bpf != -1) break;
-    }
-
-    /* Did not found any unused, fail. */
+    self->bpf = open("/dev/bpf", O_RDWR);
     if (self->bpf == -1)
     {
         printf("Error opening BPF file handle!\n");
@@ -295,11 +269,11 @@ Ethernet_createSocket(const char* interfaceId, uint8_t* destAddress)
     }
 
     /* Activate non-blocking operation. */
-    optval = ioctl(self->bpf, F_GETFL);
-    optval |= O_NONBLOCK;
-    if (fcntl(self->bpf, F_SETFL, &optval) == -1)
+    optval = fcntl(self->bpf, F_GETFL);
+    if (optval == -1 || fcntl(self->bpf, F_SETFL, optval | O_NONBLOCK) == -1)
     {
         printf("Unable to change to non-blocking mode!\n");
+        close(self->bpf);
         GLOBAL_FREEMEM(self->bpfProgram.bf_insns);
         GLOBAL_FREEMEM(self);
         return NULL;
