@@ -27,14 +27,19 @@ PASS T4: 48 examples, 39 built, 9 skipped.
 PASS T4: 4 launches and 4 example rows with verified exchanges.
 ```
 
+## Files for the target repository
+
+- Copy the whole port folder to `ports/libiec61850/`. It includes the source
+  fetch script, compiler settings, patches and QNX support files.
+- Copy [the build workflow](workflow-libiec61850.yml) to
+  `.github/workflows/libiec61850.yml`.
+- Insert [the status row](readme-row-libiec61850.md) after the `libiconv` row
+  in the Port Status table in `README.md`.
+
 ## Open for the owner
 
-- Decide where to place the source fetch script, compiler settings, patches
-  and QNX support files. The recipe in this repository uses them from the
-  repository root. Check the build from a clean copy of the target repository
-  before sending.
-- Add a port status row to the target README and an automated build file under
-  `.github/workflows/`, as in the merged port additions.
+- Check the build from a clean copy of the target repository.
+- Review the draft before sending.
 
 <!--
 Target README: README.md
@@ -60,4 +65,14 @@ FAIL: missing # libiec61850: add build files
 
 Draft check after writing
 PASS: draft format, source pin and recorded results
+
+Workflow and row check before writing (exit 1)
+FAIL: workflow file exists
+FAIL: Port Status row exists
+FAIL: draft lists both files
+FAIL: draft closes both completed items
+
+Workflow and row check after writing (exit 0)
+PASS: 9 workflow and draft checks
+PASS: workflow parses (exit 0)
 -->
