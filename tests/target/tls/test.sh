@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+# Use this repository's own guest manager first.
+PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 export LC_ALL=C
 
 work=${FOUNDATION_WORK:-$HOME/lane5/l5-12-i}

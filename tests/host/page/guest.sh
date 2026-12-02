@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -eo pipefail
+# Use this repository's own guest manager first.
+PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
 cd "$(dirname "$0")/../../.."
