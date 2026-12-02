@@ -1,0 +1,5 @@
+Page priority: round robin 10
+PASS: headless page shows live pickup, trip and breaker open in order
+PASS: 1000 planted faults, 1000 distinct trips, 1000 distinct open acknowledgements
+PASS: 2000 repeated trip frames counted only once per fault
+PASS: relay priority 20 and event writer priority 10 read back

@@ -1,0 +1,1 @@
+FAIL: the guide requires the private guest helper

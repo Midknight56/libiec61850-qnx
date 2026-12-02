@@ -1,0 +1,16 @@
+Build the Library and Examples
+Build and logs: /home/qnx/lane5/l5-12-k/run.WUI56J
+Machine: Advanced Micro Devices X86-64
+Read a Measurement and Receive a Report
+Server listening on port 8080
+Connected
+read float value: 0.198669
+received report for simpleIOGenericIO/LLN0.RP.EventsRCB01
+Send and Receive GOOSE
+Ethernet test logs in /home/qnx/lane5/l5-12-k/run.WUI56J/goose
+PASS: tagged messages from 52:54:00:42:05:93 for simpleIOGenericIO/LLN0$GO$gcbAnalogValues
+PASS: subscriber accepted sequences 0 to 2 with 1234 and 5678 and rejected sequence 3 with an extra value
+  allData: {1234,19840101000000.000Z,5678}
+Decode One Captured Frame
+0x88b8,simpleIOGenericIO/LLN0$GO$gcbAnalogValues,1,0,3
+PASS: all codelab output lines matched

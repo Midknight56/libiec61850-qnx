@@ -1,0 +1,2 @@
+FAIL: trip and acknowledgement check has no relay or breaker program
+Exit 1
