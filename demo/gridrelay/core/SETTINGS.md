@@ -20,6 +20,8 @@ Read at most 1024 bytes. Accept LF or CRLF and an optional final newline. Ignore
 
 `relay_settings_parse` takes the buffer and its byte count. On error it preserves the previous output. Return the bitwise union of detected errors from `relay.h`. Bad syntax, oversize input or a null argument sets FORMAT. Other flags identify an unknown key, a repeated key, a missing key or a bad field. A present key with an invalid value counts as present. A syntactically valid number outside its range sets that field's error, including integer overflow. The checker validates typed records too. Nonfinite ampere values set the relevant field error. Call the checker before applying settings. Apply an accepted change between samples and reset the state to idle.
 
+`relay-check FILE` exits with status 0 on acceptance. It exits with status 1 on rejection and prints one error name from `relay.h` per line to standard error. An argument or file read error exits with status 2.
+
 ## Sample rule
 
 Start with zero state. Times are monotonic milliseconds supplied by the caller. At or above pickup, start the delay at the first such sample. Once timing starts, hold through the hysteresis band. Reset when the current falls strictly below `pickup_a - hysteresis_a`. At exactly the lower boundary the timer keeps running. A reset takes precedence over an expired timer. Emit one trip when elapsed time first reaches the delay. Zero delay trips on the pickup sample. Stay latched until reset. A reset from timing or latched returns idle.

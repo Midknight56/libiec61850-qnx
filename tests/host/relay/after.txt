@@ -1,0 +1,5 @@
+make -C tests/host/relay test exited 0.
+PASS current traces (24 samples)
+PASS settings parser (32 rejection cases)
+PASS typed settings
+PASS checker (5 cases)
