@@ -6,7 +6,7 @@ tags: intermediate
 platforms: QEMU, Windows (WSL)
 published: 2026-12-02
 status: draft
-authors: Adrian
+authors: Adrian Ferguson
 feedback_link: https://github.com/qnx/codelabs/issues
 
 
