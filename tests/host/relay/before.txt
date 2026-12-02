@@ -1,0 +1,4 @@
+GCC link failed with exit status 1.
+undefined reference to relay_settings_parse
+undefined reference to relay_settings_check
+undefined reference to relay_step
