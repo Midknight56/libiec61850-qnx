@@ -1,0 +1,1 @@
+FAIL film: blocked word 'SAMPLE' in planted.png

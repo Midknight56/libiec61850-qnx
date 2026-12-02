@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:12,000
+Pickup, trip, then breaker open.
+
+2
+00:00:12,000 --> 00:00:20,000
+Repeated messages count as one trip per fault.
+
+3
+00:00:20,000 --> 00:00:30,000
+The client reads a value and receives a report.
+
+4
+00:00:30,000 --> 00:00:42,000
+The helper rejects the request and keeps the last good settings.
+
+5
+00:00:42,000 --> 00:00:51,000
+All nine checks pass.
