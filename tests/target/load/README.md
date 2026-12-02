@@ -28,7 +28,7 @@ T7 needs `tests/target/relay/load-driver.sh`. The test supplies
 | --- | --- |
 | `prepare` | Build the demo and page before the guests start. |
 | `start` | Put the programs on the guests. Start the relay, breaker and page. Wait until they are ready. |
-| `page-url` | Print the forwarded, local status page URL. Serve the relay log from the relay guest. |
+| `page-url` | Print the local URL for `/events` on the forwarded page port. Serve the relay log from the relay guest. |
 | `fault cpu`, `fault page`, `fault restart` | Start each case with low simulated current and a closed breaker. Plant one fault. Print only new events from the relay log to standard output. Include the complete acknowledgement line if it arrives. Send other messages to standard error. |
 | `restart` | Stop the first relay process. Start a fresh relay and confirm it is ready. Leave the breaker running. |
 

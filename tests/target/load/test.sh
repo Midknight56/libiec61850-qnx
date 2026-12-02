@@ -79,8 +79,8 @@ stop_cpu
 cpu_active=0
 
 page_url=$(drive page-url)
-[[ $page_url =~ ^http://127\.0\.0\.1:[0-9]{1,5}/[^[:space:]]*$ ]] || {
-    echo "The relay driver must return a local page URL." >&2
+[[ $page_url =~ ^http://127\.0\.0\.1:[0-9]{1,5}/events$ ]] || {
+    echo "The relay driver must return the local status page events URL." >&2
     exit 1
 }
 : >"$LOAD_OUTPUT/page-requests.txt"
