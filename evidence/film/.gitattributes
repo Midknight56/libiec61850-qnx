@@ -1,0 +1,2 @@
+capture/*.cast text eol=lf
+capture/*.json text eol=lf

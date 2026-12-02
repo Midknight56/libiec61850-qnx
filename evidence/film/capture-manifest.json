@@ -1,0 +1,36 @@
+{
+  "01-fault": {
+    "source": "browser capture",
+    "files": {
+      "capture/01-fault.mp4": "cbde87b549243b2534a0804854fcf22ca08241bdff68b4c642297f1dd54ff75d",
+      "capture/01-fault.json": "633b1a81fbb97f4e113f7ed8d8e32c1e9510c66384a841c2d76a04dc1747e4d4"
+    },
+    "clip_sha256": "0b1dacf66e062b6895ff14380deabd6e2a4a31ab344a393afc405da55579f7bd"
+  },
+  "02-repeats": {
+    "source": "terminal recording",
+    "files": {
+      "capture/02-repeats.cast": "30a5ac845b481997676813cd2f958ca63ee0d2ad608692511bce2460906c1e52"
+    },
+    "clip_sha256": "1b57f482cf6fd1329544d80dbffa5f415f6e3fdce21bb6fb3cd19aa65778569f"
+  },
+  "03-client": {
+    "source": "terminal recording",
+    "files": {
+      "capture/03-client.cast": "a25ed20ccbe49ebd7682054b08d50255d2391b50295373ecdb3bb486fcd09091"
+    },
+    "clip_sha256": "40aeb519c81bca65c966435341d8c787a72b091ccd17a1a537e213a9af3fa057"
+  },
+  "04-settings": {
+    "source": "terminal recording",
+    "files": {
+      "capture/04-settings.cast": "0b76d53b53c889131c577c1facf594dfb990e3e19947bdcf034b10a34001d499"
+    },
+    "clip_sha256": "0152785911fd5fd2171917d7abe79aebfe365615fcf751f95ed579aa4ab2ebb3"
+  },
+  "05-gate": {
+    "source": "card",
+    "files": {},
+    "clip_sha256": "226064fcc5af62011923e16c7ba6750db6b79e3d55d043c349e35e70332848e9"
+  }
+}
