@@ -1,0 +1,1 @@
+FAIL T4: missing inventory table: inventory.md
