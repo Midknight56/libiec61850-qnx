@@ -32,3 +32,8 @@ Connected
 read float value: 0.198669
 | T0 | Start a fresh server and read its model | FAIL |
 | T2 | Read a measurement and receive a report | FAIL |
+
+Shared dataset records
+test_contracts.c:17:5: error: unknown type name ‘grid_trip_dataset’
+test_contracts.c:18:5: error: unknown type name ‘grid_status_dataset’
+exit 2

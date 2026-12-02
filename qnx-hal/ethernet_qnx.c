@@ -73,7 +73,7 @@ EthernetHandleSet_addSocket(EthernetHandleSet self, const EthernetSocket sock)
     if (self != NULL && sock != NULL) {
         int i = self->nhandles++;
         self->handles = realloc(self->handles, self->nhandles * sizeof(struct pollfd));
-            
+
         self->handles[i].fd = sock->bpf;
         self->handles[i].events = POLLIN;
     }
@@ -450,4 +450,3 @@ Ethernet_isSupported()
 {
     return true;
 }
-
