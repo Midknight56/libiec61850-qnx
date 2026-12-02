@@ -3,6 +3,20 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 tests=$root/tests/target/examples
+if [[ ${1:-} == --tls ]]; then
+    shift
+    if (( $# > 1 )); then
+        echo "Usage: $0 --tls [new log directory]" >&2
+        exit 2
+    fi
+    export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/lane5/l5-12-i}
+    export GUEST_PREFIX=${GUEST_PREFIX:-l5-12-i}
+    bash "$root/scripts/fetch-third-party.sh"
+    exec 7>"$FOUNDATION_WORK/tls-build.lock"
+    flock -n 7 || { echo "An example build is already running in $FOUNDATION_WORK" >&2; exit 1; }
+    bash "$root/scripts/build.sh" qnx
+    exec bash "$root/tests/target/tls/test.sh" "$@"
+fi
 export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/lane5/l5-12-d}
 export GUEST_PREFIX=${GUEST_PREFIX:-l5-12-d}
 export QVM_TIMEOUT=${QVM_TIMEOUT:-30}
