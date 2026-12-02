@@ -23,7 +23,7 @@ We ported libiec61850 to QNX so engineers can practice substation message exchan
 
 The [IEC 61850 lab](../../codelab/markdown/iec61850-first-device/iec61850-first-device.md) shows how a client reads a measurement and receives an MMS report. MMS carries device readings over a network connection. The demo sends trips and breaker replies using GOOSE, an event message that travels directly over Ethernet.
 
-The Current generator provides the relay input. The relay detects a fault and sends a trip. The breaker replies when it opens and treats repeat messages as part of the original trip. The status page shows the order of events.
+A current generator inside the relay program provides its input. The relay detects a fault and sends a trip. The breaker replies when it opens and treats repeat messages as part of the original trip. The status page shows the order of events.
 
 ## How it was built
 
@@ -70,8 +70,8 @@ Pull request URL: N/A until opened
 
 ## Video guide
 
-* 00:00 Pickup, trip, then breaker open on the status page. [Captions](../../evidence/film/captions.srt)
-* 00:12 Repeated messages count as one trip per fault. [Captions](../../evidence/film/captions.srt)
-* 00:24 The client reads a value and receives a report. [Captions](../../evidence/film/captions.srt)
-* 00:34 The helper rejects the request and keeps the last good settings. [Captions](../../evidence/film/captions.srt)
-* 00:46 All nine checks pass. [Captions](../../evidence/film/captions.srt)
+* 0:00 Pickup, trip, then breaker open on the status page. [Captions](../../evidence/film/captions.srt)
+* 0:12 Repeated messages count as one trip per fault. [Captions](../../evidence/film/captions.srt)
+* 0:24 The client reads a value and receives a report. [Captions](../../evidence/film/captions.srt)
+* 0:34 The helper rejects the request and keeps the last good settings. [Captions](../../evidence/film/captions.srt)
+* 0:46 All nine checks pass. [Captions](../../evidence/film/captions.srt)
