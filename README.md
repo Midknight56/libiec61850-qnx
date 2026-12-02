@@ -50,4 +50,4 @@ QNX runtime checks used only QEMU on an x86_64 host. Every time figure was measu
 
 ## Licence
 
-The repository uses the [GNU General Public License](LICENSE).
+The repository uses the [GNU General Public License, version 3](LICENSE).
