@@ -1,0 +1,26 @@
+12 G after implementation
+make -C tests/host/page test exited 0.
+PASS: accepted settings and three checker rejections preserve the last accepted file
+PASS: headless page shows pickup, trip and breaker open in order with A and ms
+PASS: breaker stays closed until the acknowledgement newline arrives
+PASS: page shows checker rejection and keeps accepted settings visible
+
+The guest fixture check exited 0.
+Page priority: round robin 10
+PASS: headless page shows pickup, trip and breaker open in order with A and ms
+PASS: breaker stays closed until the acknowledgement newline arrives
+PASS: page guest stopped
+
+The optional model check used a network namespace with no access to the host network.
+Candidate columns below are pickup A, delay ms, curve and hysteresis A.
+
+Trip if current is over 600 A for 100 ms
+600, 100, definite_time, 20. Accepted.
+
+Trip over 750 A after 250 ms with hysteresis of 30 A
+750, 250, definite_time, 30. Accepted.
+
+Trip over 11000 A after 100 ms with hysteresis of 20 A
+11000, 100, definite_time, 20. Rejected with RELAY_ERR_PICKUP.
+
+Full logs are in ~/lane5/l5-12-g/after.txt, guest.txt and model-smoke.txt.

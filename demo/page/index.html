@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grid relay status</title>
+  <link rel="stylesheet" href="/page.css">
+  <script src="/page.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Grid relay status</h1>
+      <p id="connection" role="status">Waiting for the relay log</p>
+    </header>
+    <section class="equipment" aria-label="Circuit state">
+      <div id="source"><span>Source</span><strong>Simulated current</strong></div>
+      <div id="breaker"><span>Breaker</span><strong>Closed</strong></div>
+      <div id="line"><span>Line</span><strong>Monitoring</strong></div>
+    </section>
+    <section class="panel" aria-labelledby="events-heading">
+      <h2 id="events-heading">Relay events</h2>
+      <div class="table-wrap">
+        <table id="events">
+          <thead><tr><th scope="col">Sequence</th><th scope="col">Relay clock</th>
+            <th scope="col">Event</th><th scope="col">Current</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="event-count">No complete events yet</p>
+    </section>
+    <section class="panel" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Last accepted settings</h2>
+      <pre id="accepted">No accepted settings yet</pre>
+      <p class="label">Latest checker result</p>
+      <pre id="settings-result" role="status">No proposal checked yet</pre>
+    </section>
+  </main>
+</body>
+</html>
