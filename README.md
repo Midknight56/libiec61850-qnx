@@ -1,42 +1,53 @@
-﻿# libiec61850 for QNX
+# libiec61850 for QNX
 
-__ONE_LINE__
+An IEC 61850 library port and a simulated grid protection relay on QNX 8.0.
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** __PROOF__ (files: __FILES__)
+**Technological Implementation**. All 9 checks passed from a fresh copy. A client reads an MMS measurement and receives a report from the QNX server. The port exchanges tagged GOOSE messages over raw Ethernet and builds 39 example programs. [Fresh run](evidence/gate-lead-20261202-fresh.md), [build log](evidence/foundation-green.txt), [port notes](PORTING.md).
 
-**Design.** __PROOF__
+**Design**. An engineer can follow a simulated fault on the status page from pickup through trip to breaker open. T6 checks the live event order and records 0 trips with no faults. T7 checks trip delivery during processor load, page traffic and after a relay restart. [Fresh run](evidence/gate-lead-20261202-fresh.md), [live page check](tests/target/relay/green.txt), [load test](tests/target/load/README.md).
 
-**Potential Impact.** __PROOF__ (sources: __SOURCES__)
+**Potential Impact**. Substation automation and grid protection engineers use IEC 61850 MMS reports to monitor equipment and GOOSE messages to carry trip signals. They can rehearse those exchanges before connecting field equipment. A real time base fits because trip handling has deadlines. QNX can let urgent work interrupt less urgent work. T0 and T3 check the report and frame exchange. [Fresh run](evidence/gate-lead-20261202-fresh.md), [MMS reporting](https://www.gevernova.com/electrification/sites/default/files/resources/products/manuals/g500/SWM0124-IEC-61850-Server-User-Guide-V540-R0.pdf#page=26), [substation network guidance](https://webstore.iec.ch/en/publication/64801), [trip delivery requirements](https://selinc.com/api/download/130125/#page=5), [priority scheduling](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/overview_PRIOR.html).
 
-**Innovation & AI Creativity.** __PROOF__
+**Innovation & AI Creativity**. A local language model turns a sentence into proposed relay settings. The relay's own checker verifies fields and limits before any settings file is published. T8 uses fixed model output to test that rejection preserves the last accepted file. [Fresh run](evidence/gate-lead-20261202-fresh.md), [settings helper](demo/ai/README.md), [page and settings test](tests/host/page/test_page.py).
 
 ## In short
 
-__WHO__ has __PROBLEM__. This project __WHAT__, on QNX 8.0. __KEY_NUMBER__.
+Protection engineers need to see whether a report reaches a client and a trip reaches a breaker under load. On QNX, a server sends a simulated measurement and report. A relay and simulated breaker exchange GOOSE trip and open messages. A page shows what happened. QNX gives the relay priority over page work while its clock tracks elapsed time. [Server run](evidence/skeleton.txt), [relay run](tests/target/relay/green.txt), [port notes](PORTING.md).
 
 ## Run it
 
-QNX SDP 8.0, the QNX 8.0 quick start image for QEMU (x86_64), the qcc toolchain. Full steps: [BUILD.md](BUILD.md).
+From the root of a fresh copy, use a host set up as described in [BUILD.md](BUILD.md). It needs the QNX 8.0 kit and image, the guest manager `qvm`, a browser that runs without a window, and `tshark` 4.2.3 or newer to decode the capture. The recorded decoder version is 4.6.9. [Kit record](evidence/first-checks/12-C1-C2.md), [decoder notes](evidence/first-checks/12-C3-C4.md), [decoder run](evidence/gate-2026-12-02.txt).
 
 ```bash
-source ~/qnx800/qnxsdp-env.sh
-./scripts/build.sh
-./scripts/run-qemu.sh /path/to/quickstart/output
-./scripts/gate.sh
+source "$HOME/qnx800/qnxsdp-env.sh"
+FOUNDATION_WORK=$(mktemp -d "$HOME/iec61850.XXXXXX") || exit 1
+export FOUNDATION_WORK
+export GUEST_PREFIX="iec61850-$$"
+bash scripts/gate.sh
 ```
+
+`FOUNDATION_WORK` holds the sources fetched by the build, the build files and the logs. The script builds the code and starts and stops its own virtual machines. It prints the check table and the path to the logs.
 
 ## Check it
 
 | Claim | Where to look |
 | --- | --- |
-| __CLAIM__ | `__PATH__` |
+| Fresh run of the full check table | [`evidence/gate-lead-20261202-fresh.md`](evidence/gate-lead-20261202-fresh.md) |
+| Data read and report from a fresh server | [`evidence/skeleton.txt`](evidence/skeleton.txt) |
+| Port changes and why they were needed | [`PORTING.md`](PORTING.md) |
+| Tagged frames and rejection of a frame with an extra value | [`tests/target/ethernet/green.txt`](tests/target/ethernet/green.txt) |
+| Example build, launch and exchange status | [`tests/target/examples/inventory.md`](tests/target/examples/inventory.md) |
+| Simulated trips, breaker replies and live page order | [`tests/target/relay/green.txt`](tests/target/relay/green.txt) |
+| Trip delivery during load and after restart | [`tests/target/load/test.sh`](tests/target/load/test.sh) |
+| Page and settings checks | [`tests/host/page/test_page.py`](tests/host/page/test_page.py) |
+| Lab steps for reading a report and capturing a frame | [`codelab/markdown/iec61850-first-device/iec61850-first-device.md`](codelab/markdown/iec61850-first-device/iec61850-first-device.md) |
 
 ## Honest limits
 
-__LIMITS__
+QNX runtime checks used only QEMU on an x86_64 host. Every time figure was measured in a virtual machine. The relay uses simulated inputs and a simulated breaker. The gate leaves physical hardware, field devices, formal IEC conformance, secure link and log examples, and live model generation outside its scope. [Target record](evidence/first-checks/12-C1-C2.md), [gate script](scripts/gate.sh), [separate secure link and log checks](evidence/tests-tls.txt).
 
 ## Licence
 
-__LICENCE__. See [LICENSE](LICENSE).
+The repository uses the [GNU General Public License, version 3](LICENSE).
