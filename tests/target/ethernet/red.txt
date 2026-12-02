@@ -1,0 +1,3 @@
+Error opening BPF file handle!
+FAIL: expected three valid receipts and one rejected dataset from the subscriber
+Exit 1
