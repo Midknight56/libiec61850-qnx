@@ -36,7 +36,14 @@ if [[ $result != 'CPU load: missing breaker acknowledgement for sequence 1' ]]; 
 fi
 printf '%s\n' '{"sequence":1,"time_ms":126,"kind":"breaker_open","current_a":700}' >>"$out/cpu.jsonl"
 result=$(check)
+echo 'Saved example events. These times come from the test data.'
 grep -Fx 'CPU load: 1 distinct trip, 20 ms pickup to trip, 6 ms trip to breaker acknowledgement' <<<"$result"
 grep -Fx 'Page traffic: 1 distinct trip, 30 ms pickup to trip, 10 ms trip to breaker acknowledgement' <<<"$result"
 grep -Fx 'After relay restart: 1 distinct trip, 30 ms pickup to trip, 5 ms trip to breaker acknowledgement' <<<"$result"
-echo "PASS: rejects a wrong sequence and counts repeated trips once"
+
+sed -i 's/"sequence":2/"sequence":1/g' "$out/page.jsonl"
+if result=$(check 2>&1) || [[ $result != 'Page traffic: sequence 1 reused before restart' ]]; then
+    printf 'FAIL: check accepted a reused sequence or returned the wrong error\n%s\n' "$result"
+    exit 1
+fi
+echo "PASS: rejects wrong and reused sequences and counts repeated trips once"
