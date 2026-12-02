@@ -105,7 +105,7 @@ def settings(request, candidate, accepted, rejected=None):
 
 def gate(rows):
     image, draw = canvas("05-gate")
-    header(draw, "Project check results", "Recorded lane gate")
+    header(draw, "Project check results", "Fresh clone  /  2 December 2026")
     box(draw, (90, 232, 1830, 912))
     label(draw, (128, 251), "Check", 30, MUTED, "Sans-Bold")
     label(draw, (1620, 251), "Result", 30, MUTED, "Sans-Bold")
@@ -113,6 +113,8 @@ def gate(rows):
         y = 319 + index * 63
         draw.line((128, y - 12, 1792, y - 12), fill=EDGE)
         label(draw, (128, y), number, 35, MINT, "SansMono")
+        if number == "T6":
+            title = "Receive every fault trip and stay quiet without faults"
         label(draw, (245, y), title, 35)
         label(draw, (1620, y), result, 35, MINT, "Sans-Bold")
     return image
@@ -154,7 +156,7 @@ def planted():
             image = still.copy()
         draw = ImageDraw.Draw(image)
         draw.rectangle((650, 105, 1260, 225), fill=BG)
-        label(draw, (690, 117), "SAMPLE", 70, TEXT, "Sans-Bold")
+        label(draw, (690, 117), "LANE", 70, TEXT, "Sans-Bold")
         image.save(frame)
         return subprocess.run([sys.executable, "-B", Path(__file__).with_name("check.py"),
                                "--frame", frame]).returncode

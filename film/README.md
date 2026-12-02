@@ -6,15 +6,15 @@ start of the full sequence.
 
 | Clip | Length | Source |
 | --- | ---: | --- |
-| Fault | 12 s | The status page replays the first fault from the live relay run. The first event is visible at the start. The event clock shows a 9 ms span from pickup to open. |
+| Fault | 12 s | The status page replays recorded events for the first fault from the relay run. The first event is visible at the start. The event clock shows a 9 ms span from pickup to open. |
 | Repeats | 8 s | The relay and breaker run recorded 1,000 faults, 2,000 repeat messages and 1,000 opens. |
 | Client | 10 s | The client recorded a measurement and three fields from the received report. |
 | Settings | 12 s | The local helper proposed a good value and then an unsafe value. The checker rejected the unsafe value. The accepted file was identical before and after. |
-| Gate | 9 s | The table comes from the lane lead's recorded gate result on 2 December 2026. |
+| Gate | 9 s | The table comes from the checks run on a fresh clone on 2 December 2026. |
 
 The first clip holds each of the three page states on screen for reading. The page
 and event rows are real. The replay feeds the recorded rows to the unchanged page
-code in order. The capture adds the replay label and changes the source label on
+code in order. The capture adds the subtitle and changes the source label on
 screen. The clock in the table shows the relay event times.
 
 ## Rebuild

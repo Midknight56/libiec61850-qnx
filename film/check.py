@@ -19,7 +19,12 @@ CLIPS = {
     "05-gate": (9, "All nine checks pass.", (0,)),
 }
 STILLS = {"01-fault": 6, "03-client": 6, "04-settings": 6}
-BANNED = re.compile(r"qemu|wireshark|tshark|simulated|fake|sample|test\s+(data|rig)", re.I)
+REQUIRED_WORDS = {
+    "01-fault": ("Relay events from the run",),
+    "05-gate": ("Fresh clone  /  2 December 2026",
+                "Receive every fault trip and stay quiet without faults"),
+}
+BANNED = re.compile(r"qemu|wireshark|tshark|simulated|fake|sample|test\s+(data|rig)|\blane\b", re.I)
 
 
 def media(tool, *args):
@@ -96,6 +101,9 @@ def check(output, work):
             words_at[second] = plain(read_words(image))
             if plain(caption) not in words_at[second]:
                 raise ValueError(f"{image.name}: visible caption differs")
+            for phrase in REQUIRED_WORDS.get(stem, ()):
+                if plain(phrase) not in words_at[second]:
+                    raise ValueError(f"{image.name}: missing screen text {phrase!r}")
         if stem == "01-fault":
             for second, phrase in zip(starts, ("pickup", "trip sent", "isolated")):
                 # Ignore the caption, which already names the sequence.

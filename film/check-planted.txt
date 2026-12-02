@@ -1,1 +1,1 @@
-FAIL film: blocked word 'SAMPLE' in planted.png
+FAIL film: blocked word 'LANE' in planted.png

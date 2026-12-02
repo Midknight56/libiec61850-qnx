@@ -100,7 +100,7 @@ def read_page_states(tools, url, scratch, events, lines, elapsed):
                 h1 { font-size: 72px; }
                 header p, #event-count { font-size: 29px; }
                 header p { font-size: 0; margin: 12px 0 30px; }
-                header p::after { content: 'Relay event replay'; font-size: 35px; }
+                header p::after { content: 'Relay events from the run'; font-size: 35px; }
                 .equipment { gap: 20px; }
                 .equipment > div, .panel { padding: 22px 30px; }
                 .equipment span { font-size: 30px; }
