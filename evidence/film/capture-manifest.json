@@ -2,26 +2,26 @@
   "01-fault": {
     "source": "browser capture",
     "files": {
-      "capture/01-fault.mp4": "45c60af0c5acba505da4f6f3c430d223a1c1274610296aacb44a1de424b2d9a5",
-      "capture/01-fault.json": "dd1376685a3f475cf42351844dabd3ee2b8f4385df995e4c2d9eecbe00d8ec46"
+      "capture/01-fault.mp4": "574e63d9ca38e1e6849f415682f94bf03086406ec9b40fbd5c7408b9ae91fc80",
+      "capture/01-fault.json": "a4d75c50e99223f22b1f13ca0254382af95e0bf1164c58e515ab22b5b5f088df"
     },
-    "clip_sha256": "a5405d225bb948d659c14762cf587b9332da32f830cc406b02b0969c7ddd35b8"
+    "clip_sha256": "8cc01421fa1c5c27a578bb144a7ead2a444098143ce3b1628d64d4c273e444e6"
   },
   "02-repeats": {
     "source": "browser capture",
     "files": {
-      "capture/02-repeats.mp4": "05b888877dccaaa49dc6800c0ee461820eb50f22693aa6fc3990006038ee5778",
-      "capture/02-repeats.json": "0fe3bbcd0d468f6ded61ee7cff1e023b61de64ecf4145c20a126ef6ce94d80dc"
+      "capture/02-repeats.mp4": "7c6c3388fc7cb388b336874c575e60b749d8a59a0363c57b8bce85b3f6970b9e",
+      "capture/02-repeats.json": "bfdcbe9c4ea805b66604f9286d6a991e3be62b646ff5b766e453404abb854750"
     },
-    "clip_sha256": "57765049e1ea77b472f78fb92a1cb030cea3658f7b3d2b30b3abc234a63b2086"
+    "clip_sha256": "60095f986d7d635e86334949ecabe9636a4e222633a86cc8e508f8500d1b7527"
   },
   "02-timing": {
     "source": "browser capture",
     "files": {
-      "capture/02-timing.mp4": "8ed1d342e31a690b78759178e2ad3683ec18c6fb1a8e67b3823a085c40e461a4",
-      "capture/02-timing.json": "3cc4b9a53c1a0f2d17b4b149632796e954cd3dfa5c8c1ec475bc2d6434e350b5"
+      "capture/02-timing.mp4": "1a9e788826298fd892d981fdbff89729a5faff4e36b79cc9a2001025091a3c72",
+      "capture/02-timing.json": "0c7839ab7d32b593845d39b36c8ecf32b20af8a795a750b87be5956985d03afa"
     },
-    "clip_sha256": "4712be5864a4f707ef601c0fe0e4aeb9f6de1d8e2e9267cdf57e05dfb91a7394"
+    "clip_sha256": "236e632a3bd657c86d2360753ae02f2aec9fe844ca41d3b35f869796424e3e30"
   },
   "03-client": {
     "source": "terminal recording",
@@ -45,8 +45,8 @@
   "06-page": {
     "source": "browser hold",
     "files": {
-      "capture/02-timing.mp4": "8ed1d342e31a690b78759178e2ad3683ec18c6fb1a8e67b3823a085c40e461a4"
+      "capture/02-timing.mp4": "1a9e788826298fd892d981fdbff89729a5faff4e36b79cc9a2001025091a3c72"
     },
-    "clip_sha256": "8e06764438a5df5b66b4e1b1729b7eae3bdd5121ad011d29a082fc286a61892a"
+    "clip_sha256": "2c13b705b2701c5f743a3c1a9dd1d60f60d3848fbd14256f7f830f3bd864ad60"
   }
 }

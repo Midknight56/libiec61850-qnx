@@ -1,0 +1,30 @@
+PASS: reading a blank tab gives an empty status until the page loads
+PASS: the load recording starts after the first real fault appears
+PASS: clock units match with or without a space
+Build log is in /home/qnx/build/libiec61850-qnx/12-X/film/build.log.
+Film build ready.
+Browser closed. Process 3734516 exited. Profile has no running processes.
+Captured 144 live browser frames for 01-fault.
+Browser closed. Process 3734762 exited. Profile has no running processes.
+Captured 144 live browser frames for 02-repeats.
+Browser closed. Process 30382 exited. Profile has no running processes.
+Captured 96 live browser frames for 02-timing.
+Guest l5-sol-x-1 down. State inactive.
+Guest l5-sol-x-2 down. State inactive.
+PASS 01-fault: all 288 frames match the live browser source.
+PASS 02-repeats: all 288 frames match the live browser source.
+PASS 02-timing: all 192 frames match the live browser source.
+PASS 06-page: all 72 frames match the live browser source.
+PASS source box shows Current generator in all 288 opening frames.
+PASS pickup at 1.42 s and open with all three clock rows at 2.92 s of film.
+PASS 01-fault.mp4: 12 s, all 288 frames checked (79 distinct).
+PASS 02-repeats: all three fault rows and breaker totals visible.
+PASS 02-repeats.mp4: 12 s, all 288 frames checked (123 distinct).
+PASS 02-timing: all three fault rows and relay clock delays visible.
+PASS 02-timing.mp4: 8 s, all 192 frames checked (64 distinct).
+PASS 03-client.mp4: 6 s, all 144 frames checked (75 distinct).
+PASS 04-settings.mp4: 8 s, all 192 frames checked (101 distinct).
+PASS 05-gate.mp4: 6 s, all 144 frames checked (43 distinct).
+PASS 06-page: all three fault rows and relay clock delays visible.
+PASS 06-page.mp4: 3 s, all 72 frames checked (22 distinct).
+PASS 7 silent clips, 3 matching stills and exact captions. Total 55 s.
