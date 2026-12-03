@@ -1,0 +1,4 @@
+FAIL: the host count must include the other active guest.
+FAIL: expected a positive fault count and 2 or 3 active guests
+FAIL: the batch report must accept more than two active guests on the host.
+Expected 2 or 3 active guests for each phase

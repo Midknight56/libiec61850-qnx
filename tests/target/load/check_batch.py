@@ -39,8 +39,8 @@ def main(args):
         if len(args) != 4:
             raise ValueError("usage: check_batch.py EVENTS BREAKER_LOG FAULTS ACTIVE_GUESTS")
         expected, guests = map(int, args[2:])
-        if expected < 1 or guests not in (2, 3):
-            raise ValueError("expected a positive fault count and 2 or 3 active guests")
+        if expected < 1 or guests < 2:
+            raise ValueError("expected a positive fault count and at least 2 active guests on the host")
         pickup, ack = check(Path(args[0]), Path(args[1]), expected)
     except (OSError, ValueError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
@@ -49,7 +49,8 @@ def main(args):
     print(f"PASS: {expected} of {expected} trips delivered and acknowledged.")
     for label, delays in (("Pickup to trip", pickup), ("Trip to acknowledgement", ack)):
         print(f"{label}: median {statistics.median(delays):g} ms, worst {max(delays)} ms. "
-              f"Active guests: {guests}. Measured in the QEMU emulator on an x86_64 PC.")
+              f"Active test guests: 2. Active guests on the host at start: {guests}. "
+              "Measured in the QEMU emulator on an x86_64 PC.")
     return 0
 
 

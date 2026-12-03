@@ -14,6 +14,7 @@ relay-check: $(OUT)/relay-check
 test-events: $(OUT)/test-event-history
 	"$(OUT)/test-event-history"
 	sh test_qnx_events.sh ../../..
+	bash test_guest_pair.sh
 
 $(OUT)/test-event-history: test_event_history.c $(CORE)/event_history.c $(CORE)/event_history.h
 	@mkdir -p "$(OUT)"

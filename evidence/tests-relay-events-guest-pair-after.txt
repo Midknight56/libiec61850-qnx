@@ -1,0 +1,1 @@
+PASS: assigned guest names, shared guest slots and active test pair.

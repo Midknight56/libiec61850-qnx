@@ -26,8 +26,14 @@ check() {
 }
 report=$(check)
 grep -Fxq "PASS: 1000 of 1000 trips delivered and acknowledged." <<<"$report"
-grep -Fxq "Pickup to trip: median 5.5 ms, worst 6 ms. Active guests: 2. Measured in the QEMU emulator on an x86_64 PC." <<<"$report"
-grep -Fxq "Trip to acknowledgement: median 2 ms, worst 2 ms. Active guests: 2. Measured in the QEMU emulator on an x86_64 PC." <<<"$report"
+if ! report=$(python3 "$here/check_batch.py" "$out/events.jsonl" "$out/breaker.log" 1000 7); then
+    echo 'FAIL: the batch report must accept more than two active guests on the host.'
+    exit 1
+fi
+grep -Fq 'Active test guests: 2. Active guests on the host at start: 7.' <<<"$report"
+report=$(check)
+grep -Fxq "Pickup to trip: median 5.5 ms, worst 6 ms. Active test guests: 2. Active guests on the host at start: 2. Measured in the QEMU emulator on an x86_64 PC." <<<"$report"
+grep -Fxq "Trip to acknowledgement: median 2 ms, worst 2 ms. Active test guests: 2. Active guests on the host at start: 2. Measured in the QEMU emulator on an x86_64 PC." <<<"$report"
 echo "PASS: batch fixture counts 1000 distinct deliveries and calculates both medians and maxima"
 sed -i '${s/1000/999/;}' "$out/breaker.log"
 if result=$(check 2>&1) || [[ $result != *"breaker deliveries do not match"* ]]; then

@@ -11,22 +11,19 @@ require_gate() {
     [[ -f $gate ]] || { echo "Guest authorization file is absent: $gate" >&2; return 1; }
 }
 qvm() {
-    if [[ $1 == up ]]; then require_gate || return 1; fi
+    if [[ $1 == up ]]; then
+        require_gate && wait_guest_slots 1 || return 1
+    fi
     "$root/tools/qvm" "$@"
 }
 require_gate
 export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-T-relay-events}
-export QVM_MAX=3
 mode=${1:-all}
 case $mode in all|faults|quiet) ;; *) echo "Usage: $0 [all|faults|quiet] [log directory]" >&2; exit 2 ;; esac
 (( $# <= 2 )) || exit 2
-prefix=${GUEST_PREFIX:-iec}
-[[ $prefix =~ ^[a-z0-9][a-z0-9-]{0,27}$ ]] || exit 2
-if [[ -n ${GUEST_PREFIX:-} ]]; then
-    relay=$prefix-1 breaker=$prefix-2
-else
-    relay=$prefix-g1 breaker=$prefix-g2
-fi
+source "$here/guest-pair.sh"
+guest_pair "${GUEST_PREFIX:-iec-g1}"
+relay=$relay_guest breaker=$breaker_guest
 mkdir -p "$FOUNDATION_WORK"
 output=${2:-$(mktemp -d "$FOUNDATION_WORK/t6.XXXXXX")}
 mkdir -p "$output"
@@ -37,8 +34,8 @@ if [[ ! -f $root/demo/gridrelay/qnx/relay.c || ! -f $root/demo/breaker/breaker.c
     exit 1
 fi
 
-exec 7>"$FOUNDATION_WORK/$prefix.lock"
-flock -n 7 || { echo "$prefix is in use" >&2; exit 1; }
+exec 7>"$FOUNDATION_WORK/$relay.lock"
+flock -n 7 || { echo "$relay is in use" >&2; exit 1; }
 source "$HOME/qnx800/qnxsdp-env.sh" >/dev/null
 set -u
 export QVM_TIMEOUT=${QVM_TIMEOUT:-30}
@@ -80,6 +77,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+wait_guest_slots 2
 start_guest "$relay" --mem 2G --cpus 2 --bus2
 print_bus_card "$relay" >"$output/cards.log"
 start_guest "$breaker" --mem 2G --cpus 2 --bus2

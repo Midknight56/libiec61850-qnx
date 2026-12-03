@@ -1,0 +1,4 @@
+PASS: assigned guest names, shared guest slots and active test pair.
+PASS: batch fixture counts 1000 distinct deliveries and calculates both medians and maxima
+PASS: missing deliveries and acknowledgements are rejected
+PASS: rejects wrong and reused sequences and counts repeated trips once

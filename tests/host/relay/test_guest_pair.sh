@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -eo pipefail
+root=$(cd -- "$(dirname -- "$0")/../../.." && pwd)
+source "$root/tests/target/relay/guest-pair.sh"
+
+guest_pair iec-g1
+[[ $relay_guest == iec-g1 && $breaker_guest == iec-g2 ]]
+guest_pair iec-g3
+[[ $relay_guest == iec-g3 && $breaker_guest == iec-g4 ]]
+if guest_pair iec 2>/dev/null; then exit 1; fi
+guest_pair iec-g1
+
+listing='NAME STATE SSH
+dcmtk-g2 inactive 22200
+iec-g1 active 22210
+iec-g2 active 22220
+another-g1 active 22230'
+qvm() { [[ $1 == list ]] && printf '%s\n' "$listing"; }
+[[ $(active_test_guests) == 2 ]]
+if [[ $(active_test_guests host) != 3 ]]; then
+    echo 'FAIL: the host count must include the other active guest.'
+    exit 1
+fi
+if guest_slot_free; then exit 1; fi
+
+listing=${listing/iec-g2 active/iec-g2 inactive}
+guest_slot_free
+if guest_slot_free 2; then exit 1; fi
+if active_test_guests 2>/dev/null; then exit 1; fi
+
+listing+=$'\ndcmtk-g1 active 22240'
+if guest_slot_free; then exit 1; fi
+if active_test_guests 2>/dev/null; then exit 1; fi
+
+echo 'PASS: assigned guest names, shared guest slots and active test pair.'

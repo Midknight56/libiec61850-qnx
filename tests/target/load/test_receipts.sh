@@ -40,6 +40,8 @@ echo 'Saved example events. These times come from the test data.'
 grep -Fx 'CPU load: 1 distinct trip, 20 ms pickup to trip, 6 ms trip to breaker acknowledgement' <<<"$result"
 grep -Fx 'Page traffic: 1 distinct trip, 30 ms pickup to trip, 10 ms trip to breaker acknowledgement' <<<"$result"
 grep -Fx 'After relay restart: 1 distinct trip, 30 ms pickup to trip, 5 ms trip to breaker acknowledgement' <<<"$result"
+result=$(python3 "$here/check_receipts.py" --active-guests 7 6 8 "$out/cpu.jsonl" "$out/page.jsonl" "$out/restart.jsonl")
+grep -Fxq 'Page traffic: 1 distinct trip, 30 ms pickup to trip, 10 ms trip to breaker acknowledgement. Active test guests: 2. Active guests on the host at start: 6. Measured in the QEMU emulator on an x86_64 PC.' <<<"$result"
 
 sed -i 's/"sequence":2/"sequence":1/g' "$out/page.jsonl"
 if result=$(check 2>&1) || [[ $result != 'Page traffic: sequence 1 reused before restart' ]]; then

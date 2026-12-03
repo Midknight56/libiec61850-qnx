@@ -46,8 +46,8 @@ def main(paths):
     active_guests = []
     if len(paths) == 7 and paths[0] == "--active-guests":
         active_guests, paths = paths[1:4], paths[4:]
-        if any(value not in ("2", "3") for value in active_guests):
-            print("Expected 2 or 3 active guests for each phase", file=sys.stderr)
+        if any(not value.isascii() or not value.isdecimal() or int(value) < 2 for value in active_guests):
+            print("Expected at least 2 active guests on the host for each phase", file=sys.stderr)
             return 2
     if len(paths) != len(phases):
         print("Usage: check_receipts.py [--active-guests CPU PAGE RESTART] CPU_LOG PAGE_LOG RESTART_LOG",
@@ -70,7 +70,7 @@ def main(paths):
             f"{trip_to_ack} ms trip to breaker acknowledgement"
         )
         if active_guests:
-            report += (f". Active guests: {active_guests[index]}. "
+            report += (f". Active test guests: 2. Active guests on the host at start: {active_guests[index]}. "
                        "Measured in the QEMU emulator on an x86_64 PC.")
         reports.append(report)
     print("\n".join(reports))

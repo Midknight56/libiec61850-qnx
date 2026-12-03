@@ -17,7 +17,7 @@ after relay restart. Each fault must have one distinct trip and an
 acknowledgement. The two elapsed times come from the relay's event clock.
 It then plants 1000 faults under CPU load with a fresh relay and breaker.
 It checks the event device and the breaker log against all 1000 sequence numbers.
-It reports the median and worst delays for the batch and the active guest count for each phase.
+It reports the median and worst delays for the batch and the guest counts at the start of each phase.
 The shell saves the raw event logs and stops the load processes and guests on exit.
 With `--record`, it replaces `receipts-after.txt` with the live summary and writes
 `evidence/tests-trip-delay.txt` after the checks pass and the guests stop.

@@ -1,5 +1,12 @@
-Saved example events. These times come from the test data.
-CPU load: 1 distinct trip, 20 ms pickup to trip, 6 ms trip to breaker acknowledgement
-Page traffic: 1 distinct trip, 30 ms pickup to trip, 10 ms trip to breaker acknowledgement
-After relay restart: 1 distinct trip, 30 ms pickup to trip, 5 ms trip to breaker acknowledgement
-PASS: rejects wrong and reused sequences and counts repeated trips once
+Live relay events. Elapsed times use the relay clock.
+The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.
+CPU load: 1 distinct trip, 10 ms pickup to trip, 43 ms trip to breaker acknowledgement. Active test guests: 2. Active guests on the host at start: 12. Measured in the QEMU emulator on an x86_64 PC.
+Page traffic: 1 distinct trip, 6 ms pickup to trip, 2 ms trip to breaker acknowledgement. Active test guests: 2. Active guests on the host at start: 12. Measured in the QEMU emulator on an x86_64 PC.
+After relay restart: 1 distinct trip, 6 ms pickup to trip, 4 ms trip to breaker acknowledgement. Active test guests: 2. Active guests on the host at start: 11. Measured in the QEMU emulator on an x86_64 PC.
+PASS: 3 independent trips and 3 breaker acknowledgements.
+CPU load batch. Two busy processes ran on the relay guest.
+The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.
+PASS: 1000 of 1000 trips delivered and acknowledged.
+Pickup to trip: median 6 ms, worst 6 ms. Active test guests: 2. Active guests on the host at start: 12. Measured in the QEMU emulator on an x86_64 PC.
+Trip to acknowledgement: median 4 ms, worst 66 ms. Active test guests: 2. Active guests on the host at start: 12. Measured in the QEMU emulator on an x86_64 PC.
+PASS: both test guests stopped.

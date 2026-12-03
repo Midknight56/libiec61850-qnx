@@ -12,7 +12,9 @@ require_gate() {
     [[ -f $gate ]] || { echo "Guest authorization file is absent: $gate" >&2; return 1; }
 }
 qvm() {
-    if [[ $1 == up ]]; then require_gate || return 1; fi
+    if [[ $1 == up ]]; then
+        require_gate && wait_guest_slots 1 || return 1
+    fi
     "$root/tools/qvm" "$@"
 }
 require_gate
@@ -22,18 +24,13 @@ if [[ ! -f $driver ]]; then
     exit 1
 fi
 source "$root/scripts/run-two-guests.sh"
+source "$root/tests/target/relay/guest-pair.sh"
 export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-T-relay-events}
-export QVM_MAX=3
-prefix=${GUEST_PREFIX:-iec}
-[[ $prefix =~ ^[a-z0-9][a-z0-9-]{0,27}$ ]] || exit 2
-if [[ -n ${GUEST_PREFIX:-} ]]; then
-    export RELAY_GUEST=$prefix-1 BREAKER_GUEST=$prefix-2
-else
-    export RELAY_GUEST=$prefix-g1 BREAKER_GUEST=$prefix-g2
-fi
+guest_pair "${GUEST_PREFIX:-iec-g1}"
+export RELAY_GUEST=$relay_guest BREAKER_GUEST=$breaker_guest
 mkdir -p "$FOUNDATION_WORK"
-exec 8>"$FOUNDATION_WORK/$prefix.lock"
-flock -n 8 || { echo "$prefix is in use" >&2; exit 1; }
+exec 8>"$FOUNDATION_WORK/$RELAY_GUEST.lock"
+flock -n 8 || { echo "$RELAY_GUEST is in use" >&2; exit 1; }
 export LOAD_OUTPUT
 LOAD_OUTPUT=$(mktemp -d "$FOUNDATION_WORK/load.XXXXXX")
 echo "Logs: $LOAD_OUTPUT" >&2
@@ -93,6 +90,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 timeout 300 bash "$driver" prepare
+wait_guest_slots 2
 start_guest "$RELAY_GUEST" --mem 2G --cpus 2 --bus2
 card=$(print_bus_card "$RELAY_GUEST")
 read -r _ _ _ RELAY_BUS _ <<<"$card"
@@ -103,33 +101,12 @@ export RELAY_BUS BREAKER_BUS
 drive() { timeout 45 bash "$driver" "$@"; }
 drive start
 
-active_guests() {
-    qvm list | awk -v relay="$RELAY_GUEST" -v breaker="$BREAKER_GUEST" '
-        $2 == "active" {
-            total++
-            if ($1 == relay || $1 == breaker) pair++
-        }
-        END {
-            if (pair != 2 || total > 3) exit 1
-            print total
-        }
-    '
-}
-same_guests() {
-    local current
-    current=$(active_guests)
-    if [[ $current != "$1" ]]; then
-        echo 'Active guest count changed during the measured phase.' >&2
-        return 1
-    fi
-}
-
 start_cpu
 cpu_ready
-cpu_guests=$(active_guests)
+cpu_guests=$(active_test_guests host)
 drive fault cpu >"$LOAD_OUTPUT/cpu.jsonl"
 cpu_ready
-same_guests "$cpu_guests"
+active_test_guests >/dev/null
 stop_cpu
 
 page_url=$(drive page-url)
@@ -160,9 +137,9 @@ wait_for_request() {
 }
 wait_for_request 0
 requests_before_fault=$(wc -l <"$LOAD_OUTPUT/page-requests.txt")
-page_guests=$(active_guests)
+page_guests=$(active_test_guests host)
 drive fault page >"$LOAD_OUTPUT/page.jsonl"
-same_guests "$page_guests"
+active_test_guests >/dev/null
 requests_after_fault=$(wc -l <"$LOAD_OUTPUT/page-requests.txt")
 if (( requests_after_fault == requests_before_fault )); then
     echo "No successful page response was recorded during the fault check." >&2
@@ -172,20 +149,20 @@ wait_for_request "$requests_after_fault"
 stop_page
 
 drive restart
-restart_guests=$(active_guests)
+restart_guests=$(active_test_guests host)
 drive fault restart >"$LOAD_OUTPUT/restart.jsonl"
-same_guests "$restart_guests"
+active_test_guests >/dev/null
 
 drive batch-start
 start_cpu
 cpu_ready
-batch_guests=$(active_guests)
+batch_guests=$(active_test_guests host)
 timeout 260 bash "$driver" batch-run
 cpu_ready
-same_guests "$batch_guests"
+active_test_guests >/dev/null
 stop_cpu
 
-environment='The relay and breaker guests each have 2 CPUs and 2 GiB. The run allows up to 3 active guests.'
+environment='The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.'
 {
     echo 'CPU load batch. Two busy processes ran on the relay guest.'
     echo "$environment"
