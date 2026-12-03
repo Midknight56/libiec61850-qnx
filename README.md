@@ -4,13 +4,13 @@ An IEC 61850 library port and a simulated grid protection relay on QNX 8.0. [Por
 
 ## Judging criteria at a glance
 
-**Technological Implementation**. All 9 checks passed from a fresh copy. A client reads an MMS measurement and receives a report from the QNX server. The port exchanges tagged GOOSE messages over raw Ethernet and builds 39 example programs. [Fresh run](evidence/gate-lead-20261202-fresh.md), [build log](evidence/foundation-green.txt), [port notes](PORTING.md).
+**Technological Implementation**. All 10 checks pass from a fresh copy. One host check ran again after a fix to that test. A client reads an MMS measurement and receives a report from the QNX server. The port exchanges tagged GOOSE messages over raw Ethernet. It builds 39 example programs and runs 33 of them on QNX. A secure link refuses an unlisted client certificate. [Fresh run](evidence/gate-lead-20261203-fresh.md), [build log](evidence/foundation-green.txt), [port notes](PORTING.md).
 
-**Design**. An engineer can follow a simulated fault on the status page from pickup through trip to breaker open. T6 checks the live event order and records 0 trips with no faults. T7 checks trip delivery during processor load, page traffic and after a relay restart. [Fresh run](evidence/gate-lead-20261202-fresh.md), [live page check](tests/target/relay/green.txt), [load test](tests/target/load/README.md).
+**Design**. An engineer can follow a simulated fault on the status page from pickup through trip to breaker open. T6 reads 1000 of 1000 planted faults back from /dev/relay/events and records 0 trips in a 3600 second quiet run. T7 delivered 1000 of 1000 trips, with a median of 6 ms and a worst of 7 ms from pickup to trip. We measured it in QEMU with 10 guests active on the PC. [Fresh run](evidence/gate-lead-20261203-fresh.md), [live page check](tests/target/relay/green.txt), [load test](tests/target/load/README.md).
 
-**Potential Impact**. Substation automation and grid protection engineers use IEC 61850 MMS reports to monitor equipment and GOOSE messages to carry trip signals. They can rehearse those exchanges before connecting field equipment. A real time base fits because trip handling has deadlines. QNX can let urgent work interrupt less urgent work. T0 and T3 check the report and frame exchange. [Fresh run](evidence/gate-lead-20261202-fresh.md), [first device guide](codelab/markdown/iec61850-first-device/iec61850-first-device.md), [MMS reporting](https://www.gevernova.com/electrification/sites/default/files/resources/products/manuals/g500/SWM0124-IEC-61850-Server-User-Guide-V540-R0.pdf#page=26), [substation network guidance](https://webstore.iec.ch/en/publication/64801), [trip delivery requirements](https://selinc.com/api/download/130125/#page=5), [priority scheduling](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/overview_PRIOR.html).
+**Potential Impact**. Substation automation and grid protection engineers use IEC 61850 MMS reports to monitor equipment and GOOSE messages to carry trip signals. They can rehearse those exchanges before connecting field equipment. A real time base fits because trip handling has deadlines. QNX can let urgent work interrupt less urgent work. T0 and T3 check the report and frame exchange. [Fresh run](evidence/gate-lead-20261203-fresh.md), [first device guide](codelab/markdown/iec61850-first-device/iec61850-first-device.md), [MMS reporting](https://www.gevernova.com/electrification/sites/default/files/resources/products/manuals/g500/SWM0124-IEC-61850-Server-User-Guide-V540-R0.pdf#page=26), [substation network guidance](https://webstore.iec.ch/en/publication/64801), [trip delivery requirements](https://selinc.com/api/download/130125/#page=5), [priority scheduling](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/overview_PRIOR.html).
 
-**Innovation & AI Creativity**. A local language model turns a sentence into proposed relay settings. The relay's own checker verifies fields and limits before any settings file is published. T8 uses fixed model output to test that rejection preserves the last accepted file. A saved live run with the real model accepted 2 of 3 sentences and the checker rejected the out of range one. [Live model run](evidence/tests-model-smoke.txt), [Fresh run](evidence/gate-lead-20261202-fresh.md), [settings helper](demo/ai/README.md), [page and settings test](tests/host/page/test_page.py).
+**Innovation & AI Creativity**. A local language model turns a sentence into proposed relay settings. The relay's own checker verifies fields and limits before any settings file is published. T8 uses fixed model output to test that rejection preserves the last accepted file. A saved live run with the real model accepted 2 of 3 sentences and the checker rejected the out of range one. [Live model run](evidence/tests-model-smoke.txt), [Fresh run](evidence/gate-lead-20261203-fresh.md), [settings helper](demo/ai/README.md), [page and settings test](tests/host/page/test_page.py).
 
 ## In short
 
@@ -34,7 +34,7 @@ bash scripts/gate.sh
 
 | Claim | Where to look |
 | --- | --- |
-| Fresh run of the full check table | [`evidence/gate-lead-20261202-fresh.md`](evidence/gate-lead-20261202-fresh.md) |
+| Fresh run of the full check table | [`evidence/gate-lead-20261203-fresh.md`](evidence/gate-lead-20261203-fresh.md) |
 | Data read and report from a fresh server | [`evidence/skeleton.txt`](evidence/skeleton.txt) |
 | Port changes and why they were needed | [`PORTING.md`](PORTING.md) |
 | Tagged frames and rejection of a frame with an extra value | [`tests/target/ethernet/green.txt`](tests/target/ethernet/green.txt) |
@@ -46,7 +46,7 @@ bash scripts/gate.sh
 
 ## Honest limits
 
-QNX runtime checks used only QEMU on an x86_64 host. Every time figure was measured in a virtual machine. The relay uses simulated inputs and a simulated breaker. The gate leaves physical hardware, field devices, formal IEC conformance, secure link and log examples, and live model generation outside its scope. [Target record](evidence/first-checks/12-C1-C2.md), [gate script](scripts/gate.sh), [separate secure link and log checks](evidence/tests-tls.txt).
+QNX runtime checks used only QEMU on an x86_64 host. Every time figure was measured in a virtual machine. The relay uses simulated inputs and a simulated breaker. Time figures were taken while other guests ran on the same PC, and each figure has its guest count beside it. The gate leaves physical hardware, field devices, formal IEC conformance and live model generation outside its scope. [Target record](evidence/first-checks/12-C1-C2.md), [gate script](scripts/gate.sh), [fresh run with guest counts](evidence/gate-lead-20261203-fresh.md).
 
 ## Licence
 

@@ -7,9 +7,9 @@ See a grid protection relay detect a fault, send a trip and show the breaker ope
 
 ## Judging criteria at a glance
 
-**Technological Implementation**. All 9 checks passed from a fresh copy. They cover the port build, measurement reports and raw Ethernet messages. [Check it](../../evidence/gate-lead-20261202-repo-qvm.md)
+**Technological Implementation**. All 10 checks pass from a fresh copy. They cover the port build, measurement reports, raw Ethernet messages, trip delivery and a secure link. [Check it](../../evidence/gate-lead-20261203-fresh.md)
 
-**Design**. The status page shows pickup, trip and breaker open in order. The quiet run recorded 0 trips. [Check it](../../evidence/gate-lead-20261202-fresh.md)
+**Design**. The status page shows pickup, trip and breaker open in order. 1000 of 1000 trips reached the breaker, with a median of 6 ms from pickup to trip in QEMU. The quiet run recorded 0 trips in 3600 seconds. [Check it](../../evidence/gate-lead-20261203-fresh.md)
 
 **Potential Impact**. Protection engineers can rehearse a message exchange before connecting field equipment. The lab subscriber accepts 3 messages and rejects a message with an extra value. [Check it](../../codelab/markdown/iec61850-first-device/iec61850-first-device.md)
 
@@ -45,7 +45,7 @@ Checking each proposed settings file before saving it let the helper accept plai
 
 ## What is next
 
-Run the lab with physical substation devices on an isolated network. Check the port against the standard. Extend the full check to cover secure links and event logging.
+Run the lab with physical substation devices on an isolated network. Check the port against the standard.
 
 ## Built with
 
