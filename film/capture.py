@@ -58,18 +58,31 @@ def evaluate(browser, session, expression):
     return result["result"].get("value")
 
 
+def wait_for_first_fault(read_page, trigger):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if trigger.poll() not in (None, 0):
+            raise ValueError("Fault trigger did not complete")
+        if read_page()["faults"]:
+            return
+        time.sleep(0.1)
+    raise ValueError("The live page did not receive a fault before recording")
+
+
 def record(browser, read_page, session, folder, stem):
-    start = time.monotonic()
+    command = ["bash", "film/record.sh", "trigger", stem]
     trigger = None
     frames = []
     observed = {"pickup": None, "open": None, "totals": None, "faults": {}}
     try:
+        if stem == "02-timing":
+            trigger = subprocess.Popen(command)
+            wait_for_first_fault(read_page, trigger)
+        start = time.monotonic()
         for index in range(RATE * CLIPS[stem][0]):
             time.sleep(max(0, start + index / RATE - time.monotonic()))
-            if index == RATE:
-                trigger = subprocess.Popen(
-                    ["bash", "film/record.sh", "trigger", stem],
-                )
+            if index == RATE and trigger is None:
+                trigger = subprocess.Popen(command)
             frame_time = time.monotonic() - start
             if frame_time - index / RATE > 0.45:
                 raise ValueError("Browser could not hold the capture rate")
@@ -133,7 +146,9 @@ def capture(args, folder, profile):
                                "faults": [], "totals": []}
         frame_times, observed = record(browser, read_page, session, folder, args.stem)
         with urlopen(url + "events", timeout=5) as response:
-            events = [json.loads(line) for line in response]
+            event_log = response.read()
+        (args.output / f"{args.stem}-events.jsonl").write_bytes(event_log)
+        events = [json.loads(line) for line in event_log.splitlines()]
         page = read_page()
         expected_rows = [[str(event["sequence"]), f'{event["time_ms"]} ms', LABELS[event["kind"]],
                           f'{event["current_a"]} A'] for event in events]

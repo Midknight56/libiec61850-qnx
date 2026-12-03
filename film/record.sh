@@ -102,6 +102,7 @@ cleanup() {
     if (( status != 0 )) && [[ -f $run/load-before.txt ]]; then
         QVM_TIMEOUT=10 qvm ssh "$relay" 'cat /tmp/film/relay-load.log' >"$run/load-relay.log" 2>&1 || :
         QVM_TIMEOUT=10 qvm ssh "$breaker" 'cat /tmp/film/breaker-load.log' >"$run/load-breaker.log" 2>&1 || :
+        QVM_TIMEOUT=10 qvm ssh "$relay" 'cat /tmp/film/events.jsonl' >"$run/load-events.jsonl" 2>&1 || :
     fi
     bash "$pair" --down >"$run/guest-stop.log" 2>&1 || status=1
     local name state

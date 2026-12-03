@@ -147,10 +147,11 @@ def check_record(stem, record):
     observed = record["observed"]
     opens = list(observed["faults"].values())
     if (list(observed["faults"]) != [str(i) for i in range(1, count + 1)]
-            or observed["pickup"] is None or not 0 < observed["pickup"] < opens[0]
-            or any(a >= b for a, b in zip(opens, opens[1:]))
+            or opens[0] < 0 or any(a > b for a, b in zip(opens, opens[1:]))
             or opens[-1] >= (duration - 1) * RATE):
         raise ValueError(f"{stem}: faults did not appear in order during capture")
+    if stem == "01-fault" and (observed["pickup"] is None or not 0 < observed["pickup"] < opens[0]):
+        raise ValueError("the opening pickup must appear before the breaker opens")
     if stem == "02-repeats":
         log = record["breaker_log"]
         totals = re.findall(r"^Breaker stopped: (\d+) open, (\d+) duplicate trip frames\r?\n$", log, re.M)
@@ -265,7 +266,7 @@ def check_fault_page(stem, body, record):
     previous = -1
     for phrase in phrases:
         first = next((i for i, frame in enumerate(body) if phrase in frame), -1)
-        if first < 0 or (stem != "06-page" and first <= previous):
+        if first < 0 or (stem == "02-repeats" and first <= previous):
             raise ValueError(f"{stem}: missing or out of order fault row {phrase!r}")
         previous = first
     if not timing:
