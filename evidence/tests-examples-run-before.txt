@@ -1,0 +1,18 @@
+Before the new output checks. Host test.
+FAILED (errors=3)
+ModuleNotFoundError: No module named 'run_checks'
+
+First example run in the QEMU emulator on an x86_64 PC. Two test guests.
+async
+bash: line 1: ../iec61850_client_async: No such file or directory
+file
+Failed to get file!
+file-async
+bash: line 1: ../iec61850_client_file_async: No such file or directory
+
+File check repeated with one test guest in the QEMU emulator on an x86_64 PC.
+The dedicated file server and the control server used the same sample file.
+The dedicated file server exited during the file request.
+Failed to get file!
+Dedicated file server result: 0 bytes.
+Control server result: received 26 bytes. All bytes matched.

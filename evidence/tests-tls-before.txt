@@ -1,0 +1,4 @@
+Before the gate change. Host test with a stand in for the secure exchange.
+AssertionError: '| T9 | Verify the secure link | FAIL |'
+AssertionError: '| T9 | Verify the secure link | PASS |'
+FAILED (failures=2)

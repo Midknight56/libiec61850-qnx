@@ -1,0 +1,78 @@
+Two example guests in the QEMU emulator on an x86_64 PC.
+PASS: server_example_61400_25
+PASS: server_example_access_control
+PASS: server_example_config_file
+PASS: server_example_deadband
+PASS: server_example_dynamic
+PASS: server_example_files
+PASS: server_example_service_tracking
+PASS: server_example_sg
+PASS: server_example_simple
+PASS: server_example_substitution
+PASS: server_example_threadless
+PASS: server_example_write_handler
+PASS: basic
+PASS: directory
+PASS: dataset
+PASS: reporting
+PASS: reporting-async
+PASS: async
+PASS: control
+PASS: file
+PASS: file-async
+PASS: journal
+PASS: array-model
+PASS: goose
+PASS: goose-observer
+PASS: goose-control
+PASS: goose-control-async
+PASS: sampled-values
+33 of 39 built examples run and verified on QNX.
+
+Reporting client received this report and value.
+received report for simpleIOGenericIO/LLN0.RP.EventsRCB with rptId Events1
+  simpleIOGenericIO/GGIO1.SPCSO1.stVal[ST] (included for reason 16): false
+
+Control client completed direct commands and commands with selection first.
+simpleIOGenericIO/GGIO1.SPCSO1 operated successfully
+simpleIOGenericIO/GGIO1.SPCSO2 operated successfully
+simpleIOGenericIO/GGIO1.SPCSO3 operated successfully
+Received CommandTermination+.
+simpleIOGenericIO/GGIO1.SPCSO4 operated successfully
+Received CommandTermination+.
+simpleIOGenericIO/GGIO1.SPCSO9 operated successfully
+Received CommandTermination+.
+
+File client received the exact source bytes.
+received 26 bytes
+
+The second file client completed the transfer.
+Received 26 bytes
+File transfer complete (err:0)
+The dedicated file server returned its device name.
+simpleIOGenericIO
+
+The journal returned the startup value.
+   variable-tag: simpleIOGenerioIO/GPIO1$ST$SPCSO1$stVal
+   variable-value: 123
+
+The event subscriber received four frames, including the expected invalid final frame.
+  stNum: 1 sqNum: 0
+  message is valid
+  stNum: 1 sqNum: 1
+  message is valid
+  stNum: 1 sqNum: 2
+  message is valid
+  stNum: 1 sqNum: 3
+  message is INVALID
+
+The sample subscriber received a complete sample.
+  svID=(svpub1)
+  smpCnt: 1
+  confRev: 1
+   DATA[0]: 1234.567749
+   DATA[1]: 0.123450
+
+Example runner exit code 0. Both test guests stopped.
+iec-g3 inactive
+iec-g4 inactive

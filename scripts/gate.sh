@@ -64,6 +64,11 @@ gate_package() {
         gate_todo "$id" "$title"
     fi
 }
+secure_link() (
+    export FOUNDATION_WORK
+    FOUNDATION_WORK=$(mktemp -d "$results/secure-link.XXXXXX") || exit 1
+    bash "$root/scripts/examples-on-qnx.sh" --tls "$FOUNDATION_WORK/logs"
+)
 if [[ ${1:-} == --bus && $# == 2 ]]; then
     results=$2
     bus_exchange
@@ -71,6 +76,11 @@ if [[ ${1:-} == --bus && $# == 2 ]]; then
 fi
 results=$(mktemp -d "$work/gate.XXXXXX") || exit 1
 printf '| Test | Check | Result |\n| --- | --- | --- |\n'
+if [[ ${1:-} == --tls-only && $# == 1 ]]; then
+    gate_case T9 'Verify the secure link' secure_link
+    (( red == 0 ))
+    exit $?
+fi
 gate_case T1 'Build before and after the port' build_check
 gate_case T0 'Start a fresh server and read its model' guest_read
 if [[ -f tests/target/transport/test.sh ]]; then
@@ -85,5 +95,6 @@ gate_case T5 'Check relay settings and fault rules' make -C tests/host/relay OUT
 gate_package T6 'Receive all planted trips and stay quiet without faults' tests/target/relay/test.sh bash tests/target/relay/test.sh
 gate_package T7 'Deliver trips during load and restart' tests/target/relay/load-driver.sh bash tests/target/load/test.sh
 gate_package T8 'Check the page and settings helper' tests/host/page/Makefile make -C tests/host/page OUT="$work/page" test
-printf '%d of 9 rows red. Logs in %s\n' "$red" "$results"
+gate_case T9 'Verify the secure link' secure_link
+printf '%d of 10 rows red. Logs in %s\n' "$red" "$results"
 (( red == 0 ))

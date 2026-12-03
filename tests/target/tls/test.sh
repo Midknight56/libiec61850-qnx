@@ -5,10 +5,12 @@ PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 export LC_ALL=C
 
 work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-i}
-guest=${GUEST_PREFIX:-iec-12-i}-1
+guest=${TLS_GUEST:-iec-g3}
 export QVM_TIMEOUT=120
 build=$work/build-x86_64/examples
 [[ $guest =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
+bad_cert=${TLS_BAD_CERT:-0}
+[[ $bad_cert == 0 || $bad_cert == 1 ]] || exit 2
 
 if (( $# > 1 )); then
     echo "Usage: $0 [new log directory]" >&2
@@ -32,6 +34,11 @@ for example in "${examples[@]}"; do
     fi
 done
 echo 'PASS: all eight examples built.'
+
+if [[ ! -f /mnt/d/Projects/qnx-entries/_data/lane5-machines-ok ]]; then
+    echo 'Guest run awaits machine approval.' >&2
+    exit 1
+fi
 
 mkdir -p "$work"
 exec 8>"$work/$guest.tls.lock"
@@ -158,6 +165,9 @@ guest_run '
     cp unknown.pem untrusted/client.crt &&
     ln -s ../root_CA1.pem untrusted/root_CA1.pem
 '
+if (( bad_cert )); then
+    guest_run 'cp unknown.pem client_CA1_1.pem'
+fi
 guest_run '(./server_example_logging 8080 </dev/null >logging.log 2>&1 & echo $! >logging.pid)'
 ready 8080
 stop_example logging
@@ -186,9 +196,18 @@ PY
 guest_run '(./tls_server_example </dev/null >server.log 2>&1 & echo $! >server.pid)'
 ready 3782
 
-run_client trusted
-grep -Fq 'Session established with cipher suite' "$logs/trusted.log"
-grep -Eq '^read float value: -?[0-9]+\.[0-9]+$' "$logs/trusted.log"
+if ! run_client trusted ||
+   ! grep -Fq 'Session established with cipher suite' "$logs/trusted.log" ||
+   ! grep -Eq '^read float value: -?[0-9]+\.[0-9]+$' "$logs/trusted.log"; then
+    stop_example server
+    qvm get "$guest" /tmp/iec-tls/server.log "$logs/"
+    if (( bad_cert )) && grep -Fq 'trusted individual certificate not available' "$logs/server.log"; then
+        echo 'FAIL: the server refused the planted certificate.' >&2
+    else
+        echo 'FAIL: the trusted client did not complete a secure read.' >&2
+    fi
+    exit 1
+fi
 
 untrusted_status=0
 run_client untrusted || untrusted_status=$?
