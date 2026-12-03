@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-work=${FOUNDATION_WORK:-$HOME/lane5/foundation-12}
+work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/foundation-12}
 src=$work/_upstream/libiec61850
 mode=${1:-all}
 arch=${2:-x86_64}

@@ -1,7 +1,7 @@
 
 Host contract
 make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/tests/host'
-gcc  -std=c99 -Wall -Wextra -Werror -pedantic -I../../demo test_contracts.c -o "/home/qnx/lane5/foundation-12/build-tests/test_contracts"
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic -I../../demo test_contracts.c -o "/home/qnx/build/libiec61850-qnx/foundation-12/build-tests/test_contracts"
 test_contracts.c:1:10: fatal error: gridrelay/core/relay.h: No such file or directory
     1 | #include "gridrelay/core/relay.h"
       |          ^~~~~~~~~~~~~~~~~~~~~~~~

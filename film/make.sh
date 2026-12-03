@@ -3,10 +3,10 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 root=$PWD
 mode=${1:-capture}
-work=${FILM_WORK:-$HOME/lane5/l5-sol-b/live-film}
+work=${FILM_WORK:-$HOME/build/libiec61850-qnx/sol-b/live-film}
 mkdir -p "$work"
 work=$(cd "$work" && pwd)
-export FOUNDATION_WORK="$work/build" GUEST_PREFIX=l5-sol-b
+export FOUNDATION_WORK="$work/build" GUEST_PREFIX=iec-gb
 export FILM_WORK="$work" FILM_SOURCE="$work/source"
 export PYTHONDONTWRITEBYTECODE=1
 unset DISPLAY WAYLAND_DISPLAY

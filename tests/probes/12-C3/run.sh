@@ -4,10 +4,10 @@ set -euo pipefail
 PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 
 probe=$(cd -- "$(dirname -- "$0")" && pwd)
-build=$HOME/lane5/l5-sol-d/build/examples
+build=$HOME/build/libiec61850-qnx/sol-d/build/examples
 output=${1:?give a log directory on the WSL disk}
-publisher=l5-d-1
-subscriber=l5-d-2
+publisher=iec-d-1
+subscriber=iec-d-2
 mkdir -p "$output"
 
 bus_mac() {

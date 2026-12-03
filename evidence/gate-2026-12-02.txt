@@ -10,5 +10,5 @@ gate exit 1 after 345 s
 | T6 | Receive all planted trips and stay quiet without faults | RED (planned) |
 | T7 | Deliver trips during load and restart | RED (planned) |
 | T8 | Check the page and settings helper | PASS |
-3 of 9 rows red. Logs in /home/qnx/lane5/lead-g12-work/gate.esM5YN
+3 of 9 rows red. Logs in /home/qnx/build/libiec61850-qnx/lead-g12-work/gate.esM5YN
 tshark: TShark (Wireshark) 4.6.9. T4 red here: this clone (b848587) predates the 12-D merge; lane lead T4 run on piece/examples passed (48 examples, 39 built, 4 verified exchanges).

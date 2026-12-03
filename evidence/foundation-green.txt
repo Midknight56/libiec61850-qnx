@@ -5,8 +5,8 @@ PASS: all three copied platform sources match
 
 Host contracts
 make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/tests/host'
-gcc  -std=c99 -Wall -Wextra -Werror -pedantic -I../../demo test_contracts.c -o "/home/qnx/lane5/foundation-12/build-tests/test_contracts"
-"/home/qnx/lane5/foundation-12/build-tests/test_contracts"
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic -I../../demo test_contracts.c -o "/home/qnx/build/libiec61850-qnx/foundation-12/build-tests/test_contracts"
+"/home/qnx/build/libiec61850-qnx/foundation-12/build-tests/test_contracts"
 PASS: C99 relay, breaker and dataset contracts
 make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-foundation/tests/host'
 
@@ -16,10 +16,10 @@ PASS: x86_64 library and examples, Linux client, aarch64 configuration
   Machine:                           AArch64
 
 Second cards and cleanup
-l5-f12-1 second card vtnet1 (52:54:00:42:c4:b2)
-l5-f12-2 second card vtnet1 (52:54:00:42:bf:4e)
-l5-f12-1 inactive
-l5-f12-2 inactive
+iec-f12-1 second card vtnet1 (52:54:00:42:c4:b2)
+iec-f12-2 second card vtnet1 (52:54:00:42:bf:4e)
+iec-f12-1 inactive
+iec-f12-2 inactive
 
 Fresh guest and build checks
 | Test | Check | Result |
@@ -33,7 +33,7 @@ Fresh guest and build checks
 | T6 | Receive all planted trips and stay quiet without faults | RED (planned) |
 | T7 | Deliver trips during load and restart | RED (planned) |
 | T8 | Check the page and settings helper | RED (planned) |
-6 of 9 rows red. Logs in /home/qnx/lane5/foundation-12/gate.CDK7jE
+6 of 9 rows red. Logs in /home/qnx/build/libiec61850-qnx/foundation-12/gate.CDK7jE
 
 Single guest launcher arguments
 PASS: raw disk, snapshot and headless display

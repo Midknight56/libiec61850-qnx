@@ -9,7 +9,7 @@ recipe check also uses readelf from binutils.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-export FOUNDATION_WORK=~/lane5/l5-12-h
+export FOUNDATION_WORK=~/build/libiec61850-qnx/12-h
 make
 bash test.sh
 make install
@@ -45,6 +45,6 @@ tshark --version
 and [Wireshark stable package archive](https://launchpad.net/~wireshark-dev/+archive/ubuntu/stable).
 
 ```bash
-export GUEST_PREFIX=l5-12-h
+export GUEST_PREFIX=iec-12-h
 bash scripts/gate.sh
 ```

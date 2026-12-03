@@ -2,7 +2,7 @@
 # T1 compares the unmodified build diagnostics with the port of the same tag.
 set -eo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
-work=${FOUNDATION_WORK:-$HOME/lane5/foundation-12}
+work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/foundation-12}
 pin=6e7a603c771d6124cd3cafea7ec38b7e0f2e7aaf
 mkdir -p "$work"
 case ${1:-} in

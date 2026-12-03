@@ -36,7 +36,7 @@ The relay process accepts paths for its settings and event log. The page reads t
 
 ## Build from WSL
 
-The fetch script checks the commit behind tag `v1.6.2.1`. It applies the patches in name order and copies our platform files. By default the source lives in `~/lane5/foundation-12/_upstream/libiec61850/`. Build products stay on the Linux disk. Set `FOUNDATION_WORK` to use another Linux work folder. The port and its changes use GPL version 3 or later.
+The fetch script checks the commit behind tag `v1.6.2.1`. It applies the patches in name order and copies our platform files. By default the source lives in `~/build/libiec61850-qnx/foundation-12/_upstream/libiec61850/`. Build products stay on the Linux disk. Set `FOUNDATION_WORK` to use another Linux work folder. The port and its changes use GPL version 3 or later.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh

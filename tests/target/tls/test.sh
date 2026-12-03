@@ -4,8 +4,8 @@ set -Eeuo pipefail
 PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 export LC_ALL=C
 
-work=${FOUNDATION_WORK:-$HOME/lane5/l5-12-i}
-guest=${GUEST_PREFIX:-l5-12-i}-1
+work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-i}
+guest=${GUEST_PREFIX:-iec-12-i}-1
 export QVM_TIMEOUT=120
 build=$work/build-x86_64/examples
 [[ $guest =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2

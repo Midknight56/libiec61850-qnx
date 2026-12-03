@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
 ROOT := ../..
-FOUNDATION_WORK ?= $(HOME)/lane5/foundation-12
+FOUNDATION_WORK ?= $(HOME)/build/libiec61850-qnx/foundation-12
 OUT ?= $(FOUNDATION_WORK)/build-tests
 
 .PHONY: test

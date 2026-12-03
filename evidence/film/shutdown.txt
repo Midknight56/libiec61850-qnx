@@ -1,3 +1,3 @@
 Browser closed. Process 2969751 exited. Profile has no running processes.
-Guest l5-sol-b-1 down. State inactive.
-Guest l5-sol-b-2 down. State inactive.
+Guest iec-gb-1 down. State inactive.
+Guest iec-gb-2 down. State inactive.

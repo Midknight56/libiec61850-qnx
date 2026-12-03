@@ -2,4 +2,4 @@
 make -C tests/host/page -k test exited 2.
 Settings: settings.py was missing.
 Page: demo/page was missing.
-The full log is ~/lane5/l5-12-g/before.txt.
+The full log is ~/build/libiec61850-qnx/12-g/before.txt.

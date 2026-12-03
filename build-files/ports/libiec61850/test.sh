@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-work=${FOUNDATION_WORK:-$HOME/lane5/l5-12-h}
+work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-h}
 make -C "$here" FOUNDATION_WORK="$work" install
 pin=6e7a603c771d6124cd3cafea7ec38b7e0f2e7aaf
 src=$work/recipe/upstream

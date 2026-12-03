@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
 ROOT := ../../..
-OUT ?= $(HOME)/lane5/l5-12-g
+OUT ?= $(HOME)/build/libiec61850-qnx/12-g
 export FOUNDATION_WORK := $(OUT)
 CHROME ?= $(HOME)/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell
 

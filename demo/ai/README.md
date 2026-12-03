@@ -7,7 +7,7 @@ The model is Qwen2.5 0.5B Instruct, Q4_0 in GGUF format. The file is 428,730,208
 Download the model and runtime once to the Linux disk. Each use costs 0 and needs no network, account or key. The runtime used for the recorded check was b9000, Linux x64, 13,932,900 bytes.
 
 ```bash
-export FOUNDATION_WORK="$HOME/lane5/l5-12-g"
+export FOUNDATION_WORK="$HOME/build/libiec61850-qnx/12-g"
 mkdir -p "$FOUNDATION_WORK/model"
 curl -fL https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5d/qwen2.5-0.5b-instruct-q4_0.gguf \
     -o "$FOUNDATION_WORK/model/qwen2.5-0.5b-instruct-q4_0.gguf"

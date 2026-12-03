@@ -4,8 +4,8 @@ set -euo pipefail
 PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/tools:$PATH"
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/scripts/run-two-guests.sh"
-work=${FOUNDATION_WORK:-$HOME/lane5/foundation-12}
-prefix=${GUEST_PREFIX:-l5-f12}
+work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/foundation-12}
+prefix=${GUEST_PREFIX:-iec-f12}
 [[ $prefix =~ ^[a-z0-9][a-z0-9-]{0,28}$ ]] || exit 2
 guest=$prefix-1
 server=$work/build-x86_64/examples/server_example_basic_io/server_example_basic_io

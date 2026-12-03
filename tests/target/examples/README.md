@@ -10,10 +10,10 @@ Run this from the repository root in WSL Ubuntu 24.04 with the QNX 8.0 kit,
 the guest runner and Tshark installed. Use an unused guest prefix.
 
 ```bash
-export FOUNDATION_WORK="$HOME/lane5/l5-12-d"
-export GUEST_PREFIX=l5-12-d
+export FOUNDATION_WORK="$HOME/build/libiec61850-qnx/12-d"
+export GUEST_PREFIX=iec-12-d
 set -o pipefail
-bash scripts/examples-on-qnx.sh | tee "$HOME/lane5/l5-12-d/t4-console.log"
+bash scripts/examples-on-qnx.sh | tee "$HOME/build/libiec61850-qnx/12-d/t4-console.log"
 ```
 
 The command prints the log folder. It writes `inventory.md` there and checks

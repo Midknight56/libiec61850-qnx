@@ -44,10 +44,10 @@ print_bus_card() {
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
-    prefix=${GUEST_PREFIX:-l5-f12}
+    prefix=${GUEST_PREFIX:-iec-f12}
     [[ $prefix =~ ^[a-z0-9][a-z0-9-]{0,28}$ ]] || exit 2
     names=("$prefix-1" "$prefix-2")
-    work=${FOUNDATION_WORK:-$HOME/lane5/foundation-12}
+    work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/foundation-12}
     mkdir -p "$work"
     exec 8>"$work/$prefix.lock"
     flock -n 8 || { echo "$prefix is in use" >&2; exit 1; }

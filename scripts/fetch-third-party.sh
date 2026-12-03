@@ -2,7 +2,7 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-work=$(realpath -m "${FOUNDATION_WORK:-$HOME/lane5/l5-12-i}")
+work=$(realpath -m "${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-i}")
 src=$(realpath -m "$work/_upstream/libiec61850")
 cache=$(realpath -m "$work/archives")
 for path in "$work" "$src" "$cache"; do

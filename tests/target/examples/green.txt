@@ -6,5 +6,5 @@ read float value: 0.198669
 received report for simpleIOGenericIO/LLN0.RP.EventsRCB01
 PASS: tagged messages from 52:54:00:42:4b:fd for simpleIOGenericIO/LLN0$GO$gcbAnalogValues
 PASS: subscriber accepted sequences 0 to 2 with 1234 and 5678 and rejected sequence 3 with an extra value
-l5-12-d-1        inactive
-l5-12-d-2        inactive
+iec-12-d-1        inactive
+iec-12-d-2        inactive

@@ -5,8 +5,8 @@ PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
 cd "$(dirname "$0")/../../.."
-export FOUNDATION_WORK="$HOME/lane5/l5-12-g"
-guest=l5-12-g-1
+export FOUNDATION_WORK="$HOME/build/libiec61850-qnx/12-g"
+guest=iec-12-g-1
 chrome=${CHROME:-$HOME/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell}
 work=$FOUNDATION_WORK
 mkdir -p "$work"

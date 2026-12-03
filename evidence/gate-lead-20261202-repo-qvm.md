@@ -9,6 +9,6 @@
 | T6 | Receive all planted trips and stay quiet without faults | PASS |
 | T7 | Deliver trips during load and restart | PASS |
 | T8 | Check the page and settings helper | PASS |
-0 of 9 rows red. Logs in /home/qnx/lane5/lead-qvmgate12-work/gate.sEtAmq
+0 of 9 rows red. Logs in /home/qnx/build/libiec61850-qnx/lead-qvmgate12-work/gate.sEtAmq
 
-Lane lead run, 2 Dec 2026: fresh clone with tools/qvm (sha256 equal to the source copy); scripts resolved qvm to the clone's tools/qvm. Empty FOUNDATION_WORK, guest prefix l5-q12. 4292 s. No guest left up.
+Lane lead run, 2 Dec 2026: fresh clone with tools/qvm (sha256 equal to the source copy); scripts resolved qvm to the clone's tools/qvm. Empty FOUNDATION_WORK, guest prefix iec-q12. 4292 s. No guest left up.

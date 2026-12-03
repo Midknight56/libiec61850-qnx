@@ -14,8 +14,8 @@ if grep -q 'qvm' "$lab"; then
     exit 1
 fi
 
-export FOUNDATION_WORK=$HOME/lane5/l5-12-k
-export GUEST_PREFIX=l5-12-k
+export FOUNDATION_WORK=$HOME/build/libiec61850-qnx/12-k
+export GUEST_PREFIX=iec-12-k
 mkdir -p "$FOUNDATION_WORK"
 exec 8>"$FOUNDATION_WORK/check.lock"
 flock -n 8 || { echo 'FAIL: the codelab check is already running' >&2; exit 1; }

@@ -4,7 +4,7 @@ Both programs use the test network on the second card. The relay accepts a setti
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-export FOUNDATION_WORK="$HOME/lane5/l5-12-f"
+export FOUNDATION_WORK="$HOME/build/libiec61850-qnx/12-f"
 bash scripts/build.sh configure
 cmake --build "$FOUNDATION_WORK/build-x86_64" --target iec61850
 make -C demo/gridrelay/qnx guest

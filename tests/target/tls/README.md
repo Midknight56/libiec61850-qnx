@@ -6,7 +6,7 @@ Run from the project root in the Linux build shell.
 bash scripts/examples-on-qnx.sh --tls
 ```
 
-The run uses `~/lane5/l5-12-i` by default. It fetches the pinned
+The run uses `~/build/libiec61850-qnx/12-i` by default. It fetches the pinned
 sources there and builds the examples for the x86_64 target.
 It starts one fresh guest with two CPUs and 2 GiB of memory.
 It stops that guest when the check exits. The script prints
@@ -25,7 +25,7 @@ The original example check has its own build directory and checks
 the default set. Its inventory check expects 39 built examples.
 
 ```bash
-FOUNDATION_WORK=~/lane5/l5-12-i/baseline GUEST_PREFIX=l5-12-i bash scripts/examples-on-qnx.sh
+FOUNDATION_WORK=~/build/libiec61850-qnx/12-i/baseline GUEST_PREFIX=iec-12-i bash scripts/examples-on-qnx.sh
 ```
 
 ## Source pins and licences
@@ -50,5 +50,5 @@ disconnected. The server refused the unlisted certificate.
 The unlisted client exited with status 139 before printing
 its refusal message, so the full test returned exit code 1.
 
-The run logs are in `~/lane5/l5-12-i/before-final.log`,
-`~/lane5/l5-12-i/after-final.log` and `~/lane5/l5-12-i/guest-final/`.
+The run logs are in `~/build/libiec61850-qnx/12-i/before-final.log`,
+`~/build/libiec61850-qnx/12-i/after-final.log` and `~/build/libiec61850-qnx/12-i/guest-final/`.

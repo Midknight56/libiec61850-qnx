@@ -37,7 +37,7 @@ bash film/make.sh capture
 ```
 
 The build and raw run logs are under `FILM_WORK`. The default path is
-`~/lane5/l5-sol-b/live-film`. Set `CHROME` for a different hidden browser.
+`~/build/libiec61850-qnx/sol-b/live-film`. Set `CHROME` for a different hidden browser.
 Set `FILM_MODEL` and `FILM_COMPLETION` if the local model paths differ.
 `evidence/film/capture/` holds the media sources for the submitted film.
 `shutdown.txt` records the browser exit and both guest states.

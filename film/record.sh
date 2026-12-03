@@ -5,8 +5,8 @@ relay=${GUEST_PREFIX}-1
 breaker=${GUEST_PREFIX}-2
 run=$FILM_WORK/recordings
 build=$FOUNDATION_WORK
-model=${FILM_MODEL:-$HOME/lane5/l5-12-g/model/qwen2.5-0.5b-instruct-q4_0.gguf}
-completion=${FILM_COMPLETION:-$HOME/lane5/l5-12-g/model/llama-b9000/llama-completion}
+model=${FILM_MODEL:-$HOME/build/libiec61850-qnx/12-g/model/qwen2.5-0.5b-instruct-q4_0.gguf}
+completion=${FILM_COMPLETION:-$HOME/build/libiec61850-qnx/12-g/model/llama-b9000/llama-completion}
 export FILM_MODEL="$model" FILM_COMPLETION="$completion"
 export PATH="$FILM_SOURCE/tools:$PATH" TERM=dumb
 

@@ -3,8 +3,8 @@
 Run these commands in Ubuntu from the root of the entry.
 
 ```bash
-export FOUNDATION_WORK=~/lane5/l5-12-h
-export GUEST_PREFIX=l5-12-h
+export FOUNDATION_WORK=~/build/libiec61850-qnx/12-h
+export GUEST_PREFIX=iec-12-h
 bash tests/target/load/test_receipts.sh
 bash tests/target/load/test.sh
 ```

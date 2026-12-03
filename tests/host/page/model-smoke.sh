@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
-export FOUNDATION_WORK="$HOME/lane5/l5-12-g"
+export FOUNDATION_WORK="$HOME/build/libiec61850-qnx/12-g"
 work=$FOUNDATION_WORK
 model=${1:?Give the local model file}
 completion=${2:?Give the local completion program}

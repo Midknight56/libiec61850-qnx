@@ -2,8 +2,8 @@
 set -uo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root" || exit 1
-export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/lane5/foundation-12}
-export GUEST_PREFIX=${GUEST_PREFIX:-l5-f12}
+export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/foundation-12}
+export GUEST_PREFIX=${GUEST_PREFIX:-iec-f12}
 work=$FOUNDATION_WORK
 mkdir -p "$work" || exit 1
 red=0

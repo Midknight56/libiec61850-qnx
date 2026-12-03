@@ -1,6 +1,6 @@
 CC = gcc
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
-OUT ?= $(HOME)/lane5/l5-12-g
+OUT ?= $(HOME)/build/libiec61850-qnx/12-g
 QCC ?= qcc
 QNX_ARCH ?= gcc_ntox86_64
 

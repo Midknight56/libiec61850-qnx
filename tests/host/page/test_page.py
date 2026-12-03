@@ -192,7 +192,7 @@ if __name__ == "__main__":
         elif args.guest_port is not None:
             def finish_guest_line():
                 subprocess.run(
-                    ["qvm", "ssh", "l5-12-g-1", "echo >> /tmp/relay-page/events.jsonl"],
+                    ["qvm", "ssh", "iec-12-g-1", "echo >> /tmp/relay-page/events.jsonl"],
                     check=True, timeout=10,
                 )
 

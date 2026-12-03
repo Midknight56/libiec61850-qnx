@@ -11,16 +11,16 @@ if [[ ${1:-} == --tls ]]; then
         echo "Usage: $0 --tls [new log directory]" >&2
         exit 2
     fi
-    export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/lane5/l5-12-i}
-    export GUEST_PREFIX=${GUEST_PREFIX:-l5-12-i}
+    export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-i}
+    export GUEST_PREFIX=${GUEST_PREFIX:-iec-12-i}
     bash "$root/scripts/fetch-third-party.sh"
     exec 7>"$FOUNDATION_WORK/tls-build.lock"
     flock -n 7 || { echo "An example build is already running in $FOUNDATION_WORK" >&2; exit 1; }
     bash "$root/scripts/build.sh" qnx
     exec bash "$root/tests/target/tls/test.sh" "$@"
 fi
-export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/lane5/l5-12-d}
-export GUEST_PREFIX=${GUEST_PREFIX:-l5-12-d}
+export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-d}
+export GUEST_PREFIX=${GUEST_PREFIX:-iec-12-d}
 export QVM_TIMEOUT=${QVM_TIMEOUT:-30}
 [[ $GUEST_PREFIX =~ ^[a-z0-9][a-z0-9-]{0,28}$ ]] || exit 2
 if (( $# > 1 )); then

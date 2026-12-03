@@ -4,8 +4,8 @@ set -euo pipefail
 PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
-export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/lane5/l5-12-a}
-prefix=${GUEST_PREFIX:-l5-12-a}
+export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-a}
+prefix=${GUEST_PREFIX:-iec-12-a}
 [[ $prefix =~ ^[a-z0-9][a-z0-9-]{0,28}$ ]] || exit 2
 guest=$prefix-1
 work=$FOUNDATION_WORK

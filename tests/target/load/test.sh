@@ -10,8 +10,8 @@ if [[ ! -f $driver ]]; then
     exit 1
 fi
 source "$root/scripts/run-two-guests.sh"
-export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/lane5/l5-12-h}
-export GUEST_PREFIX=${GUEST_PREFIX:-l5-12-h}
+export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-h}
+export GUEST_PREFIX=${GUEST_PREFIX:-iec-12-h}
 [[ $GUEST_PREFIX =~ ^[a-z0-9][a-z0-9-]{0,28}$ ]] || exit 2
 export RELAY_GUEST=$GUEST_PREFIX-1
 export BREAKER_GUEST=$GUEST_PREFIX-2

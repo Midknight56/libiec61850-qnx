@@ -5,12 +5,12 @@ PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 
 tool=$(cd -- "$(dirname -- "$0")/.." && pwd)
 probe="$tool/../../tests/probes/12-C3"
-work="$HOME/lane5/l5-sol-d"
+work="$HOME/build/libiec61850-qnx/sol-d"
 build="$work/build/examples"
 mkdir -p "$work"
 output=$(mktemp -d "$work/busdump-live.XXXXXX")
-publisher=l5-d-1
-subscriber=l5-d-2
+publisher=iec-d-1
+subscriber=iec-d-2
 publisher_example="$build/goose_publisher/goose_publisher_example"
 subscriber_example="$build/goose_subscriber/goose_subscriber_example"
 guests=()

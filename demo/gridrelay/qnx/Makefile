@@ -1,4 +1,4 @@
-FOUNDATION_WORK ?= $(HOME)/lane5/l5-12-f
+FOUNDATION_WORK ?= $(HOME)/build/libiec61850-qnx/12-f
 UPSTREAM := $(FOUNDATION_WORK)/_upstream/libiec61850
 BUILD := $(FOUNDATION_WORK)/build-x86_64
 QCC ?= qcc

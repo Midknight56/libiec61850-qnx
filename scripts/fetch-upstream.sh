@@ -2,7 +2,7 @@
 set -euo pipefail
 export LC_ALL=C
 root=$(cd "$(dirname "$0")/.." && pwd)
-work=${FOUNDATION_WORK:-$HOME/lane5/foundation-12}
+work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/foundation-12}
 dest=${1:-$work/_upstream/libiec61850}
 tag=v1.6.2.1
 pin=6e7a603c771d6124cd3cafea7ec38b7e0f2e7aaf

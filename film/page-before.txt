@@ -1,13 +1,13 @@
 make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page'
-make -C ../relay relay-check OUT="/home/qnx/lane5/l5-sol-b/page-source-t8"
+make -C ../relay relay-check OUT="/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8"
 make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/relay'
-gcc  -std=c99 -Wall -Wextra -Werror -pedantic ../../../demo/gridrelay/core/relay-check.c ../../../demo/gridrelay/core/relay.c   -o "/home/qnx/lane5/l5-sol-b/page-source-t8/relay-check"
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic ../../../demo/gridrelay/core/relay-check.c ../../../demo/gridrelay/core/relay.c   -o "/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8/relay-check"
 make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/relay'
-make -C "../../../demo/page" host OUT="/home/qnx/lane5/l5-sol-b/page-source-t8" CC="gcc" CFLAGS="-std=c99 -Wall -Wextra -Werror -pedantic"
+make -C "../../../demo/page" host OUT="/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8" CC="gcc" CFLAGS="-std=c99 -Wall -Wextra -Werror -pedantic"
 make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/demo/page'
-gcc  -std=c99 -Wall -Wextra -Werror -pedantic server.c   -o "/home/qnx/lane5/l5-sol-b/page-source-t8/relay-page"
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic server.c   -o "/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8/relay-page"
 make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/demo/page'
-python3 test_page.py "../../.." "/home/qnx/lane5/l5-sol-b/page-source-t8" --chrome "/home/qnx/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell"
+python3 test_page.py "../../.." "/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8" --chrome "/home/qnx/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell"
 Traceback (most recent call last):
   File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page/test_page.py", line 202, in <module>
     host_page(args.root, args.work, Path(folder), args.chrome)

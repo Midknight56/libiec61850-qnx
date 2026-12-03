@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
 CORE := ../../../demo/gridrelay/core
-OUT ?= $(HOME)/lane5/l5-12-e
+OUT ?= $(HOME)/build/libiec61850-qnx/12-e
 
 .PHONY: test relay-check
 test: $(OUT)/test-relay $(OUT)/relay-check

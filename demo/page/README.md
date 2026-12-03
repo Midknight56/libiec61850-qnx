@@ -5,7 +5,7 @@ The page reads the relay event file. It shows the simulated source, breaker and 
 The page serves the event file and two helper files by name. Point it at the directory where the helper publishes `accepted.conf` and `result.txt`. Only copy `accepted.conf` if the helper produced it. The page can start before those files exist.
 
 ```bash
-export FOUNDATION_WORK="$HOME/lane5/l5-12-g"
+export FOUNDATION_WORK="$HOME/build/libiec61850-qnx/12-g"
 make -C demo/page host
 "$FOUNDATION_WORK/relay-page" 8080 demo/page /path/to/events.jsonl "$FOUNDATION_WORK/settings"
 ```

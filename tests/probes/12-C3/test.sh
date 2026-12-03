@@ -2,7 +2,7 @@
 set -euo pipefail
 
 probe=$(cd -- "$(dirname -- "$0")" && pwd)
-build=$HOME/lane5/l5-sol-d/build
+build=$HOME/build/libiec61850-qnx/sol-d/build
 
 if [[ $# == 0 ]]; then
     bash "$probe/build.sh"

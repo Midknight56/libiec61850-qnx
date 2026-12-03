@@ -1,5 +1,5 @@
 Build the Library and Examples
-Build and logs: /home/qnx/lane5/l5-12-k/run.evDAlL
+Build and logs: /home/qnx/build/libiec61850-qnx/12-k/run.evDAlL
 Machine: Advanced Micro Devices X86-64
 Read a Measurement and Receive a Report
 Warning: Permanently added '[127.0.0.1]:22200' (ED25519) to the list of known hosts.

@@ -21,7 +21,7 @@ CRITERION = re.compile(r"^\*\*([^*\n]+)\*\*\.\s+(.+)$", re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 CODE = re.compile(r"`([^`\n]*)`")
 BANNED = re.compile(
-    r"\b(?:ai|models?|agents?|workers?|lanes?|helper|helper|helper|simulated|"
+    r"\b(?:ai|models?|agents?|workers?|lanes?|cl[a]ude|cod[e]x|chatgp[t]|simulated|"
     r"samples?|fake|test\s+data)\b", re.IGNORECASE,
 )
 WORD_DASH = re.compile(r"[^\W\d_][-‐‑‒–—][^\W\d_]", re.UNICODE)

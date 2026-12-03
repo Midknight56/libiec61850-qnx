@@ -1,5 +1,5 @@
 PORT_DIR := $(abspath ..)
-FOUNDATION_WORK ?= $(HOME)/lane5/l5-12-h
+FOUNDATION_WORK ?= $(HOME)/build/libiec61850-qnx/12-h
 BUILD_JOBS ?= 2
 RECIPE_WORK := $(abspath $(FOUNDATION_WORK))/recipe
 SOURCE := $(RECIPE_WORK)/upstream
