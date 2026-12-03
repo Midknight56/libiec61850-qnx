@@ -1,6 +1,6 @@
 # Grid Relay Lab
 
-An IEC 61850 library port and a simulated grid protection relay on QNX 8.0.
+An IEC 61850 library port and a simulated grid protection relay on QNX 8.0. [Port notes](PORTING.md), [first device guide](codelab/markdown/iec61850-first-device/iec61850-first-device.md)
 
 ## Judging criteria at a glance
 
@@ -8,7 +8,7 @@ An IEC 61850 library port and a simulated grid protection relay on QNX 8.0.
 
 **Design**. An engineer can follow a simulated fault on the status page from pickup through trip to breaker open. T6 checks the live event order and records 0 trips with no faults. T7 checks trip delivery during processor load, page traffic and after a relay restart. [Fresh run](evidence/gate-lead-20261202-fresh.md), [live page check](tests/target/relay/green.txt), [load test](tests/target/load/README.md).
 
-**Potential Impact**. Substation automation and grid protection engineers use IEC 61850 MMS reports to monitor equipment and GOOSE messages to carry trip signals. They can rehearse those exchanges before connecting field equipment. A real time base fits because trip handling has deadlines. QNX can let urgent work interrupt less urgent work. T0 and T3 check the report and frame exchange. [Fresh run](evidence/gate-lead-20261202-fresh.md), [MMS reporting](https://www.gevernova.com/electrification/sites/default/files/resources/products/manuals/g500/SWM0124-IEC-61850-Server-User-Guide-V540-R0.pdf#page=26), [substation network guidance](https://webstore.iec.ch/en/publication/64801), [trip delivery requirements](https://selinc.com/api/download/130125/#page=5), [priority scheduling](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/overview_PRIOR.html).
+**Potential Impact**. Substation automation and grid protection engineers use IEC 61850 MMS reports to monitor equipment and GOOSE messages to carry trip signals. They can rehearse those exchanges before connecting field equipment. A real time base fits because trip handling has deadlines. QNX can let urgent work interrupt less urgent work. T0 and T3 check the report and frame exchange. [Fresh run](evidence/gate-lead-20261202-fresh.md), [first device guide](codelab/markdown/iec61850-first-device/iec61850-first-device.md), [MMS reporting](https://www.gevernova.com/electrification/sites/default/files/resources/products/manuals/g500/SWM0124-IEC-61850-Server-User-Guide-V540-R0.pdf#page=26), [substation network guidance](https://webstore.iec.ch/en/publication/64801), [trip delivery requirements](https://selinc.com/api/download/130125/#page=5), [priority scheduling](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/overview_PRIOR.html).
 
 **Innovation & AI Creativity**. A local language model turns a sentence into proposed relay settings. The relay's own checker verifies fields and limits before any settings file is published. T8 uses fixed model output to test that rejection preserves the last accepted file. A saved live run with the real model accepted 2 of 3 sentences and the checker rejected the out of range one. [Live model run](evidence/tests-model-smoke.txt), [Fresh run](evidence/gate-lead-20261202-fresh.md), [settings helper](demo/ai/README.md), [page and settings test](tests/host/page/test_page.py).
 
