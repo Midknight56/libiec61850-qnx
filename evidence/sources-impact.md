@@ -2,14 +2,21 @@
 
 Each quote was read in the source file on 3 December 2026.
 
-## Cost of outages
+## Relay misoperations
 
-Source: Executive Office of the President, "Economic Benefits of Increasing Electric Grid Resilience to Weather Outages", August 2013, page 3.
-[energy.gov PDF](https://www.energy.gov/sites/prod/files/2013/08/f2/Grid%20Resiliency%20Report_FINAL.pdf#page=3)
+Source: North American Electric Reliability Corporation, "2025 State of Reliability: Technical Assessment of 2024 Bulk Power System Performance", June 2025. Read in the PDF on 3 December 2026.
 
-> Over this period, weather-related outages are estimated to have cost the U.S. economy an inflation-adjusted annual average of $18 billion to $33 billion.
+Page 36 of the report (page 41 of the PDF):
+[nerc.com PDF](https://www.nerc.com/pa/RAPA/PA/Performance%20Analysis%20DL/NERC_SOR_2025_Technical_Assessment.pdf#page=41)
 
-The period is 2003 to 2012.
+> An analysis of events meeting published criteria reported through the ERO Event Analysis Process (EAP) found that there were 60 transmission-related events in 2024, 34 of which (57%) involved misoperations (see Figure 3.9).
+
+Page 43 of the report (page 48 of the PDF):
+[nerc.com PDF](https://www.nerc.com/pa/RAPA/PA/Performance%20Analysis%20DL/NERC_SOR_2025_Technical_Assessment.pdf#page=48)
+
+> Human performance-related misoperations remain common, representing 43% of misoperations in 2024 and consisting of 9% As-Left Personnel Error, 4% Design Errors, 26% Incorrect Settings, and 4% Logic Errors (see Figure 3.7).
+
+A misoperation is a protection system operation that should not have happened, or one that should have happened and did not. The two checks agree: 34 of 60 is 57 %, and 9 + 4 + 26 + 4 is 43 %.
 
 ## Trip command delivery time
 
@@ -22,4 +29,4 @@ The same paper, page 4, asks for "an expected LAN signal transfer time between d
 
 ## Our measurement beside it
 
-T7 measured 5000 trips in [5 runs](tests-trip-delay-runs.md). From the trip to the breaker acknowledgement the median was 2 to 4 ms. 3 of 5000 took more than 8 ms, and the worst took 60 ms. This was in the QEMU emulator on one x86_64 PC with 2 to 9 guests active. It is a round trip from the relay to the simulated breaker and back, so it includes both directions. The paper's figures are for real relay hardware on a substation network. Ours is a software relay and a simulated breaker in QEMU, so the two are not like for like.
+T7 measured 5000 trips in [5 runs](tests-trip-delay-runs.md). From the trip to the breaker acknowledgement the median was 2 to 4 ms. 3 of 5000 took more than 8 ms, and the worst took 60 ms. This was in the QEMU emulator on one x86_64 PC with 2 to 9 guests active. It is a round trip from the relay to the simulated breaker and back, so it includes both directions. The paper's figures are for real relay hardware on a substation network. Ours is a software relay that sends IEC 61850 GOOSE trip messages to a simulated breaker in QEMU, so the two are not like for like.
