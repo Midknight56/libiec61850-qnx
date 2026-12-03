@@ -1,0 +1,22 @@
+FAIL: relay.c is missing timer_create
+FAIL: relay.c is missing SIGEV_PULSE_INIT
+FAIL: relay.c is missing MsgReceivePulse
+FAIL: relay.c is missing MsgSendPulse
+grep: ./demo/gridrelay/qnx/event_device.c: No such file or directory
+FAIL: event_device.c is missing resmgr_attach
+grep: ./demo/gridrelay/qnx/event_device.c: No such file or directory
+FAIL: event_device.c is missing iofunc_read_verify
+grep: ./demo/gridrelay/qnx/event_device.c: No such file or directory
+FAIL: event_device.c is missing MsgReply
+FAIL: server.c is missing /dev/relay/events
+FAIL: server.c is missing O_NONBLOCK
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-T-relay-events/tests/host/relay'
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic -I../../../demo/gridrelay/core test_event_history.c ../../../demo/gridrelay/core/event_history.c   -o "/home/qnx/build/libiec61850-qnx/12-T-relay-events/host/test-event-history"
+test_event_history.c:2:10: fatal error: event_history.h: No such file or directory
+    2 | #include "event_history.h"
+      |          ^~~~~~~~~~~~~~~~~
+compilation terminated.
+cc1: fatal error: ../../../demo/gridrelay/core/event_history.c: No such file or directory
+compilation terminated.
+make: *** [Makefile:20: /home/qnx/build/libiec61850-qnx/12-T-relay-events/host/test-event-history] Error 1
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-T-relay-events/tests/host/relay'

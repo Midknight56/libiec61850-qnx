@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #define _POSIX_C_SOURCE 200809L
+#define _QNX_SOURCE
 #include "../core/relay.h"
 #include "../../breaker/breaker.h"
+#include "event_device.h"
 #include "goose_link.h"
 
 #include <errno.h>
@@ -12,10 +14,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/neutrino.h>
 #include <time.h>
 
-enum { EVENT_CAPACITY = 256, ACK_LIMIT_MS = 2000 };
-enum source_mode { MANUAL, FAULTS, QUIET };
+enum { EVENT_CAPACITY = 256, ACK_LIMIT_MS = 2000, SENDER_PRIORITY = 21 };
+enum source_mode { MANUAL, FAULTS, QUIET, BATCH };
+enum pulse_code { SAMPLE = _PULSE_CODE_MINAVAIL, TRIP, REPEAT, FINAL_REPEAT, STOP };
+
+typedef struct {
+    int chid, coid;
+} pulse_channel;
+
+typedef struct {
+    pulse_channel channel;
+    grid_link *link;
+    atomic_bool failed, ready;
+    atomic_uint completed;
+} trip_sender;
 
 typedef struct {
     relay_event events[EVENT_CAPACITY];
@@ -31,6 +46,7 @@ typedef struct {
 typedef struct {
     log_writer writer;
     grid_link link;
+    trip_sender sender;
     relay_state state;
     relay_settings settings;
     uint32_t sequence;
@@ -84,61 +100,116 @@ static bool read_settings(const char *path, relay_settings *settings)
     return true;
 }
 
-static bool flush_events(log_writer *writer)
+static bool open_channel(pulse_channel *channel)
 {
-    static const char *const kinds[] = {
-        [RELAY_PICKUP] = "pickup",
-        [RELAY_TRIP] = "trip",
-        [RELAY_RESET] = "reset",
-        [RELAY_BREAKER_OPEN] = "breaker_open",
-    };
+    channel->chid = ChannelCreate(_NTO_CHF_PRIVATE | _NTO_CHF_FIXED_PRIORITY);
+    if (channel->chid == -1)
+        return false;
+    channel->coid = ConnectAttach(0, 0, channel->chid, _NTO_SIDE_CHANNEL, 0);
+    if (channel->coid != -1)
+        return true;
+    int error = errno;
+    ChannelDestroy(channel->chid);
+    errno = error;
+    return false;
+}
+
+static void close_channel(pulse_channel channel)
+{
+    ConnectDetach(channel.coid);
+    ChannelDestroy(channel.chid);
+}
+
+static bool receive_pulse(int chid, struct _pulse *pulse)
+{
+    int result;
+    do {
+        result = MsgReceivePulse(chid, pulse, sizeof(*pulse), NULL);
+    } while (result == -1 && errno == EINTR);
+    return result != -1;
+}
+
+static bool send_trip(trip_sender *sender, enum pulse_code code, uint32_t sequence)
+{
+    return MsgSendPulse(sender->channel.coid, SENDER_PRIORITY, code, (int32_t)sequence) == 0;
+}
+
+static void *publish_trips(void *context)
+{
+    trip_sender *sender = context;
+    bool priority_ok = use_priority("Sender", SENDER_PRIORITY);
+    atomic_store(&sender->failed, !priority_ok);
+    atomic_store(&sender->ready, true);
+    if (!priority_ok)
+        return NULL;
+
+    struct _pulse pulse;
+    while (receive_pulse(sender->channel.chid, &pulse)) {
+        if (pulse.code == STOP)
+            return NULL;
+        uint32_t sequence = (uint32_t)pulse.value.sival_int;
+        if (!grid_link_publish(sender->link, pulse.code == TRIP, 1, sequence))
+            break;
+        if (pulse.code == FINAL_REPEAT)
+            atomic_store(&sender->completed, sequence);
+    }
+    atomic_store(&sender->failed, true);
+    return NULL;
+}
+
+static bool flush_events(log_writer *writer, event_device *device)
+{
     unsigned read = atomic_load_explicit(&writer->read, memory_order_relaxed);
     unsigned written = atomic_load_explicit(&writer->written, memory_order_acquire);
     if (read == written)
         return true;
     while (read != written) {
         relay_event event = writer->events[read % EVENT_CAPACITY];
-        if (fprintf(writer->log, "{\"sequence\":%" PRIu32 ",\"time_ms\":%" PRIu64
-                    ",\"kind\":\"%s\",\"current_a\":%.17g}\n",
-                    event.sequence, event.time_ms, kinds[event.kind], event.current_a) < 0)
+        if (!event_device_append(device, writer->log, event))
             return false;
         ++read;
     }
     atomic_store_explicit(&writer->read, read, memory_order_release);
-    return fflush(writer->log) == 0;
+    event_device_wake_readers(device);
+    return !writer->log || fflush(writer->log) == 0;
 }
 
 static void *write_log(void *context)
 {
     log_writer *writer = context;
-    bool priority_ok = use_priority("Writer", 10);
-    atomic_store(&writer->failed, !priority_ok);
+    event_device *device = use_priority("Writer", 10) ? event_device_open() : NULL;
+    atomic_store(&writer->failed, !device);
     atomic_store(&writer->ready, true);
-    if (!priority_ok)
+    if (!device) {
+        perror("Open relay event device");
         return NULL;
+    }
 
     bool reload = false;
-    const struct timespec period = {0, 10000000};
+    const struct timespec immediate = {0};
     while (!atomic_load(&writer->done)) {
-        if (!flush_events(writer))
+        if (!flush_events(writer, device))
             break;
         if (reload && !atomic_load(&writer->settings_pending)) {
             if (read_settings(writer->settings_path, &writer->incoming))
                 atomic_store(&writer->settings_pending, true);
             reload = false;
         }
-        int received = sigtimedwait(&writer->signals, NULL, &period);
+        int received = sigtimedwait(&writer->signals, NULL, &immediate);
         if (received == SIGTERM || received == SIGINT)
             atomic_store(&writer->stop, true);
         else if (received == SIGHUP)
             reload = true;
         else if (received == SIGUSR1)
             atomic_store(&writer->plant, true);
+        if (!event_device_dispatch(device))
+            break;
     }
-    if (!atomic_load(&writer->done) || !flush_events(writer)) {
-        fprintf(stderr, "Could not write the relay event log\n");
+    if (!atomic_load(&writer->done) || !flush_events(writer, device)) {
+        fprintf(stderr, "Could not serve the relay event log\n");
         atomic_store(&writer->failed, true);
     }
+    event_device_close(device);
     return NULL;
 }
 
@@ -168,17 +239,30 @@ static void receive_open(GooseSubscriber subscriber, void *context)
     record(relay, RELAY_BREAKER_OPEN, grid_now_ms() - relay->start_ms);
 }
 
-static const char *sample_loop(relay_process *relay, enum source_mode mode, uint32_t limit,
-                               uint32_t *planted)
+static const char *sample_loop(relay_process *relay, int chid, enum source_mode mode,
+                               uint32_t limit, uint32_t *planted)
 {
     static const unsigned retry_after_ms[] = {4, 12};
     const unsigned retry_count = sizeof(retry_after_ms) / sizeof(retry_after_ms[0]);
     unsigned repeat = retry_count;
     bool fault = false;
+    bool batch_started = false;
     relay->start_ms = grid_now_ms();
     log_writer *writer = &relay->writer;
+    trip_sender *sender = &relay->sender;
 
-    while (!atomic_load(&writer->stop) && !atomic_load(&writer->failed)) {
+    struct _pulse pulse;
+    while (receive_pulse(chid, &pulse)) {
+        if (atomic_load(&writer->failed))
+            return "Relay event writer stopped";
+        if (atomic_load(&sender->failed))
+            return "Trip sender stopped";
+        if (atomic_load(&writer->stop))
+            return mode == MANUAL || (mode == BATCH && *planted == limit &&
+                                      relay->state.phase == RELAY_IDLE)
+                ? NULL : "Test source stopped early";
+        if (pulse.code != SAMPLE)
+            continue;
         uint64_t now = grid_now_ms() - relay->start_ms;
         if (mode == QUIET && now >= (uint64_t)limit * 1000)
             return NULL;
@@ -188,11 +272,14 @@ static const char *sample_loop(relay_process *relay, enum source_mode mode, uint
                 relay->state = (relay_state){0};
                 atomic_store(&writer->settings_pending, false);
             }
-            fault = (mode == FAULTS && *planted < limit) ||
+            if (mode == BATCH && atomic_exchange(&writer->plant, false))
+                batch_started = true;
+            fault = ((mode == FAULTS || batch_started) && *planted < limit) ||
                     (mode == MANUAL && atomic_exchange(&writer->plant, false));
             if (fault)
                 ++*planted;
-        } else if (relay->acknowledged && repeat == retry_count) {
+        } else if (relay->acknowledged && repeat == retry_count &&
+                   atomic_load(&sender->completed) == relay->sequence) {
             fault = false;
         }
         relay->current = fault ? 625 : 0;
@@ -211,29 +298,55 @@ static const char *sample_loop(relay_process *relay, enum source_mode mode, uint
             relay->trip_time = now;
             relay->waiting = true;
             relay->acknowledged = false;
+            if (!send_trip(sender, TRIP, relay->sequence))
+                return "Could not queue the trip";
             record(relay, RELAY_TRIP, now);
-            if (!grid_link_publish(&relay->link, true, 1, relay->sequence))
-                return "Could not publish the trip";
             repeat = 0;
         } else if (repeat < retry_count && now - relay->trip_time >= retry_after_ms[repeat]) {
-            if (!grid_link_publish(&relay->link, false, 1, relay->sequence))
-                return "Could not repeat the trip";
             ++repeat;
+            if (!send_trip(sender, repeat == retry_count ? FINAL_REPEAT : REPEAT, relay->sequence))
+                return "Could not queue the repeat";
         }
         for (unsigned i = 0; i < 16 && grid_link_receive(&relay->link); ++i) {}
-        if (relay->waiting && now - relay->trip_time >= ACK_LIMIT_MS)
-            return "No matching open acknowledgement for the active trip";
+        if (relay->state.phase == RELAY_LATCHED && now - relay->trip_time >= ACK_LIMIT_MS) {
+            if (relay->waiting)
+                return "No matching open acknowledgement for the active trip";
+            if (atomic_load(&sender->completed) != relay->sequence)
+                return "Trip repeats did not complete";
+        }
         if (previous != RELAY_IDLE && next.state.phase == RELAY_IDLE) {
             record(relay, RELAY_RESET, now);
             relay->acknowledged = false;
             if (mode == FAULTS && *planted == limit)
                 return NULL;
+            if (mode == BATCH && *planted == limit)
+                printf("Planted faults: %" PRIu32 "\n", *planted);
         }
-        grid_sleep_sample();
     }
-    if (atomic_load(&writer->failed))
-        return "Relay event writer stopped";
-    return mode == MANUAL ? NULL : "Test source stopped early";
+    return "Could not receive the sample pulse";
+}
+
+static const char *run_samples(relay_process *relay, enum source_mode mode, uint32_t limit,
+                                uint32_t *planted)
+{
+    pulse_channel channel;
+    if (!open_channel(&channel))
+        return "Could not open the sample channel";
+    struct sigevent event;
+    SIGEV_PULSE_INIT(&event, channel.coid, 20, SAMPLE, 0);
+    timer_t timer;
+    const char *failure = "Could not create the sample timer";
+    if (timer_create(CLOCK_MONOTONIC, &event, &timer) == 0) {
+        const struct itimerspec period = {.it_interval.tv_nsec = 2000000, .it_value.tv_nsec = 2000000};
+        failure = "Could not start the sample timer";
+        if (timer_settime(timer, 0, &period, NULL) == 0) {
+            puts("Relay ready: simulated current");
+            failure = sample_loop(relay, channel.chid, mode, limit, planted);
+        }
+        timer_delete(timer);
+    }
+    close_channel(channel);
+    return failure;
 }
 
 static bool positive_u32(const char *text, uint32_t *out)
@@ -254,13 +367,15 @@ int main(int argc, char **argv)
     uint32_t limit = 0, first = 1;
     if ((argc == 6 || argc == 7) && !strcmp(argv[4], "faults"))
         mode = FAULTS;
+    else if ((argc == 6 || argc == 7) && !strcmp(argv[4], "batch"))
+        mode = BATCH;
     else if (argc == 6 && !strcmp(argv[4], "quiet"))
         mode = QUIET;
 
     if ((mode == MANUAL && argc != 4 && (argc != 5 || !positive_u32(argv[4], &first))) ||
         (mode != MANUAL && !positive_u32(argv[5], &limit)) ||
         (argc == 7 && !positive_u32(argv[6], &first))) {
-        fprintf(stderr, "Usage: %s CARD SETTINGS EVENTS [FIRST | faults COUNT [FIRST] | quiet SECONDS]\n", argv[0]);
+        fprintf(stderr, "Usage: %s CARD SETTINGS MIRROR [FIRST | faults COUNT [FIRST] | batch COUNT [FIRST] | quiet SECONDS]\n", argv[0]);
         return 2;
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
@@ -273,8 +388,7 @@ int main(int argc, char **argv)
         grid_link_close(&relay.link);
         return 1;
     }
-    writer->log = fopen(argv[3], "a");
-    if (!writer->log) {
+    if (strcmp(argv[3], "-") && !(writer->log = fopen(argv[3], "a"))) {
         perror(argv[3]);
         grid_link_close(&relay.link);
         return 1;
@@ -284,35 +398,51 @@ int main(int argc, char **argv)
     sigaddset(&writer->signals, SIGTERM);
     sigaddset(&writer->signals, SIGHUP);
     sigaddset(&writer->signals, SIGUSR1);
-    pthread_t worker;
+    pthread_t worker, sender_thread;
+    trip_sender *sender = &relay.sender;
+    sender->link = &relay.link;
     int error = pthread_sigmask(SIG_BLOCK, &writer->signals, NULL);
+    if (!error && !open_channel(&sender->channel))
+        error = errno;
+    bool channel_open = !error;
     if (!error)
+        error = pthread_create(&sender_thread, NULL, publish_trips, sender);
+    bool sender_started = !error;
+    if (sender_started)
         error = pthread_create(&worker, NULL, write_log, writer);
-    if (error) {
-        fprintf(stderr, "Could not start the relay event writer: %s\n", strerror(error));
-        fclose(writer->log);
-        grid_link_close(&relay.link);
-        return 1;
-    }
-    while (!atomic_load(&writer->ready))
-        grid_sleep_sample();
-
+    bool writer_started = !error;
     uint32_t planted = 0;
-    const char *failure = "Could not set the relay and writer priorities";
-    if (!atomic_load(&writer->failed) && use_priority("Relay", 20)) {
-        puts("Relay ready: simulated current");
-        failure = sample_loop(&relay, mode, limit, &planted);
+    const char *failure = "Could not set the relay thread priorities or open the event device";
+    if (error) {
+        fprintf(stderr, "Could not start the relay threads: %s\n", strerror(error));
+        failure = "Relay startup stopped";
+    } else {
+        while (!atomic_load(&writer->ready) || !atomic_load(&sender->ready))
+            grid_sleep_sample();
+        if (!atomic_load(&writer->failed) && !atomic_load(&sender->failed) && use_priority("Relay", 20))
+            failure = run_samples(&relay, mode, limit, &planted);
     }
-    atomic_store(&writer->done, true);
-    pthread_join(worker, NULL);
-    bool closed = fclose(writer->log) == 0;
+    if (sender_started) {
+        if (!send_trip(sender, STOP, 0)) {
+            close_channel(sender->channel);
+            channel_open = false;
+        }
+        pthread_join(sender_thread, NULL);
+    }
+    if (channel_open)
+        close_channel(sender->channel);
+    if (writer_started) {
+        atomic_store(&writer->done, true);
+        pthread_join(worker, NULL);
+    }
+    bool closed = !writer->log || fclose(writer->log) == 0;
     grid_link_close(&relay.link);
 
     if (mode == FAULTS)
         printf("Planted faults: %" PRIu32 "\n", planted);
     if (failure)
         fprintf(stderr, "%s. Sequence: %" PRIu32 "\n", failure, relay.sequence);
-    if (failure || !closed || atomic_load(&writer->failed))
+    if (failure || !closed || atomic_load(&writer->failed) || atomic_load(&sender->failed))
         return 1;
     if (mode == QUIET)
         printf("Quiet completed: %" PRIu32 " seconds, 0 planted faults\n", limit);

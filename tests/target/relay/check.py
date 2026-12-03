@@ -16,6 +16,7 @@ def check_counts(output, name, value):
     records = [json.loads(line) for line in log.splitlines()]
     assert "Relay priority: round robin 20\n" in relay, relay
     assert "Writer priority: round robin 10\n" in relay, relay
+    assert "Sender priority: round robin 21\n" in relay, relay
     assert "Breaker ready: closed\n" in breaker
     receipts = [int(seq) for seq in re.findall(r"^Breaker opened: (\d+)$", breaker, re.M)]
     duplicates = re.search(r"^Breaker stopped: (\d+) open, (\d+) duplicate trip frames$", breaker, re.M)
@@ -27,6 +28,8 @@ def check_counts(output, name, value):
         return
 
     assert f"Planted faults: {value}\n" in relay, relay
+    first = (output / "first-event.jsonl").read_bytes()
+    assert first and first == log.splitlines(keepends=True)[0], first
     assert len(records) == value * 4, len(records)
     assert log.endswith(b"\n")
     assert receipts == list(range(1, value + 1)), (len(receipts), len(set(receipts)))
@@ -42,9 +45,10 @@ def check_counts(output, name, value):
             assert event["current_a"] == (0 if event["kind"] == "reset" else 625), event
             previous = event["time_ms"]
         assert events[1]["time_ms"] - events[0]["time_ms"] >= 5, events
-    print(f"PASS: {value} planted faults, {value} distinct trips, {value} distinct open acknowledgements")
+    print("PASS: a device reader waited for the first pickup on the same open file after interruption")
+    print(f"PASS: /dev/relay/events shows {value} distinct trips and acknowledgements for {value} planted faults")
     print(f"PASS: {duplicates[2]} repeated trip frames counted only once per fault")
-    print("PASS: relay priority 20 and event writer priority 10 read back")
+    print("PASS: relay priority 20, sender priority 21 and event writer priority 10 read back")
 
 
 def check_page(root, output, chrome, port):

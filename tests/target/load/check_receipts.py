@@ -43,12 +43,19 @@ def receipt(path):
 
 def main(paths):
     phases = ("CPU load", "Page traffic", "After relay restart")
+    active_guests = []
+    if len(paths) == 7 and paths[0] == "--active-guests":
+        active_guests, paths = paths[1:4], paths[4:]
+        if any(value not in ("2", "3") for value in active_guests):
+            print("Expected 2 or 3 active guests for each phase", file=sys.stderr)
+            return 2
     if len(paths) != len(phases):
-        print("Usage: check_receipts.py CPU_LOG PAGE_LOG RESTART_LOG", file=sys.stderr)
+        print("Usage: check_receipts.py [--active-guests CPU PAGE RESTART] CPU_LOG PAGE_LOG RESTART_LOG",
+              file=sys.stderr)
         return 2
     reports = []
     cpu_sequence = None
-    for phase, path in zip(phases, paths):
+    for index, (phase, path) in enumerate(zip(phases, paths)):
         try:
             sequence, pickup_to_trip, trip_to_ack = receipt(Path(path))
             if phase == "CPU load":
@@ -58,10 +65,14 @@ def main(paths):
         except (OSError, ValueError) as error:
             print(f"{phase}: {error}", file=sys.stderr)
             return 1
-        reports.append(
+        report = (
             f"{phase}: 1 distinct trip, {pickup_to_trip} ms pickup to trip, "
             f"{trip_to_ack} ms trip to breaker acknowledgement"
         )
+        if active_guests:
+            report += (f". Active guests: {active_guests[index]}. "
+                       "Measured in the QEMU emulator on an x86_64 PC.")
+        reports.append(report)
     print("\n".join(reports))
     return 0
 
