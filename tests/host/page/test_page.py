@@ -106,7 +106,7 @@ def until(read, check):
     raise AssertionError(value)
 
 
-def browser_check(chrome, scratch, url, finish_line, reject=None):
+def browser_check(chrome, scratch, url, finish_line, reject=None, breaker_log=None):
     with Browser(chrome, scratch / "chrome") as browser:
         target = browser.call("Target.createTarget", {"url": url})["targetId"]
         session = browser.call("Target.attachToTarget", {
@@ -120,6 +120,10 @@ def browser_check(chrome, scratch, url, finish_line, reject=None):
                           .map(row => [...row.cells].map(cell => cell.textContent)),
                     equipment: ['source', 'breaker', 'line'].map(id =>
                         document.getElementById(id)?.innerText),
+                    faults: [...document.querySelectorAll('#faults tbody tr')]
+                            .map(row => [...row.cells].map(cell => cell.textContent)),
+                    counts: [...document.querySelectorAll('#breaker-counts:not([hidden]) strong')]
+                            .map(cell => cell.textContent),
                     settings: document.getElementById('accepted')?.innerText,
                     result: document.getElementById('settings-result')?.innerText
                 })""",
@@ -144,6 +148,21 @@ def browser_check(chrome, scratch, url, finish_line, reject=None):
         print("PASS: breaker stays closed until the acknowledgement newline arrives")
         if reject is not None:
             print("PASS: page shows checker rejection and keeps accepted settings visible")
+        if breaker_log is not None:
+            assert page["faults"] == [["1", "Breaker open", "100 ms", "4 ms"]], page
+            assert page["counts"] == [], page
+            breaker_log.write_text("Breaker opened: 1\nBreaker stopped: 1 open, 2 duplicate trip frames")
+            with urlopen(url + "breaker-log", timeout=5) as response:
+                assert response.read() == breaker_log.read_bytes()
+            assert read_page()["counts"] == []
+            with breaker_log.open("a") as stream:
+                stream.write("\n")
+            until(read_page, lambda value: value["counts"] == ["1", "2"])
+            breaker_log.write_text("Breaker stopped: 4 open, 7 duplicate trip frames\n")
+            until(read_page, lambda value: value["counts"] == ["4", "7"])
+            breaker_log.unlink()
+            until(read_page, lambda value: value["counts"] == [])
+            print("PASS: fault delays and changing breaker totals come from complete records")
 
 
 def host_page(root, work, scratch, chrome):
@@ -172,7 +191,7 @@ def host_page(root, work, scratch, chrome):
                 result = run_helper(root, work, state, REJECTED[2][0])
                 assert result.returncode == 1, result.stderr
 
-            browser_check(chrome, scratch, url, finish, reject)
+            browser_check(chrome, scratch, url, finish, reject, state / "breaker.log")
         finally:
             server.terminate()
             server.wait(timeout=5)

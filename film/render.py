@@ -11,7 +11,7 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from check import CLIPS, OUTPUT, STILLS, digest, extract, srt
+from check import BROWSER_CLIPS, CLIPS, HOLD_SOURCE, OUTPUT, RATE, STILLS, TERMINAL, digest, extract, sources, srt
 
 
 SIZE = (1920, 1080)
@@ -27,7 +27,6 @@ FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 GATE = OUTPUT.parent / "gate-lead-20261203-fresh.md"
 GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
 GATE_DATE = "3 December 2026"
-TERMINAL = ("02-repeats", "03-client", "04-settings")
 
 
 def font(size, face="Sans"):
@@ -87,13 +86,17 @@ def media(output, *inputs):
     )
 
 
-def browser_clip(source, scratch, output):
-    image, _ = canvas("01-fault")
-    caption = scratch / "caption.png"
+def browser_clip(stem, source, scratch, output):
+    image, _ = canvas(stem)
+    caption = scratch / f"{stem}-caption.png"
     image.crop((0, BODY_HEIGHT, SIZE[0], SIZE[1])).save(caption)
+    body = "fps=24"
+    if stem == "06-page":
+        last = CLIPS[HOLD_SOURCE][0] * RATE - 1
+        body = f"trim=start_frame={last},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop={CLIPS[stem][0] * RATE},fps=24"
     media(output, "-i", source, "-loop", "1", "-framerate", "24", "-i", caption,
-          "-filter_complex", "[0:v]fps=24[body];[body][1:v]vstack=shortest=1",
-          "-t", str(CLIPS["01-fault"][0]))
+          "-filter_complex", f"[0:v]{body}[body];[body][1:v]vstack=shortest=1",
+          "-t", str(CLIPS[stem][0]))
 
 
 def terminal_events(path):
@@ -151,19 +154,21 @@ def render(work, scratch):
     run = work / "recordings"
     source = OUTPUT / "capture"
     source.mkdir(parents=True, exist_ok=True)
-    files = ("01-fault.mp4", "01-fault.json", *(f"{stem}.cast" for stem in TERMINAL))
+    files = {name for stem in BROWSER_CLIPS for name in sources(stem)[1]}
     for filename in files:
         shutil.copyfile(run / filename, source / filename)
+    (source / "02-repeats.cast").unlink(missing_ok=True)
     shutil.copyfile(run / "shutdown.txt", OUTPUT / "shutdown.txt")
 
-    opening = source / "01-fault.mp4"
-    browser_clip(opening, scratch, OUTPUT / opening.name)
+    for stem in BROWSER_CLIPS:
+        browser_clip(stem, source / f"{stem}.mp4", scratch, OUTPUT / f"{stem}.mp4")
     for stem in TERMINAL:
         terminal_clip(stem, source / f"{stem}.cast", scratch, OUTPUT / f"{stem}.mp4")
     gate = scratch / "gate.png"
     gate_card().save(gate)
     media(OUTPUT / "05-gate.mp4", "-loop", "1", "-framerate", "24", "-i", gate,
           "-t", str(CLIPS["05-gate"][0]))
+    browser_clip("06-page", source / f"{HOLD_SOURCE}.mp4", scratch, OUTPUT / "06-page.mp4")
 
     for stem, second in STILLS.items():
         extract(OUTPUT / f"{stem}.mp4", second, OUTPUT / f"{stem}.png")
@@ -171,15 +176,7 @@ def render(work, scratch):
 
     manifest = {}
     for stem in CLIPS:
-        if stem == "01-fault":
-            candidates = ("01-fault.mp4", "01-fault.json")
-            kind = "browser capture"
-        elif stem in TERMINAL:
-            candidates = (f"{stem}.cast",)
-            kind = "terminal recording"
-        else:
-            candidates = ()
-            kind = "card"
+        kind, candidates = sources(stem)
         manifest[stem] = {
             "source": kind,
             "files": {f"capture/{name}": digest(source / name) for name in candidates},

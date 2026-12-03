@@ -10,9 +10,8 @@ import tempfile
 import time
 from urllib.request import urlopen
 
+from check import BROWSER_CLIPS, CLIPS, RATE, fault_rows
 
-RATE = 12
-LENGTH = 12
 WIDTH = 1920
 BODY_HEIGHT = 956
 STYLE = """
@@ -26,12 +25,25 @@ STYLE = """
     .equipment strong { font-size: 45px; }
     h2 { font-size: 31px; margin: 0 0 12px; }
     th, td { font-size: 30px; padding: 5px 14px; }
+    #fault-empty { font-size: 30px; }
+"""
+SUMMARY = """
+    main > .equipment, #relay-events, #settings-panel { display: none; }
+    #faults th, #faults td { font-size: 42px; padding: 22px 24px; }
+    #faults-heading { font-size: 40px; }
+"""
+REPEATS = """
+    #faults th:nth-child(n+3), #faults td:nth-child(n+3) { display: none; }
 """
 READ_PAGE = """({
     status: document.querySelector('#connection')?.textContent,
     breaker: document.querySelector('#breaker strong')?.textContent,
     rows: Array.from(document.querySelectorAll('#events tbody tr'),
-                     row => Array.from(row.cells, cell => cell.textContent))
+                     row => Array.from(row.cells, cell => cell.textContent)),
+    faults: Array.from(document.querySelectorAll('#faults tbody tr'),
+                       row => Array.from(row.cells, cell => cell.textContent)),
+    totals: Array.from(document.querySelectorAll('#breaker-counts:not([hidden]) strong'),
+                       cell => cell.textContent)
 })"""
 LABELS = {"pickup": "Pickup", "trip": "Trip", "breaker_open": "Breaker open",
           "reset": "Reset"}
@@ -46,17 +58,17 @@ def evaluate(browser, session, expression):
     return result["result"].get("value")
 
 
-def record(browser, read_page, session, folder, guest):
+def record(browser, read_page, session, folder, stem):
     start = time.monotonic()
     trigger = None
     frames = []
-    pickup = opened = None
+    observed = {"pickup": None, "open": None, "totals": None, "faults": {}}
     try:
-        for index in range(RATE * LENGTH):
+        for index in range(RATE * CLIPS[stem][0]):
             time.sleep(max(0, start + index / RATE - time.monotonic()))
             if index == RATE:
                 trigger = subprocess.Popen(
-                    ["qvm", "sudo", guest, "kill -s USR1 $(cat /tmp/film/relay.pid)"],
+                    ["bash", "film/record.sh", "trigger", stem],
                 )
             frame_time = time.monotonic() - start
             if frame_time - index / RATE > 0.45:
@@ -64,10 +76,17 @@ def record(browser, read_page, session, folder, guest):
             shot = browser.call("Page.captureScreenshot", {"format": "png"}, session)
             (folder / f"{index:04d}.png").write_bytes(base64.b64decode(shot["data"]))
             page = read_page()
-            if [row[2] for row in page["rows"]] == ["Pickup"] and pickup is None:
-                pickup = index
-            if page["breaker"] == "Open" and opened is None:
-                opened = index
+            if page["status"] != "Live relay log":
+                raise ValueError(f"Frame {index} lost the live relay log")
+            if [row[2] for row in page["rows"]] == ["Pickup"] and observed["pickup"] is None:
+                observed["pickup"] = index
+            if page["breaker"] == "Open" and observed["open"] is None:
+                observed["open"] = index
+            if page["totals"] and observed["totals"] is None:
+                observed["totals"] = index
+            for sequence, latest, *_ in page["faults"]:
+                if latest == "Breaker open":
+                    observed["faults"].setdefault(sequence, index)
             frames.append(round(frame_time, 3))
         if trigger is None or trigger.wait(timeout=8):
             raise ValueError("Fault trigger did not complete")
@@ -75,15 +94,13 @@ def record(browser, read_page, session, folder, guest):
         if trigger is not None and trigger.poll() is None:
             trigger.kill()
             trigger.wait()
-    if pickup is None or opened is None or not pickup < opened < 10 * RATE:
-        raise ValueError("Opening did not capture pickup and open before 10 s")
-    return frames, pickup, opened
+    return frames, observed
 
 
-def capture(args, folder):
+def capture(args, folder, profile):
     helpers = runpy.run_path(str(args.source / "tests/host/page/test_page.py"))
     url = f"http://127.0.0.1:{args.port}/"
-    with helpers["Browser"](args.browser, folder / "profile") as browser:
+    with helpers["Browser"](args.browser, profile) as browser:
         target = browser.call("Target.createTarget", {"url": "about:blank"})["targetId"]
         session = browser.call("Target.attachToTarget", {
             "targetId": target, "flatten": True,
@@ -100,42 +117,49 @@ def capture(args, folder):
         assert evaluate(browser, session, "location.origin") == url.rstrip("/")
         assert evaluate(browser, session,
                         "document.querySelector('#source strong').innerText") == "Current generator"
+        style = STYLE
+        if args.stem == "01-fault":
+            style += "section[aria-labelledby=faults-heading] { display: none; }"
+        else:
+            style += SUMMARY
+        if args.stem == "02-repeats":
+            style += REPEATS
         evaluate(browser, session, f"""(() => {{
             const css = document.createElement('style');
-            css.textContent = {json.dumps(STYLE)};
+            css.textContent = {json.dumps(style)};
             document.head.append(css);
         }})()""")
-        assert read_page() == {"status": "Live relay log", "breaker": "Closed", "rows": []}
-        frame_times, pickup, opened = record(browser, read_page, session, folder, args.guest)
+        assert read_page() == {"status": "Live relay log", "breaker": "Closed", "rows": [],
+                               "faults": [], "totals": []}
+        frame_times, observed = record(browser, read_page, session, folder, args.stem)
         with urlopen(url + "events", timeout=5) as response:
             events = [json.loads(line) for line in response]
-        rows = [[str(event["sequence"]), f'{event["time_ms"]} ms', LABELS[event["kind"]],
-                 f'{event["current_a"]} A'] for event in events]
-        assert [event["kind"] for event in events] == ["pickup", "trip", "breaker_open", "reset"]
-        assert len({event["sequence"] for event in events}) == 1
-        assert read_page()["rows"] == rows
+        page = read_page()
+        expected_rows = [[str(event["sequence"]), f'{event["time_ms"]} ms', LABELS[event["kind"]],
+                          f'{event["current_a"]} A'] for event in events]
+        assert page["rows"] == expected_rows
+        assert page["faults"] == fault_rows(events, 1 if args.stem == "01-fault" else 3)
+        breaker_log = None
+        if args.stem == "02-repeats":
+            with urlopen(url + "breaker-log", timeout=5) as response:
+                breaker_log = response.read().decode()
+            assert breaker_log == (args.output / "breaker-repeats.log").read_text()
         assert evaluate(browser, session,
                         "document.querySelector('main').getBoundingClientRect().bottom") <= BODY_HEIGHT
         browser_pid = browser.process.pid
     if browser.process.returncode is None:
         raise RuntimeError("Browser process still active")
     browser_left = [path for path in Path("/proc").glob("[0-9]*/cmdline")
-                    if str(folder / "profile").encode() in process_args(path)]
+                    if str(profile).encode() in process_args(path)]
     if browser_left:
         raise RuntimeError("Browser profile still in use")
     print(f"Browser closed. Process {browser_pid} exited. Profile has no running processes.")
 
-    subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-framerate", str(RATE),
-         "-i", folder / "%04d.png", "-an", "-c:v", "libx264", "-threads", "2",
-         "-preset", "fast", "-crf", "0", "-pix_fmt", "yuv420p", args.output / "01-fault.mp4"],
-        check=True,
-    )
     receipt = {"capture_rate": RATE, "frame_times_s": frame_times,
-               "pickup_observed_frame": pickup, "open_observed_frame": opened,
-               "relay_port": 8080, "rows": rows}
-    (args.output / "01-fault.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    print(f"Captured {len(frame_times)} live browser frames with the four relay rows.")
+               "observed": observed, "relay_port": 8080, "events": events,
+               "breaker_log": breaker_log, "page": page}
+    (args.output / f"{args.stem}.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    print(f"Captured {len(frame_times)} live browser frames for {args.stem}.")
 
 
 def process_args(path):
@@ -150,8 +174,10 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("browser", type=Path)
-    parser.add_argument("guest")
     parser.add_argument("port", type=int)
+    parser.add_argument("stem", choices=BROWSER_CLIPS)
     args = parser.parse_args()
+    frames = args.output / f"{args.stem}-frames"
+    frames.mkdir()
     with tempfile.TemporaryDirectory(prefix="film-browser-", dir=args.output.parent) as scratch:
-        capture(args, Path(scratch))
+        capture(args, frames, Path(scratch) / "profile")

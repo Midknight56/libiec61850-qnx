@@ -16,14 +16,19 @@ OUTPUT = Path(__file__).resolve().parents[1] / "evidence/film"
 CLIPS = {
     "01-fault": (12, "Pickup, trip, then breaker open."),
     "02-repeats": (12, "Repeated messages count as one trip per fault."),
-    "03-client": (10, "The client reads a value and receives a report."),
-    "04-settings": (12, "The helper rejects the request and keeps the last good settings."),
-    "05-gate": (9, "9 of 10 gate checks pass."),
+    "02-timing": (8, "Two busy processes run while the relay handles faults."),
+    "03-client": (6, "The client reads a value and receives a report."),
+    "04-settings": (8, "The helper rejects the request and keeps the last good settings."),
+    "05-gate": (6, "9 of 10 gate checks pass."),
+    "06-page": (3, "The status page shows each fault and its relay times."),
 }
 GATE_ROWS = 9
-STILLS = {"01-fault": 6, "03-client": 4, "04-settings": 10}
+BROWSER_CLIPS = ("01-fault", "02-repeats", "02-timing")
+TERMINAL = ("03-client", "04-settings")
+HOLD_SOURCE = "02-timing"
+RATE = 12
+STILLS = {"01-fault": 6, "03-client": 4, "04-settings": 7}
 REQUIRED = {
-    "02-repeats": ("uname -a", "Planted faults: 3", "Breaker stopped: 3 open, 6 duplicate trip frames"),
     "03-client": ("PASS: read", "Subscribed and received"),
     "04-settings": ("11000", "Rejected", "Accepted file unchanged."),
     "05-gate": ("Fresh clone  /  3 December 2026",
@@ -74,7 +79,7 @@ def pixels(path):
 
 def read_words(image, stem=None):
     # Block mode keeps the event columns together. Sparse mode also reads isolated headings.
-    layouts = ("6", "11") if stem == "01-fault" else ("11",)
+    layouts = ("6", "11") if stem in (*BROWSER_CLIPS, "06-page") else ("11",)
     reads = []
     for layout in layouts:
         result = subprocess.run(
@@ -96,20 +101,72 @@ def plain(text):
     return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 
+def sources(stem):
+    if stem in BROWSER_CLIPS:
+        return "browser capture", (f"{stem}.mp4", f"{stem}.json")
+    if stem in TERMINAL:
+        return "terminal recording", (f"{stem}.cast",)
+    if stem == "06-page":
+        return "browser hold", (f"{HOLD_SOURCE}.mp4",)
+    return "card", ()
+
+
+def fault_rows(events, count):
+    rows = []
+    if len(events) != count * 4:
+        raise ValueError(f"expected {count} complete fault cycles")
+    for start in range(0, len(events), 4):
+        cycle = events[start:start + 4]
+        sequence = cycle[0]["sequence"]
+        if ([event["kind"] for event in cycle] != ["pickup", "trip", "breaker_open", "reset"]
+                or {event["sequence"] for event in cycle} != {sequence}
+                or sequence != len(rows) + 1):
+            raise ValueError("unexpected relay event order")
+        times = [event["time_ms"] for event in cycle]
+        if times != sorted(times):
+            raise ValueError("relay clock went backwards during a fault")
+        pickup, trip, opened, _ = times
+        rows.append([str(sequence), "Breaker open", f"{trip - pickup} ms", f"{opened - trip} ms"])
+    return rows
+
+
+def check_record(stem, record):
+    duration = CLIPS[stem][0]
+    times = record["frame_times_s"]
+    if (record["capture_rate"] != RATE or record["relay_port"] != 8080
+            or len(times) != duration * RATE
+            or any(abs(at - index / RATE) > 0.451 for index, at in enumerate(times))
+            or any(a >= b for a, b in zip(times, times[1:]))):
+        raise ValueError(f"{stem}: invalid live capture frame times")
+    count = 1 if stem == "01-fault" else 3
+    if record["page"]["faults"] != fault_rows(record["events"], count):
+        raise ValueError(f"{stem}: page rows differ from the relay clock records")
+    observed = record["observed"]
+    opens = list(observed["faults"].values())
+    if (list(observed["faults"]) != [str(i) for i in range(1, count + 1)]
+            or not 0 < observed["pickup"] < opens[0]
+            or any(a >= b for a, b in zip(opens, opens[1:]))
+            or opens[-1] >= (duration - 1) * RATE):
+        raise ValueError(f"{stem}: faults did not appear in order during capture")
+    if stem == "02-repeats":
+        log = record["breaker_log"]
+        totals = re.findall(r"^Breaker stopped: (\d+) open, (\d+) duplicate trip frames\r?\n$", log, re.M)
+        if (totals != [(str(count), str(count * 2))]
+                or re.findall(r"^Breaker opened: (\d+)$", log, re.M) != list(observed["faults"])
+                or record["page"]["totals"] != list(totals[0])
+                or not opens[-1] <= observed["totals"] < (duration - 1) * RATE):
+            raise ValueError("repeat totals differ from what the breaker and page reported")
+
+
 def check_manifest(output, work):
     manifest_path = output / "capture-manifest.json"
     if not manifest_path.is_file():
-        raise ValueError("first 10 s have no live capture record")
+        raise ValueError("missing capture manifest")
     manifest = json.loads(manifest_path.read_text())
     for stem in CLIPS:
         entry = manifest[stem]
-        if stem == "01-fault":
-            expected = "browser capture", {"capture/01-fault.mp4", "capture/01-fault.json"}
-        elif stem == "05-gate":
-            expected = "card", set()
-        else:
-            expected = "terminal recording", {f"capture/{stem}.cast"}
-        if (entry["source"], set(entry["files"])) != expected:
+        source, files = sources(stem)
+        if entry["source"] != source or set(entry["files"]) != {f"capture/{name}" for name in files}:
             raise ValueError(f"{stem}: incorrect capture sources")
         if entry["clip_sha256"] != digest(output / f"{stem}.mp4"):
             raise ValueError(f"{stem}: clip differs from the manifest")
@@ -117,27 +174,28 @@ def check_manifest(output, work):
             if sha256 != digest(output / path):
                 raise ValueError(f"{stem}: capture differs from the manifest")
 
-    capture = output / "capture/01-fault"
-    record = json.loads(capture.with_suffix(".json").read_text())
-    rate = record["capture_rate"]
-    duration = CLIPS["01-fault"][0]
-    times = record["frame_times_s"]
-    if (rate != 12 or record["relay_port"] != 8080 or len(times) != duration * rate
-            or not 0 < record["pickup_observed_frame"] < record["open_observed_frame"] < 10 * rate
-            or any(abs(at - index / rate) > 0.451 for index, at in enumerate(times))
-            or any(a >= b for a, b in zip(times, times[1:]))):
-        raise ValueError("first 10 s have no live capture record")
+    records = {}
+    for stem in BROWSER_CLIPS:
+        record = json.loads((output / "capture" / f"{stem}.json").read_text())
+        check_record(stem, record)
+        records[stem] = record
+        check_source(output, work, stem, stem, "fps=24")
+    last = CLIPS[HOLD_SOURCE][0] * RATE - 1
+    check_source(output, work, "06-page", HOLD_SOURCE,
+                 f"trim=start_frame={last},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop={3 * RATE},fps=24")
+    return records
 
-    stats = work / "source-match.txt"
+
+def check_source(output, work, stem, source, prepare):
+    stats = work / f"{stem}-source-match.txt"
     media("ffmpeg", "-v", "error", "-filter_complex_threads", 2,
-          "-i", capture.with_suffix(".mp4"), "-i", output / "01-fault.mp4", "-lavfi",
-          f"[0:v]fps=24[a];[1:v]crop=1920:956:0:0[b];[a][b]ssim=stats_file={stats}",
+          "-i", output / "capture" / f"{source}.mp4", "-i", output / f"{stem}.mp4", "-lavfi",
+          f"[0:v]{prepare}[a];[1:v]crop=1920:956:0:0[b];[a][b]ssim=stats_file={stats}:shortest=1",
           "-f", "null", "-")
     scores = [float(value) for value in re.findall(r"All:([\d.]+)", stats.read_text())]
-    if len(scores) != duration * 24 or min(scores) < 0.995:
-        raise ValueError("opening pictures do not match the timed browser capture")
-    print(f"PASS all {len(scores)} opening frames match the live browser capture.")
-    return record
+    if len(scores) != CLIPS[stem][0] * 24 or min(scores) < 0.995:
+        raise ValueError(f"{stem}: pictures differ from the live capture")
+    print(f"PASS {stem}: all {len(scores)} frames match the live browser source.")
 
 
 def read_frames(stem, clip, work, count):
@@ -172,7 +230,7 @@ def check_opening(body, record):
         raise ValueError("live page headings missing in the first 10 s")
     pickup = next((i for i, frame in enumerate(first_ten)
                    if "pickup" in frame and "breaker open" not in frame), None)
-    events = record["rows"]
+    events = record["page"]["rows"]
     if ([row[2] for row in events] != ["Pickup", "Trip", "Breaker open", "Reset"]
             or len({row[0] for row in events}) != 1):
         raise ValueError("expected pickup, trip, open and reset for one fault")
@@ -184,11 +242,35 @@ def check_opening(body, record):
     print(f"PASS pickup at {pickup / 24:.2f} s and open with all three clock rows at {opened / 24:.2f} s of film.")
 
 
+def check_fault_page(stem, body, record):
+    headings = ["grid relay status", "live relay log", "fault sequence", "latest event"]
+    timing = stem != "02-repeats"
+    if timing:
+        headings += ["pickup to trip", "trip to acknowledgement"]
+    if any(not all(heading in frame for heading in headings) for frame in body):
+        raise ValueError(f"{stem}: missing page headings")
+    last_second = body[-24:]
+    rows = record["page"]["faults"]
+    phrases = [plain(" ".join(row if timing else row[:2])) for row in rows]
+    previous = -1
+    for phrase in phrases:
+        first = next((i for i, frame in enumerate(body) if phrase in frame), -1)
+        if first < 0 or (stem != "06-page" and first <= previous):
+            raise ValueError(f"{stem}: missing or out of order fault row {phrase!r}")
+        previous = first
+    if not timing:
+        opens, duplicates = record["page"]["totals"]
+        phrases += [f"breaker opens {opens}", f"duplicate trip frames {duplicates}"]
+    if any(not all(phrase in frame for phrase in phrases) for frame in last_second):
+        raise ValueError(f"{stem}: missing final fault rows or breaker totals")
+    print(f"PASS {stem}: all three fault rows and {'relay clock delays' if timing else 'breaker totals'} visible.")
+
+
 def check(output, work):
     missing = [f"{stem}.mp4" for stem in CLIPS if not (output / f"{stem}.mp4").is_file()]
     if missing:
         raise ValueError("missing clips: " + ", ".join(missing))
-    opening = check_manifest(output, work)
+    records = check_manifest(output, work)
     total = 0
     for stem, (duration, caption) in CLIPS.items():
         clip = output / f"{stem}.mp4"
@@ -208,7 +290,9 @@ def check(output, work):
             raise ValueError(f"{clip.name}: visible caption differs")
         body = [frame.replace(caption, "") for frame in words]
         if stem == "01-fault":
-            check_opening(body, opening)
+            check_opening(body, records[stem])
+        elif stem in ("02-repeats", "02-timing", "06-page"):
+            check_fault_page(stem, body, records[HOLD_SOURCE if stem == "06-page" else stem])
         for phrase in REQUIRED.get(stem, ()):
             if not any(plain(phrase) in frame for frame in body):
                 raise ValueError(f"{clip.name}: missing screen text {phrase!r}")
@@ -217,8 +301,8 @@ def check(output, work):
             raise ValueError(f"{clip.name}: expected 9 passing rows and 1 failed row")
         total += duration
         print(f"PASS {clip.name}: {duration} s, all {len(words)} frames checked ({unique} distinct).")
-    if total >= 180:
-        raise ValueError("total must be under 180 s")
+    if total >= 60:
+        raise ValueError("total must be under 60 s")
     if (output / "captions.srt").read_text(encoding="utf-8") != srt():
         raise ValueError("caption text or times differ")
     if {file.relative_to(output) for file in output.rglob("*.png")} != {

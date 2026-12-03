@@ -5,83 +5,74 @@ relay=${GUEST_PREFIX}-1
 breaker=${GUEST_PREFIX}-2
 run=$FILM_WORK/recordings
 build=$FOUNDATION_WORK
-model=${FILM_MODEL:-$HOME/build/libiec61850-qnx/12-g/model/qwen2.5-0.5b-instruct-q4_0.gguf}
-completion=${FILM_COMPLETION:-$HOME/build/libiec61850-qnx/12-g/model/llama-b9000/llama-completion}
-export FILM_MODEL="$model" FILM_COMPLETION="$completion"
-export PATH="$FILM_SOURCE/tools:$PATH" TERM=dumb
+export PATH="$FILM_SOURCE/tools:$PATH"
+
+wait_line() {
+    local guest=$1 pattern=$2 log=$3
+    for _ in {1..40}; do
+        if qvm ssh "$guest" "grep -q '$pattern' /tmp/film/$log"; then return; fi
+        sleep 0.2
+    done
+    printf 'Missing record in %s on %s.\n' "$log" "$guest" >&2
+    return 1
+}
+
+stop_process() {
+    qvm sudo "$1" "kill -s TERM \$(cat /tmp/film/$2.pid)"
+}
+
+capture_page() {
+    python3 -B film/capture.py "$FILM_SOURCE" "$run" "$FILM_BROWSER" "$(port "$relay" port8080)" "$1" |
+        tee -a "$run/browser.log"
+}
+
+encode_page() {
+    ffmpeg -v error -y -framerate 12 -i "$run/$1-frames/%04d.png" -an \
+        -c:v libx264 -threads 2 -preset fast -crf 0 -pix_fmt yuv420p "$run/$1.mp4"
+}
 
 port() {
     qvm info "$1" | tr ' ' '\n' | sed -n "s/^$2=\([0-9]*\)$/\1/p"
 }
 
-terminal() {
-    sshpass -p qnxuser ssh -tt -o LogLevel=ERROR -o StrictHostKeyChecking=no \
-        -o UserKnownHostsFile=/dev/null -p "$(port "$1" ssh_port)" qnxuser@127.0.0.1 \
-        'cd /tmp/film && export ENV=/dev/null PS1="QNX> " TERM=dumb && exec sh -i'
-}
-
-record_terminal() {
-    local command
-    printf -v command '%q ' asciinema rec --overwrite --quiet --cols 84 --rows 18 \
-        -c "bash film/record.sh $1" "$run/$2.cast"
-    script -qec "$command" /dev/null >"$run/$2.log" 2>&1
-    [[ -s $run/$2.cast ]]
-}
-
 case ${1:-} in
-    repeats)
-        {
-            sleep 0.8
-            printf 'uname -a\n'
-            sleep 0.9
-            printf './run-relay\n'
-            sleep 1
-            printf 'exit\n'
-        } | terminal "$relay"
-        qvm sudo "$breaker" 'kill -s TERM $(cat /tmp/film/breaker.pid)'
-        {
-            sleep 0.8
-            printf 'cat counts-breaker.log\n'
-            sleep 1
-            printf 'exit\n'
-        } | terminal "$breaker"
-        touch "$run/repeats.done"
+    trigger)
+        qvm sudo "$relay" 'kill -s USR1 $(cat /tmp/film/relay.pid)'
+        if [[ $2 == 02-repeats ]]; then
+            wait_line "$relay" '^Planted faults: 3$' relay-repeats.log
+            stop_process "$breaker" breaker
+            wait_line "$breaker" '^Breaker stopped:' breaker-repeats.log
+            qvm get "$breaker" /tmp/film/breaker-repeats.log "$run"
+            qvm put "$relay" "$run/breaker-repeats.log" /tmp/film/
+            qvm ssh "$relay" 'cd /tmp/film && mv breaker-repeats.log breaker.log'
+        fi
         exit ;;
-    client)
-        {
-            sleep 0.7
-            printf './client | head -n 5\n'
-            sleep 4
-            printf 'exit 0\n'
-        } | terminal "$breaker"
-        touch "$run/client.done"
-        exit ;;
-    settings)
-        cd "$run"
-        export PS4='> '
-        cat >apply <<'EOF'
-#!/usr/bin/env bash
-unshare -Urn python3 -B "$FILM_SOURCE/demo/ai/settings.py" \
-    --checker "$FOUNDATION_WORK/relay-check" --state settings --model "$FILM_MODEL" \
-    --completion "$FILM_COMPLETION" --sentence "$1" --show-candidate
-result=$?
-printf '\n'
-head -n 1 settings/result.txt
-exit "$result"
-EOF
-        chmod +x apply
-        sleep 0.5
-        ( set -x; ./apply "Trip if current is over 600 A for 100 ms" )
-        cp settings/accepted.conf settings-before.conf
-        sleep 1
-        result=0
-        ( set -x; ./apply "Trip over 11000 A after 100 ms with hysteresis of 20 A" ) || result=$?
-        [[ $result == 1 ]]
-        [[ $(cat settings/result.txt) == $'Rejected\nRELAY_ERR_PICKUP' ]]
-        cmp settings-before.conf settings/accepted.conf
-        printf '\nAccepted file unchanged.\n'
-        cat settings/accepted.conf
-        touch settings.done
+    timing)
+        # The two normal user loops match the busy processes used in T7.
+        stop_load() {
+            qvm ssh "$relay" 'for file in /tmp/film/cpu-1.pid /tmp/film/cpu-2.pid; do
+                if [ -f "$file" ]; then
+                    kill "$(cat "$file")" 2>/dev/null || :
+                    rm -f "$file"
+                fi
+            done'
+        }
+        check_load() {
+            qvm ssh "$relay" 'kill -0 "$(cat /tmp/film/cpu-1.pid)" &&
+                kill -0 "$(cat /tmp/film/cpu-2.pid)" &&
+                cat /tmp/film/cpu-1.pid /tmp/film/cpu-2.pid'
+        }
+        trap stop_load EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
+        qvm ssh "$relay" 'for index in 1 2; do
+            (while :; do :; done) </dev/null >/dev/null 2>&1 &
+            echo "$!" >"/tmp/film/cpu-$index.pid"
+        done'
+        check_load >"$run/load-before.txt"
+        capture_page 02-timing
+        check_load >"$run/load-after.txt"
+        cmp "$run/load-before.txt" "$run/load-after.txt"
         exit ;;
 esac
 
@@ -90,7 +81,8 @@ if [[ -z $browser ]]; then
     candidates=("$HOME"/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell)
     browser=${candidates[-1]}
 fi
-[[ -x $browser && -r $model && -x $completion ]]
+[[ -x $browser ]]
+export FILM_BROWSER="$browser"
 [[ ! -e $run ]] || mv "$run" "$(mktemp -d "$FILM_WORK/prior-recordings.XXXXXX")"
 mkdir -p "$run"
 
@@ -116,6 +108,10 @@ if qvm list | awk -v a="$relay" -v b="$breaker" '
     echo 'A film guest is already active.' >&2
     exit 1
 fi
+qvm list | awk '$2 == "active" {active++} END {exit (active > 10)}' ||
+    { echo 'More than ten guests are active.' >&2; exit 1; }
+awk '/^MemAvailable:/ {exit ($2 < 16 * 1024 * 1024)}' /proc/meminfo ||
+    { echo 'Less than 16 GiB is available.' >&2; exit 1; }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -132,62 +128,69 @@ delay_ms = 1500
 curve = definite_time
 hysteresis_a = 20
 EOF
-sed 's/1500/5/' "$run/current.conf" >"$run/count.conf"
-cat >"$run/run-relay" <<EOF
-#!/bin/sh
-printf '%s\n' qnxuser | sudo -S -p '' env GRID_PEER_MAC=$breaker_mac \
-    ./grid-relay $relay_card count.conf counts.jsonl faults 3 >counts-relay.log 2>&1 || exit
-grep -x 'Planted faults: 3' counts-relay.log
-EOF
-examples=$build/build-x86_64/examples
-cp "$examples/server_example_basic_io/server_example_basic_io" "$run/server"
+# Space the faults so the viewer can read each row as it appears.
+sed 's/1500/1000/' "$run/current.conf" >"$run/load.conf"
 qvm ssh "$relay" 'mkdir -p /tmp/film'
 qvm ssh "$breaker" 'mkdir -p /tmp/film'
 qvm sudo "$relay" 'hostname relay'
 qvm sudo "$breaker" 'hostname breaker'
 qvm put "$relay" "$build/grid-relay" "$build/relay-page-qnx" "$run/current.conf" \
-    "$run/count.conf" "$run/run-relay" \
+    "$run/load.conf" \
     "$FILM_SOURCE/demo/page/"{index.html,page.js,page.css} /tmp/film/
-qvm put "$breaker" "$build/sim-breaker" "$build/client" "$run/server" /tmp/film/
-qvm ssh "$relay" 'cd /tmp/film && chmod +x grid-relay relay-page-qnx run-relay'
-qvm ssh "$breaker" 'cd /tmp/film && chmod +x sim-breaker client server'
+qvm put "$breaker" "$build/sim-breaker" /tmp/film/
+qvm ssh "$relay" 'cd /tmp/film && chmod +x grid-relay relay-page-qnx'
+qvm ssh "$breaker" 'cd /tmp/film && chmod +x sim-breaker'
 
 start_breaker() {
     qvm sudo "$breaker" "cd /tmp/film && {
         env GRID_PEER_MAC=$relay_mac ./sim-breaker $breaker_card ${2:-} </dev/null >$1 2>&1 &
         echo \$! >breaker.pid
     }"
-    qvm ssh "$breaker" "i=0; until grep -qx 'Breaker ready: closed' /tmp/film/$1; do
-        i=\$((i+1)); [ \$i -lt 10 ] || exit 1; sleep 1; done"
+    wait_line "$breaker" '^Breaker ready: closed$' "$1"
+}
+
+start_relay() {
+    local name=$1 settings=$2
+    shift 2
+    qvm ssh "$relay" 'cd /tmp/film && : >events.jsonl && rm -f breaker.log'
+    qvm sudo "$relay" "cd /tmp/film && {
+        env GRID_PEER_MAC=$breaker_mac ./grid-relay $relay_card $settings events.jsonl $* </dev/null >relay-$name.log 2>&1 &
+        echo \$! >relay.pid
+    }"
+    wait_line "$relay" '^Relay ready:' "relay-$name.log"
+}
+
+stop_relay() {
+    stop_process "$relay" relay
+    qvm sudo "$relay" 'pid=$(cat /tmp/film/relay.pid)
+        for attempt in 1 2 3 4 5; do
+            kill -0 "$pid" 2>/dev/null || exit 0
+            sleep 1
+        done
+        exit 1'
 }
 
 start_breaker breaker-live.log
-qvm sudo "$relay" "cd /tmp/film && {
-    env GRID_PEER_MAC=$breaker_mac ./grid-relay $relay_card current.conf events.jsonl </dev/null >relay-live.log 2>&1 &
-    echo \$! >relay.pid
-}"
+start_relay live current.conf
 qvm ssh "$relay" 'cd /tmp/film && (./relay-page-qnx 8080 . events.jsonl . </dev/null >page.log 2>&1 &)'
-qvm ssh "$relay" 'cd /tmp/film; i=0; until grep -q "^Relay ready:" relay-live.log && grep -qx "Page port: 8080" page.log; do i=$((i+1)); [ "$i" -lt 10 ] || exit 1; sleep 1; done'
-python3 -B film/capture.py "$FILM_SOURCE" "$run" "$browser" "$relay" "$(port "$relay" port8080)" |
-    tee "$run/browser.log"
+wait_line "$relay" '^Page port: 8080$' page.log
+capture_page 01-fault
+encode_page 01-fault
+stop_relay
+stop_process "$breaker" breaker
+wait_line "$breaker" '^Breaker stopped:' breaker-live.log
+
+start_breaker breaker-repeats.log --test-reclose
+start_relay repeats current.conf batch 3
+capture_page 02-repeats
+encode_page 02-repeats
+stop_relay
+
+start_breaker breaker-load.log --test-reclose
+start_relay load load.conf batch 3
+flock /tmp/qnx-timing.lock bash film/record.sh timing
+encode_page 02-timing
+stop_relay
+stop_process "$breaker" breaker
+wait_line "$breaker" '^Breaker stopped:' breaker-load.log
 sed -n '/^Browser closed\./p' "$run/browser.log" >"$run/shutdown.txt"
-
-qvm sudo "$relay" 'kill -s TERM $(cat /tmp/film/relay.pid)'
-qvm sudo "$breaker" 'kill -s TERM $(cat /tmp/film/breaker.pid)'
-qvm ssh "$breaker" 'i=0; until grep -q "^Breaker stopped:" /tmp/film/breaker-live.log; do i=$((i+1)); [ "$i" -lt 10 ] || exit 1; sleep 1; done'
-start_breaker counts-breaker.log --test-reclose
-record_terminal repeats 02-repeats
-[[ -f $run/repeats.done ]]
-qvm get "$relay" /tmp/film/counts-relay.log "$run"
-qvm get "$relay" /tmp/film/counts.jsonl "$run"
-qvm get "$breaker" /tmp/film/counts-breaker.log "$run"
-python3 -B "$FILM_SOURCE/tests/target/relay/check.py" counts "$run" counts 3 >"$run/relay-check.txt"
-
-qvm ssh "$breaker" 'cd /tmp/film && (./server 8080 </dev/null > server.log 2>&1 &)'
-qvm ssh "$breaker" 'i=0; until netstat -an | grep -E "[.:]8080[[:space:]].*LISTEN" >/dev/null; do i=$((i+1)); [ "$i" -lt 10 ] || exit 1; sleep 1; done'
-record_terminal client 03-client
-[[ -f $run/client.done ]]
-grep -q 'PASS: read simpleIOGenericIO/GGIO1.AnIn1.mag.f' "$run/03-client.log"
-grep -q 'PASS: subscribed and received simpleIOGenericIO/LLN0.RP.EventsRCB01' "$run/03-client.log"
-record_terminal settings 04-settings
-[[ -f $run/settings.done ]]

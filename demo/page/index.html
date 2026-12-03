@@ -18,7 +18,22 @@
       <div id="breaker"><span>Breaker</span><strong>Closed</strong></div>
       <div id="line"><span>Line</span><strong>Monitoring</strong></div>
     </section>
-    <section class="panel" aria-labelledby="events-heading">
+    <section class="panel" aria-labelledby="faults-heading">
+      <h2 id="faults-heading">Fault sequence</h2>
+      <div class="table-wrap">
+        <table id="faults">
+          <thead><tr><th scope="col">Fault</th><th scope="col">Latest event</th>
+            <th scope="col">Pickup to trip</th><th scope="col">Trip to acknowledgement</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="fault-empty">Waiting for a fault</p>
+      <div id="breaker-counts" class="equipment" aria-label="Breaker log totals" hidden>
+        <div><span>Breaker opens</span><strong></strong></div>
+        <div><span>Duplicate trip frames</span><strong></strong></div>
+      </div>
+    </section>
+    <section id="relay-events" class="panel" aria-labelledby="events-heading">
       <h2 id="events-heading">Relay events</h2>
       <div class="table-wrap">
         <table id="events">
@@ -29,7 +44,7 @@
       </div>
       <p id="event-count">No complete events yet</p>
     </section>
-    <section class="panel" aria-labelledby="settings-heading">
+    <section id="settings-panel" class="panel" aria-labelledby="settings-heading">
       <h2 id="settings-heading">Last accepted settings</h2>
       <pre id="accepted">No accepted settings yet</pre>
       <p class="label">Latest checker result</p>

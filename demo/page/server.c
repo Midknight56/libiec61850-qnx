@@ -28,7 +28,8 @@ static const struct route routes[] = {
     {"/page.css", "page.css", "text/css"},
     {"/events", NULL, "application/x-ndjson"},
     {"/settings", "accepted.conf", "text/plain"},
-    {"/settings-result", "result.txt", "text/plain"}
+    {"/settings-result", "result.txt", "text/plain"},
+    {"/breaker-log", "breaker.log", "text/plain"}
 };
 
 static const char relay_device[] = "/dev/relay/events";

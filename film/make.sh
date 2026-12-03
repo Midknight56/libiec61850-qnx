@@ -3,10 +3,10 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 root=$PWD
 mode=${1:-capture}
-work=${FILM_WORK:-$HOME/build/libiec61850-qnx/g-b/live-film}
+work=${FILM_WORK:-$HOME/build/libiec61850-qnx/12-X/film}
 mkdir -p "$work"
 work=$(cd "$work" && pwd)
-export FOUNDATION_WORK="$work/build" GUEST_PREFIX=iec-gb
+export FOUNDATION_WORK="$work/build" GUEST_PREFIX=${GUEST_PREFIX:-l5-sol-x}
 export FILM_WORK="$work" FILM_SOURCE="$work/source"
 export PYTHONDONTWRITEBYTECODE=1
 unset DISPLAY WAYLAND_DISPLAY
@@ -22,17 +22,9 @@ build() {
     set -euo pipefail
     cd "$FILM_SOURCE"
     bash scripts/build.sh configure
-    cmake --build "$FOUNDATION_WORK/build-x86_64" --parallel "${BUILD_JOBS:-2}" \
-        --target iec61850 server_example_basic_io
-    local lib="$FOUNDATION_WORK/_upstream/libiec61850"
-    local bin="$FOUNDATION_WORK/build-x86_64"
-    qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror \
-        -I"$lib/hal/inc" -I"$lib/src/iec61850/inc" -I"$lib/src/mms/inc" \
-        -I"$lib/src/common/inc" -I"$lib/src/logging" tests/target/transport/transport.c \
-        "$bin/src/libiec61850.a" "$bin/hal/libhal.a" -lsocket -lm -o "$FOUNDATION_WORK/client"
+    cmake --build "$FOUNDATION_WORK/build-x86_64" --parallel "${BUILD_JOBS:-2}" --target iec61850
     make -C demo/gridrelay/qnx guest
     make -C demo/page guest OUT="$FOUNDATION_WORK"
-    make -C tests/host/relay relay-check OUT="$FOUNDATION_WORK"
     cd "$root"
 }
 
