@@ -14,8 +14,9 @@ The captions on screen match the words and times in `captions.srt`.
 | 00:46 | Results | 6 s | Results card | The fresh clone check on 3 December 2026 passed 9 of 10 rows. T7 failed. |
 | 00:52 | Page | 3 s | Last frame of the load clip | The film ends on the page with all three fault rows. |
 
-The browser records the page served by the relay guest. It starts before
-each fault run. In the opening clip, a 1500 ms pickup delay gives the viewer
+The browser opens the page served by the relay guest before each fault run.
+The load recording starts when the first fault appears. In the opening clip,
+a 1500 ms pickup delay gives the viewer
 time to see pickup before the trip. The repeat clip displays the final
 counts once the breaker writes its summary. The load clip uses a 1000 ms
 pickup setting so the fault rows appear one at a time. The page subtracts

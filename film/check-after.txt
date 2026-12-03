@@ -1,9 +1,17 @@
-PASS all 288 opening frames match the live browser capture.
+PASS 01-fault: all 288 frames match the live browser source.
+PASS 02-repeats: all 288 frames match the live browser source.
+PASS 02-timing: all 192 frames match the live browser source.
+PASS 06-page: all 72 frames match the live browser source.
 PASS source box shows Current generator in all 288 opening frames.
 PASS pickup at 1.42 s and open with all three clock rows at 2.92 s of film.
-PASS 01-fault.mp4: 12 s, all 288 frames checked (76 distinct).
-PASS 02-repeats.mp4: 12 s, all 288 frames checked (128 distinct).
-PASS 03-client.mp4: 10 s, all 240 frames checked (81 distinct).
-PASS 04-settings.mp4: 12 s, all 288 frames checked (133 distinct).
-PASS 05-gate.mp4: 9 s, all 216 frames checked (43 distinct).
-PASS 5 silent clips, 3 matching stills and exact captions. Total 55 s.
+PASS 01-fault.mp4: 12 s, all 288 frames checked (80 distinct).
+PASS 02-repeats: all three fault rows and breaker totals visible.
+PASS 02-repeats.mp4: 12 s, all 288 frames checked (137 distinct).
+PASS 02-timing: all three fault rows and relay clock delays visible.
+PASS 02-timing.mp4: 8 s, all 192 frames checked (73 distinct).
+PASS 03-client.mp4: 6 s, all 144 frames checked (75 distinct).
+PASS 04-settings.mp4: 8 s, all 192 frames checked (101 distinct).
+PASS 05-gate.mp4: 6 s, all 144 frames checked (43 distinct).
+PASS 06-page: all three fault rows and relay clock delays visible.
+PASS 06-page.mp4: 3 s, all 72 frames checked (21 distinct).
+PASS 7 silent clips, 3 matching stills and exact captions. Total 55 s.

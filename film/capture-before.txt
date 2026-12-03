@@ -71,3 +71,27 @@ Traceback (most recent call last):
     assert reads_at_frames == [3, 4], reads_at_frames
            ^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: [0, 1]
+
+Rendered take before normalizing clock unit spacing:
+PASS: reading a blank tab gives an empty status until the page loads
+PASS: the load recording starts after the first real fault appears
+Build log is in /home/qnx/build/libiec61850-qnx/12-X/film/build.log.
+Film build ready.
+Browser closed. Process 3123071 exited. Profile has no running processes.
+Captured 144 live browser frames for 01-fault.
+Browser closed. Process 3123353 exited. Profile has no running processes.
+Captured 144 live browser frames for 02-repeats.
+Browser closed. Process 3623199 exited. Profile has no running processes.
+Captured 96 live browser frames for 02-timing.
+Guest l5-sol-x-1 down. State inactive.
+Guest l5-sol-x-2 down. State inactive.
+FAIL film: 02-timing: missing or out of order fault row '1 breaker open 1000 ms 2 ms'
+PASS 01-fault: all 288 frames match the live browser source.
+PASS 02-repeats: all 288 frames match the live browser source.
+PASS 02-timing: all 192 frames match the live browser source.
+PASS 06-page: all 72 frames match the live browser source.
+PASS source box shows Current generator in all 288 opening frames.
+PASS pickup at 1.42 s and open with all three clock rows at 2.92 s of film.
+PASS 01-fault.mp4: 12 s, all 288 frames checked (80 distinct).
+PASS 02-repeats: all three fault rows and breaker totals visible.
+PASS 02-repeats.mp4: 12 s, all 288 frames checked (137 distinct).

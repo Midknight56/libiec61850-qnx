@@ -14,11 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 Browser = runpy.run_path(str(ROOT / "tests/host/page/test_page.py"))["Browser"]
 
 
-def test_delayed_fault(folder):
+def test_delayed_fault(tmp_path):
     page = {"status": "Live relay log", "rows": [], "faults": [], "breaker": "Closed", "totals": []}
-    read_page = Mock(side_effect=[
-        page, page, {**page, "faults": [["1", "Pickup", "—", "—"]]}, page, page,
-    ])
+    first_fault = {**page, "faults": [["1", "Pickup", "—", "—"]]}
+    read_page = Mock(side_effect=[page, page, first_fault, first_fault, first_fault])
     reads_at_frames = []
 
     def screenshot(*args):
@@ -31,7 +30,7 @@ def test_delayed_fault(folder):
           patch.object(capture.subprocess, "Popen", return_value=child),
           patch.object(capture.time, "monotonic", return_value=0),
           patch.object(capture.time, "sleep")):
-        capture.record(browser, read_page, "session", folder, "02-timing")
+        capture.record(browser, read_page, "session", tmp_path, "02-timing")
     assert reads_at_frames == [3, 4], reads_at_frames
     print("PASS: the load recording starts after the first real fault appears")
 

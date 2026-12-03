@@ -1,1 +1,2 @@
 FAIL film: missing clips: 02-timing.mp4, 06-page.mp4
+FAIL: clock text read as 'breaker open 1000 ms 2ms'

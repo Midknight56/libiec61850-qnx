@@ -101,6 +101,7 @@ def read_words(image, stem=None):
 
 
 def plain(text):
+    text = re.sub(r"(?<=\d)(?=ms\b)", " ", text, flags=re.I)
     return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 

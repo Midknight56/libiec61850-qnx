@@ -2,35 +2,51 @@
   "01-fault": {
     "source": "browser capture",
     "files": {
-      "capture/01-fault.mp4": "08e125fd1ab1ff66bc20ca0c5ee86337a1aa84976b28b95d1360ec6f5dc976bb",
-      "capture/01-fault.json": "c646f8a179727ffc247751b380107e2f9dbc6879d64bfdae9013ba22b57a17eb"
+      "capture/01-fault.mp4": "45c60af0c5acba505da4f6f3c430d223a1c1274610296aacb44a1de424b2d9a5",
+      "capture/01-fault.json": "dd1376685a3f475cf42351844dabd3ee2b8f4385df995e4c2d9eecbe00d8ec46"
     },
-    "clip_sha256": "b0321e67ebdb938ffe3036f0802dd76e266d9c5976fbdad798d8d6f09a16a399"
+    "clip_sha256": "a5405d225bb948d659c14762cf587b9332da32f830cc406b02b0969c7ddd35b8"
   },
   "02-repeats": {
-    "source": "terminal recording",
+    "source": "browser capture",
     "files": {
-      "capture/02-repeats.cast": "958f86eecc5d4139c0d2ca3fc5488b4c859d3b82971672bbe2b63a9278f84ab1"
+      "capture/02-repeats.mp4": "05b888877dccaaa49dc6800c0ee461820eb50f22693aa6fc3990006038ee5778",
+      "capture/02-repeats.json": "0fe3bbcd0d468f6ded61ee7cff1e023b61de64ecf4145c20a126ef6ce94d80dc"
     },
-    "clip_sha256": "df5e65f71dd1f51d5db71b3f8a37aaa1790468b9b8c8865ee4d0a83fd831d843"
+    "clip_sha256": "57765049e1ea77b472f78fb92a1cb030cea3658f7b3d2b30b3abc234a63b2086"
+  },
+  "02-timing": {
+    "source": "browser capture",
+    "files": {
+      "capture/02-timing.mp4": "8ed1d342e31a690b78759178e2ad3683ec18c6fb1a8e67b3823a085c40e461a4",
+      "capture/02-timing.json": "3cc4b9a53c1a0f2d17b4b149632796e954cd3dfa5c8c1ec475bc2d6434e350b5"
+    },
+    "clip_sha256": "4712be5864a4f707ef601c0fe0e4aeb9f6de1d8e2e9267cdf57e05dfb91a7394"
   },
   "03-client": {
     "source": "terminal recording",
     "files": {
       "capture/03-client.cast": "52bcabb4cf03b3128c78e36de695a27be168d5d870ad31806bc5b5d65c68b51a"
     },
-    "clip_sha256": "a37bad14064e4bd684b3abd69faf39c8836293d3352efd52ebb177a6bc66796e"
+    "clip_sha256": "6d2a8a26389807a5fa480c4898dca26053b3aae4bdfb7999143011cb71093372"
   },
   "04-settings": {
     "source": "terminal recording",
     "files": {
       "capture/04-settings.cast": "88bfe6bc7b7f6d9032b5bf5628cb6f60870853818fc8b0e49cca90156c9b2817"
     },
-    "clip_sha256": "66a841f5ecd4e44cda3d7d82f9534742a1722897a68253afe80698dd599d8248"
+    "clip_sha256": "734e032f324a0ff4be591c6f6355d5e1f4810cd7502dbd17ff66aeb31cf90cae"
   },
   "05-gate": {
     "source": "card",
     "files": {},
-    "clip_sha256": "33143bd23599f878c31d7a844ae9f6a2948378657f2bd40beb888b76a12fb7da"
+    "clip_sha256": "8e6bce9633c17a5700f7d0bee195db725c7c933d60ea8f4d4b15e43d5ad96d91"
+  },
+  "06-page": {
+    "source": "browser hold",
+    "files": {
+      "capture/02-timing.mp4": "8ed1d342e31a690b78759178e2ad3683ec18c6fb1a8e67b3823a085c40e461a4"
+    },
+    "clip_sha256": "8e06764438a5df5b66b4e1b1729b7eae3bdd5121ad011d29a082fc286a61892a"
   }
 }

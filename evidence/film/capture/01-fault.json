@@ -8,7 +8,7 @@
     0.333,
     0.417,
     0.5,
-    0.583,
+    0.584,
     0.667,
     0.75,
     0.833,
@@ -146,33 +146,79 @@
     11.833,
     11.917
   ],
-  "pickup_observed_frame": 17,
-  "open_observed_frame": 35,
+  "observed": {
+    "pickup": 17,
+    "open": 35,
+    "totals": null,
+    "faults": {
+      "1": 35
+    }
+  },
   "relay_port": 8080,
-  "rows": [
-    [
-      "1",
-      "1902 ms",
-      "Pickup",
-      "625 A"
+  "events": [
+    {
+      "sequence": 1,
+      "time_ms": 1835,
+      "kind": "pickup",
+      "current_a": 625
+    },
+    {
+      "sequence": 1,
+      "time_ms": 3335,
+      "kind": "trip",
+      "current_a": 625
+    },
+    {
+      "sequence": 1,
+      "time_ms": 3341,
+      "kind": "breaker_open",
+      "current_a": 625
+    },
+    {
+      "sequence": 1,
+      "time_ms": 3349,
+      "kind": "reset",
+      "current_a": 0
+    }
+  ],
+  "breaker_log": null,
+  "page": {
+    "status": "Live relay log",
+    "breaker": "Open",
+    "rows": [
+      [
+        "1",
+        "1835 ms",
+        "Pickup",
+        "625 A"
+      ],
+      [
+        "1",
+        "3335 ms",
+        "Trip",
+        "625 A"
+      ],
+      [
+        "1",
+        "3341 ms",
+        "Breaker open",
+        "625 A"
+      ],
+      [
+        "1",
+        "3349 ms",
+        "Reset",
+        "0 A"
+      ]
     ],
-    [
-      "1",
-      "3404 ms",
-      "Trip",
-      "625 A"
+    "faults": [
+      [
+        "1",
+        "Breaker open",
+        "1500 ms",
+        "6 ms"
+      ]
     ],
-    [
-      "1",
-      "3407 ms",
-      "Breaker open",
-      "625 A"
-    ],
-    [
-      "1",
-      "3419 ms",
-      "Reset",
-      "0 A"
-    ]
-  ]
+    "totals": []
+  }
 }
