@@ -7,3 +7,4 @@ Makefile text eol=lf
 *.png binary
 *.wav binary
 *.patch text eol=lf
+tools/qvm text eol=lf
