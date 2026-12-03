@@ -1,0 +1,5 @@
+| Test | Check | Result |
+| --- | --- | --- |
+| T5 | Check relay settings and fault rules | PASS |
+| T6 | Receive all planted trips and stay quiet without faults | PASS |
+| T8 | Check the page and settings helper | PASS |
