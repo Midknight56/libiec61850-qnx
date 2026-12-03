@@ -21,7 +21,6 @@ It reports the median and worst delays for the batch and the guest counts at the
 The shell saves the raw event logs and stops the load processes and guests on exit.
 With `--record`, it replaces `receipts-after.txt` with the live summary and writes
 `evidence/tests-trip-delay.txt` after the checks pass and the guests stop.
-The guest script needs the machine authorization file before it starts guests.
 
 ## Input from the relay package
 

@@ -175,62 +175,11 @@ The [decoder check used 4.6.9](evidence/first-checks/12-C3-C4.md#L35).
 ## Example programs
 
 The [example inventory](tests/target/examples/inventory.md) covers 48
-upstream examples. The [saved T4 run](tests/target/examples/green.txt#L1-L8)
-reports `PASS T4: 48 examples, 39 built, 9 skipped.` and
-`PASS T4: 4 launches and 4 example rows with verified exchanges.`
-Three examples ran on QNX x86_64. The client in the data exchange ran on
-Linux. Build status refers to the QNX example build.
-
-| Program target | Build | Launch | Exchange | Reason or scope |
-| --- | --- | --- | --- | --- |
-| `goose_observer` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `goose_publisher_example` | Built | PASS (QNX) | PASS | Tagged raw Ethernet frames and decoded values. |
-| `goose_subscriber_example` | Built | PASS (QNX) | PASS | Tagged raw Ethernet frames and decoded values. |
-| `sv_9_2_LE_example` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_example1` | Built | PASS (Linux) | PASS | Data read and report from the Linux build. |
-| `iec61850_client_example2` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_example4` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_example5` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_example_ClientGooseControl` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_example_ClientGooseControlAsync` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_example_array` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_async` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `client_example_control` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `file-tool` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_example_log` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_no_thread` | Skipped | Not run | Not run | The upstream examples build does not include this directory. |
-| `iec61850_client_example_rcbAsync` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_example_reporting` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_client_file_async` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `iec61850_sv_client_example` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `mms_utility` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `r_goose_publisher_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| `r_goose_subscriber_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| `r_sv_publisher_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| `r_sv_subscriber_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| `server_example_61400_25` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_access_control` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_basic_io` | Built | PASS (QNX) | PASS | Data read and report. |
-| `server_example_ca` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_config_file` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_control` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_deadband` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_dynamic` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_files` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_goose` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_logging` | Skipped | Not run | Not run | Needs the upstream bundled SQLite source. |
-| `server_example_password_auth` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_service_tracking` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_sg` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_simple` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_substitution` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_threadless` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `server_example_write_handler` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `sntp_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| `sv_publisher_example` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `sv_subscriber_example` | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| `tls_client_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
-| `tls_server_example` | Skipped | Not run | Not run | Needs mbedTLS for Transport Layer Security (TLS). |
+upstream examples. The [saved T4 build run](tests/target/examples/green.txt#L1)
+reports `PASS T4: 48 examples, 39 built, 9 skipped.` T4 runs and checks 33 of the 39 built examples on QNX x86_64.
+The inventory gives the check or the reason for each example. The
+[fresh full run](evidence/gate-lead-20261203-fresh.md) records
+`33 of 39 built examples run and verified on QNX.`
 
 ### Secure link examples print a missing peer address
 
