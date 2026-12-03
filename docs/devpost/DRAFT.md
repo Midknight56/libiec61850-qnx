@@ -11,13 +11,13 @@ See a grid protection relay detect a fault, send a trip and show the breaker ope
 
 **Design**. The status page shows pickup, trip and breaker open in order. A quiet run of one hour with no faults recorded 0 trips. [Check it](../../evidence/gate-lead-20261203-fresh.md)
 
-**Potential Impact**. Protection engineers can rehearse trip exchanges before connecting field equipment, and the relay's own priority settings matter under load. With all relay threads at one priority instead, 2690 of 6000 breaker acknowledgements came later than the deadline across 6 runs. With its own settings, 11 of 9000 did across 9 runs. A bus capture shows the breaker answered in time while the emulator gave the relay guest no CPU for a short spell. [Check it](../../evidence/tests-trip-delay-runs.md) · [Cause](../../evidence/t7-late-ack-cause.md)
+**Potential Impact**. Protection engineers can rehearse trip exchanges before connecting field equipment, and the relay's own priority settings matter under load. With all relay threads at one priority instead, 2690 of 6000 breaker acknowledgements came later than the deadline across 6 runs. With its own settings, 11 of 9000 did across 9 runs. All runs were on QEMU test machines on one PC. A bus capture shows the breaker answered in time while the emulator gave the relay guest no CPU for a short spell. [Check it](../../evidence/tests-trip-delay-runs.md) · [Cause](../../evidence/t7-late-ack-cause.md)
 
-**Innovation & AI Creativity**. A local helper turns plain text into proposed relay settings. The same checker used by the relay rejects invalid values. The settings check records 3 rejections that kept the last accepted file. [Check it](../../tests/host/page/test_page.py)
+**Innovation & AI Creativity**. A local AI language model turns plain text into proposed relay settings. The same checker used by the relay rejects invalid values. The settings check records 3 rejections that kept the last accepted file. [Check it](../../tests/host/page/test_page.py)
 
 ## In short
 
-We ported libiec61850 to QNX so engineers can practice substation message exchanges. The demo sends a trip and shows the breaker's reply on a status page. A local helper proposes relay settings that the project checks before saving.
+We ported libiec61850 to QNX so engineers can practice substation message exchanges. The demo sends a trip and shows the breaker's reply on a status page. A local language model proposes relay settings that the project checks before saving.
 
 ## What it does
 

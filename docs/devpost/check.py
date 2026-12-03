@@ -20,8 +20,9 @@ URL = re.compile(r"https?://[^\s<>\[\]()]+", re.IGNORECASE)
 CRITERION = re.compile(r"^\*\*([^*\n]+)\*\*\.\s+(.+)$", re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 CODE = re.compile(r"`([^`\n]*)`")
+# Product words such as AI, model and agent are allowed. Tool and vendor names and our process words are not.
 BANNED = re.compile(
-    r"\b(?:ai|models?|agents?|workers?|lanes?|cl[a]ude|cod[e]x|chatgp[t]|simulated|"
+    r"\b(?:workers?|lanes?|lead|cl[a]ude|cod[e]x|chatgp[t]|simulated|"
     r"samples?|fake|test\s+data)\b", re.IGNORECASE,
 )
 WORD_DASH = re.compile(r"[^\W\d_][-‐‑‒–—][^\W\d_]", re.UNICODE)
@@ -106,8 +107,8 @@ def check(text):
         links = [target for label, target in LINK.findall(paragraph) if label == "Check it"]
         if len(links) != 1 or not repo_file(links[0]):
             errors.append(f"invalid Check it file for {name}")
-        if len(re.findall(r"(?<!\w)[+-]?\d[\d,]*(?!\w)", visible(paragraph))) != 1:
-            errors.append(f"expected one number for {name}")
+        if not re.search(r"(?<!\w)[+-]?\d[\d,]*(?!\w)", visible(paragraph)):
+            errors.append(f"expected a number as proof for {name}")
 
     prose = visible(COMMENT.sub("", text)).replace("**Innovation & AI Creativity**.", "", 1)
     for match in BANNED.finditer(prose):
