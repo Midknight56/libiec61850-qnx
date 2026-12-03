@@ -1,0 +1,25 @@
+Build log is in /home/qnx/build/libiec61850-qnx/12-X/film/build.log.
+Film build ready.
+Browser closed. Process 244523 exited. Profile has no running processes.
+Captured 144 live browser frames for 01-fault.
+Browser closed. Process 263786 exited. Profile has no running processes.
+Captured 144 live browser frames for 02-repeats.
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/capture.py", line 183, in <module>
+    capture(args, frames, Path(scratch) / "profile")
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/capture.py", line 116, in capture
+    helpers["until"](read_page, lambda page: page["status"] == "Live relay log")
+  File "/home/qnx/build/libiec61850-qnx/12-X/film/source/tests/host/page/test_page.py", line 103, in until
+    if check(value):
+       ^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/capture.py", line 116, in <lambda>
+    helpers["until"](read_page, lambda page: page["status"] == "Live relay log")
+                                             ~~~~^^^^^^^^^^
+KeyError: 'status'
+Guest l5-sol-x-1 down. State inactive.
+Guest l5-sol-x-2 down. State inactive.
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/test_capture.py", line 20, in <module>
+    assert page["status"] == "", page
+           ~~~~^^^^^^^^^^
+KeyError: 'status'

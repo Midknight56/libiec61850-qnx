@@ -36,7 +36,7 @@ REPEATS = """
     #faults th:nth-child(n+3), #faults td:nth-child(n+3) { display: none; }
 """
 READ_PAGE = """({
-    status: document.querySelector('#connection')?.textContent,
+    status: document.querySelector('#connection')?.textContent ?? "",
     breaker: document.querySelector('#breaker strong')?.textContent,
     rows: Array.from(document.querySelectorAll('#events tbody tr'),
                      row => Array.from(row.cells, cell => cell.textContent)),
