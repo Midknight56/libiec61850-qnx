@@ -4,6 +4,7 @@
 
 #include <arpa/inet.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <sched.h>
 #include <signal.h>
 #include <stdio.h>
@@ -29,6 +30,8 @@ static const struct route routes[] = {
     {"/settings", "accepted.conf", "text/plain"},
     {"/settings-result", "result.txt", "text/plain"}
 };
+
+static const char relay_device[] = "/dev/relay/events";
 
 static int lower_priority(void)
 {
@@ -78,6 +81,35 @@ static void send_file(FILE *reply, const char *file, const char *type)
     fclose(input);
 }
 
+static void send_events(FILE *reply, const char *type)
+{
+    int input = open(relay_device, O_RDONLY | O_NONBLOCK);
+    if (input == -1) {
+        fputs("HTTP/1.0 503 Service Unavailable\r\nCache-Control: no-store\r\n\r\n", reply);
+        return;
+    }
+    char bytes[8192];
+    size_t remaining = 512 * 1024;
+    ssize_t count = read(input, bytes, sizeof(bytes));
+    if (count < 0 && errno != EAGAIN) {
+        fputs("HTTP/1.0 503 Service Unavailable\r\nCache-Control: no-store\r\n\r\n", reply);
+        close(input);
+        return;
+    }
+    fprintf(reply, "HTTP/1.0 200 OK\r\nContent-Type: %s; charset=utf-8\r\n"
+                   "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n", type);
+    while (count > 0) {
+        if (fwrite(bytes, 1, (size_t)count, reply) != (size_t)count)
+            break;
+        remaining -= (size_t)count;
+        if (!remaining)
+            break;
+        size_t requested = remaining < sizeof(bytes) ? remaining : sizeof(bytes);
+        count = read(input, bytes, requested);
+    }
+    close(input);
+}
+
 static int read_url(int client, char url[128])
 {
     char request[8192] = {0};
@@ -118,7 +150,9 @@ static void serve(int client, char **paths)
             if (strcmp(route->url, url) != 0)
                 continue;
             char file[4096];
-            if (route->file == NULL) {
+            if (route->file == NULL && strcmp(paths[1], relay_device) == 0) {
+                send_events(reply, route->type);
+            } else if (route->file == NULL) {
                 send_file(reply, paths[1], route->type);
             } else {
                 const char *directory = i < 3 ? paths[0] : paths[2];
@@ -141,7 +175,7 @@ static void serve(int client, char **paths)
 int main(int argc, char **argv)
 {
     if (argc != 5) {
-        fputs("Usage: relay-page PORT ASSET_DIR EVENT_FILE SETTINGS_DIR\n", stderr);
+        fputs("Usage: relay-page PORT ASSET_DIR EVENTS_PATH SETTINGS_DIR\n", stderr);
         return 2;
     }
     char *end;

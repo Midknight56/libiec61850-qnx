@@ -8,6 +8,7 @@ INCLUDES := $(addprefix -I$(UPSTREAM)/,hal/inc src/goose src/common/inc \
 CFLAGS := -std=c11 -Wall -Wextra -Werror -O2
 LIBS := $(BUILD)/src/libiec61850.a $(BUILD)/hal/libhal.a
 COMMON := goose_link.c goose_link.h ../../common/dataset.h
+EVENTS := event_device.c event_device.h ../core/event_history.c ../core/event_history.h
 
 .PHONY: guest
 guest: $(FOUNDATION_WORK)/grid-relay $(FOUNDATION_WORK)/sim-breaker
@@ -15,9 +16,10 @@ guest: $(FOUNDATION_WORK)/grid-relay $(FOUNDATION_WORK)/sim-breaker
 $(FOUNDATION_WORK)/relay-core.o: ../core/relay.c ../core/relay.h
 	$(QCC) -V$(QNX_ARCH) $(CPPFLAGS) $(CFLAGS) -c ../core/relay.c -o "$@"
 
-$(FOUNDATION_WORK)/grid-relay: relay.c ../core/relay.h ../../breaker/breaker.h $(COMMON) $(LIBS) $(FOUNDATION_WORK)/relay-core.o
+$(FOUNDATION_WORK)/grid-relay: relay.c ../core/relay.h ../../breaker/breaker.h $(COMMON) $(EVENTS) $(LIBS) $(FOUNDATION_WORK)/relay-core.o
 	$(QCC) -V$(QNX_ARCH) $(CPPFLAGS) $(CFLAGS) $(INCLUDES) \
-	    relay.c goose_link.c $(FOUNDATION_WORK)/relay-core.o $(LIBS) -lsocket -lm -o "$@"
+	    relay.c goose_link.c event_device.c ../core/event_history.c \
+	    $(FOUNDATION_WORK)/relay-core.o $(LIBS) -lsocket -lm -o "$@"
 
 $(FOUNDATION_WORK)/sim-breaker: ../../breaker/breaker.c ../../breaker/breaker.h $(COMMON) $(LIBS)
 	$(QCC) -V$(QNX_ARCH) $(CPPFLAGS) $(CFLAGS) $(INCLUDES) \

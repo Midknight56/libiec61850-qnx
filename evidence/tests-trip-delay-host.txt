@@ -1,0 +1,2 @@
+PASS: batch fixture counts 1000 distinct deliveries and calculates both medians and maxima
+PASS: missing deliveries and acknowledgements are rejected

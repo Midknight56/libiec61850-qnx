@@ -1,0 +1,12 @@
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-T-relay-events/tests/host/relay'
+"/home/qnx/build/libiec61850-qnx/12-T-relay-events/host/test-event-history"
+PASS: event history wraps, preserves whole lines and tracks readers separately
+sh test_qnx_events.sh ../../..
+PASS: source paths exist for sample pulses, the trip sender, the event device and the page
+"/home/qnx/build/libiec61850-qnx/12-T-relay-events/host/test-relay"
+PASS current traces (24 samples)
+PASS settings parser (32 rejection cases)
+PASS typed settings
+sh test_checker.sh "/home/qnx/build/libiec61850-qnx/12-T-relay-events/host/relay-check" "/home/qnx/build/libiec61850-qnx/12-T-relay-events/host"
+PASS checker (5 cases)
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-T-relay-events/tests/host/relay'
