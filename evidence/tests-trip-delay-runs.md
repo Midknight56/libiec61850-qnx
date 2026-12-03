@@ -2,7 +2,7 @@
 
 The [pass rule](../tests/target/load/README.md#pass-rule) was committed in 06620d7 at 6:09 AM on 3 December 2026, before the first control run. It needs 0 late trips and 0 late acknowledgements in the batch with the relay's normal priorities (relay 20, trip sender 21, event writer 10).
 
-After the 6:56 AM failure, the number of reruns was set at 3 before they ran. No run is left out. Each batch plants 1000 faults while two busy processes load the relay guest. A trip is late when it comes more than 10 ms after its pickup. An acknowledgement is late when the breaker open comes more than 8 ms after the trip.
+After the 6:56 AM failure, the number of reruns was set at 3 before they ran. The 4 runs from 3:10 PM on were traced runs, made to find the cause of the late acknowledgements (see [the cause](t7-late-ack-cause.md)). No run is left out. Each batch plants 1000 faults while two busy processes load the relay guest. A trip is late when it comes more than 10 ms after its pickup. An acknowledgement is late when the breaker open comes more than 8 ms after the trip.
 
 All figures were measured in the QEMU emulator on one x86_64 PC. "Guests" is the number of active guests on the PC at the start of the batch, including the 2 test guests.
 
@@ -15,22 +15,29 @@ All figures were measured in the QEMU emulator on one x86_64 PC. "Guests" is the
 | 10:57 AM | fc0edd6 | 0 of 1000 | 1 of 1000 | 6 ms | 2 ms, 9 ms | 3 | [1057](t7-runs/1057-trip-delay.txt) |
 | 11:01 AM | fc0edd6 | 0 of 1000 | 0 of 1000 | 6 ms | 2 ms, 6 ms | 4 | [1101](t7-runs/1101-trip-delay.txt) |
 | 11:07 AM | fc0edd6 | 0 of 1000 | 0 of 1000 | 6 ms | 4 ms, 8 ms | 2 | [1107](t7-runs/1107-trip-delay.txt) |
+| 3:10 PM, traced | 0cc583e | 0 of 1000 | 0 of 1000 | 6 ms | 2 ms, 4 ms | 5 | [1510](t7-runs/1510-trip-delay.txt) |
+| 4:35 PM, traced | 50eef91 | 0 of 1000 | 0 of 1000 | 6 ms | 4 ms, 4 ms | 4 | [1635](t7-runs/1635-trip-delay.txt) |
+| 4:55 PM, traced | 50eef91 | 2 of 1000 | 8 of 1000 | 22 ms | 2 ms, 33 ms | 5 | [1655](t7-runs/1655-trip-delay.txt) |
+| 5:01 PM, traced | 50eef91 | 0 of 1000 | 0 of 1000 | 6 ms | 2 ms, 4 ms | 3 | [1701](t7-runs/1701-trip-delay.txt) |
 
-Total: 3 of 5000 acknowledgements were late across 5 runs (0, 2, 1, 0, 0). 0 of 5000 trips were late. T7 failed in the 6:56 AM and 10:57 AM runs and passed in the other 3.
+Total: 11 of 9000 acknowledgements were late across 9 runs (0, 2, 1, 0, 0, 0, 0, 8, 0). 2 of 9000 trips were late, both in the 4:55 PM run. T7 failed in the 6:56 AM, 10:57 AM and 4:55 PM runs and passed in the other 6.
 
-The three late acknowledgements took 12 ms, 60 ms and 9 ms. Each was a single event on the path from the relay to the simulated breaker and back. Their cause is not known.
+The first three late acknowledgements took 12 ms, 60 ms and 9 ms. The 4:55 PM run caught 8 more and 2 late trips, all in one burst of less than half a second, with a bus capture running. The capture shows the breaker's reply on the network in time while the relay guest's own threads stopped. The relay guest was not given CPU time by the emulator for a short spell. [The cause, in detail](t7-late-ack-cause.md).
 
 ## Control: all relay threads at priority 10
 
-The control batch runs only when the normal batch passes, so the 6:56 AM and 10:57 AM runs have none.
+The control batch runs only when the normal batch passes, so the 6:56 AM, 10:57 AM and 4:55 PM runs have none.
 
 | Run start | Late trips | Late acknowledgements | Median and worst trip to acknowledgement | Guests |
 | --- | ---: | ---: | --- | ---: |
 | 6:09 AM | 20 of 1000 | 547 of 1000 | 9 ms, 67 ms | 10 |
 | 11:01 AM | 2 of 1000 | 453 of 1000 | 8 ms, 47 ms | 4 |
 | 11:07 AM | 2 of 1000 | 400 of 1000 | 8 ms, 15 ms | 2 |
+| 3:10 PM, traced | 0 of 1000 | 403 of 1000 | 8 ms, 16 ms | 5 |
+| 4:35 PM, traced | 0 of 1000 | 465 of 1000 | 8 ms, 16 ms | 4 |
+| 5:01 PM, traced | 0 of 1000 | 422 of 1000 | 8 ms, 20 ms | 4 |
 
-Total: 1400 of 3000 acknowledgements and 24 of 3000 trips were late across 3 control runs.
+Total: 2690 of 6000 acknowledgements and 24 of 6000 trips were late across 6 control runs. Control logs: [1510](t7-runs/1510-trip-delay-no-priority.txt), [1635](t7-runs/1635-trip-delay-no-priority.txt), [1701](t7-runs/1701-trip-delay-no-priority.txt).
 
 ## Priorities read back
 

@@ -1,0 +1,63 @@
+GOOSE frames on the bus: 4012
+Late faults: [(37, 7, 9), (39, 6, 11), (40, 22, 9), (41, 5, 10), (42, 6, 24), (48, 6, 12), (50, 14, 6), (52, 6, 16), (53, 6, 33)]
+Host pauses over 5 ms: 0; worst 0.0 ms
+Fault 37: pickup to trip 7 ms, trip to ack 9 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 38 sqNum 0
+      2.7 ms  status from 52:54:00:42:d7:a7 stNum 38 sqNum 0
+      9.8 ms  trip   from 52:54:00:42:e4:31 stNum 38 sqNum 1
+     13.7 ms  trip   from 52:54:00:42:e4:31 stNum 38 sqNum 2
+  host pauses within 200 ms: none
+Fault 39: pickup to trip 6 ms, trip to ack 11 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 40 sqNum 0
+      7.2 ms  status from 52:54:00:42:d7:a7 stNum 40 sqNum 0
+      7.3 ms  trip   from 52:54:00:42:e4:31 stNum 40 sqNum 1
+     11.4 ms  trip   from 52:54:00:42:e4:31 stNum 40 sqNum 2
+  host pauses within 200 ms: none
+Fault 40: pickup to trip 22 ms, trip to ack 9 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 41 sqNum 0
+      4.9 ms  trip   from 52:54:00:42:e4:31 stNum 41 sqNum 1
+      5.5 ms  status from 52:54:00:42:d7:a7 stNum 41 sqNum 0
+     10.1 ms  trip   from 52:54:00:42:e4:31 stNum 41 sqNum 2
+  host pauses within 200 ms: none
+Fault 41: pickup to trip 5 ms, trip to ack 10 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 42 sqNum 0
+      4.6 ms  trip   from 52:54:00:42:e4:31 stNum 42 sqNum 1
+      5.0 ms  status from 52:54:00:42:d7:a7 stNum 42 sqNum 0
+     12.8 ms  trip   from 52:54:00:42:e4:31 stNum 42 sqNum 2
+  host pauses within 200 ms: none
+Fault 42: pickup to trip 6 ms, trip to ack 24 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 43 sqNum 0
+      2.4 ms  trip   from 52:54:00:42:e4:31 stNum 43 sqNum 1
+      5.7 ms  status from 52:54:00:42:d7:a7 stNum 43 sqNum 0
+     22.6 ms  trip   from 52:54:00:42:e4:31 stNum 43 sqNum 2
+  host pauses within 200 ms: none
+Fault 48: pickup to trip 6 ms, trip to ack 12 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 49 sqNum 0
+      5.8 ms  trip   from 52:54:00:42:e4:31 stNum 49 sqNum 1
+      6.3 ms  status from 52:54:00:42:d7:a7 stNum 49 sqNum 0
+     12.6 ms  trip   from 52:54:00:42:e4:31 stNum 49 sqNum 2
+  host pauses within 200 ms: none
+Fault 50: pickup to trip 14 ms, trip to ack 6 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 51 sqNum 0
+      2.8 ms  status from 52:54:00:42:d7:a7 stNum 51 sqNum 0
+      4.5 ms  trip   from 52:54:00:42:e4:31 stNum 51 sqNum 1
+     12.2 ms  trip   from 52:54:00:42:e4:31 stNum 51 sqNum 2
+  host pauses within 200 ms: none
+Fault 52: pickup to trip 6 ms, trip to ack 16 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 53 sqNum 0
+      9.6 ms  status from 52:54:00:42:d7:a7 stNum 53 sqNum 0
+     15.4 ms  trip   from 52:54:00:42:e4:31 stNum 53 sqNum 1
+     21.0 ms  trip   from 52:54:00:42:e4:31 stNum 53 sqNum 2
+  host pauses within 200 ms: none
+Fault 53: pickup to trip 6 ms, trip to ack 33 ms
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 54 sqNum 0
+      3.4 ms  trip   from 52:54:00:42:e4:31 stNum 54 sqNum 1
+      5.5 ms  status from 52:54:00:42:d7:a7 stNum 54 sqNum 0
+     32.6 ms  trip   from 52:54:00:42:e4:31 stNum 54 sqNum 2
+  host pauses within 200 ms: none
+Fault 500 (normal, for comparison):
+      0.0 ms  trip   from 52:54:00:42:e4:31 stNum 501 sqNum 0
+      1.4 ms  status from 52:54:00:42:d7:a7 stNum 501 sqNum 0
+      4.0 ms  trip   from 52:54:00:42:e4:31 stNum 501 sqNum 1
+     12.0 ms  trip   from 52:54:00:42:e4:31 stNum 501 sqNum 2
+  host pauses within 200 ms: none
