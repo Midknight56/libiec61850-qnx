@@ -18,6 +18,23 @@ acknowledgement. The two elapsed times come from the relay's event clock.
 It then plants 1000 faults under CPU load with a fresh relay and breaker.
 It checks the event device and the breaker log against all 1000 sequence numbers.
 It reports the median and worst delays for the batch and the guest counts at the start of each phase.
+Then it runs a control batch: the same 1000 faults and the same busy load, but with
+all relay threads at priority 10, the same priority as the busy processes. This
+compares the relay's own priority settings on the same system. It is not a
+comparison with another system.
+
+## Pass rule
+
+This rule was written before the first control run.
+
+* All 1000 faults in each batch must give pickup, trip, breaker open and reset in order.
+* A trip is late when it comes more than 10 ms after its pickup. The settings ask for a 5 ms delay.
+* An acknowledgement is late when the breaker open comes more than 8 ms after the trip.
+  8 ms is the upper end of the trip command time in the
+  [sourced substation table](../../../evidence/sources-impact.md).
+* With the relay's normal priorities (relay 20, trip sender 21, event writer 10) the
+  batch must have 0 late trips and 0 late acknowledgements, or T7 fails.
+* The control batch is measured and reported. Its late counts do not decide the result.
 The shell saves the raw event logs and stops the load processes and guests on exit.
 With `--record`, it replaces `receipts-after.txt` with the live summary and writes
 `evidence/tests-trip-delay.txt` after the checks pass and the guests stop.

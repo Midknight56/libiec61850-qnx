@@ -46,8 +46,14 @@ start_relay() {
     local peer=$1
     shift
     [[ $RELAY_BUS =~ ^[a-zA-Z0-9_]+$ ]] || fail "Invalid relay bus card."
+    local flat=
+    # The control run puts all relay threads at one priority.
+    if [[ -n ${RELAY_FLAT_PRIORITY:-} ]]; then
+        [[ $RELAY_FLAT_PRIORITY =~ ^[1-9][0-9]?$ ]] || fail "Invalid flat relay priority."
+        flat="GRID_FLAT_PRIORITY=$RELAY_FLAT_PRIORITY"
+    fi
     launch sudo "$RELAY_GUEST" relay 'Relay ready: simulated current' \
-        env GRID_PEER_MAC="$peer" ./grid-relay "$RELAY_BUS" current.conf - "$@"
+        env GRID_PEER_MAC="$peer" $flat ./grid-relay "$RELAY_BUS" current.conf - "$@"
 }
 
 start_breaker() {
@@ -176,6 +182,7 @@ case $#:${1:-}:${2:-} in
     2:fault:cpu|2:fault:page|2:fault:restart) fault ;;
     1:restart:) restart >&2 ;;
     1:batch-start:) batch_start >&2 ;;
+    1:control-start:) RELAY_FLAT_PRIORITY=10 batch_start >&2 ;;
     1:batch-run:) batch_run >&2 ;;
-    *) echo "Usage: $0 prepare | start | page-url | fault {cpu|page|restart} | restart | batch-start | batch-run" >&2; exit 2 ;;
+    *) echo "Usage: $0 prepare | start | page-url | fault {cpu|page|restart} | restart | batch-start | control-start | batch-run" >&2; exit 2 ;;
 esac

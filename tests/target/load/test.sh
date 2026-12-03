@@ -159,10 +159,27 @@ stop_cpu
 
 environment='The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.'
 {
-    echo 'CPU load batch. Two busy processes ran on the relay guest.'
+    echo 'CPU load batch with the relay priorities: relay 20, trip sender 21, event writer 10.'
+    echo 'Two busy processes ran on the relay guest at the normal user priority, 10.'
     echo "$environment"
     python3 "$here/check_batch.py" "$LOAD_OUTPUT/batch.jsonl" "$LOAD_OUTPUT/batch-breaker.log" 1000 "$batch_guests"
 } >"$LOAD_OUTPUT/trip-delay.txt"
+
+# Control: the same 1000 faults and the same busy load, with all relay threads at 10.
+drive control-start
+qvm ssh "$RELAY_GUEST" "grep -qx 'Priority setting: all relay threads at 10' /tmp/t7/relay.log"
+start_cpu
+cpu_ready
+control_guests=$(active_test_guests host)
+timeout 260 bash "$driver" batch-run
+cpu_ready
+active_test_guests >/dev/null
+stop_cpu
+{
+    echo 'Control batch with all relay threads at priority 10, the same as the busy processes.'
+    echo "$environment"
+    python3 "$here/check_batch.py" --control "$LOAD_OUTPUT/batch.jsonl" "$LOAD_OUTPUT/batch-breaker.log" 1000 "$control_guests"
+} >"$LOAD_OUTPUT/trip-delay-no-priority.txt"
 {
     echo 'Live relay events. Elapsed times use the relay clock.'
     echo "$environment"
@@ -170,6 +187,7 @@ environment='The relay and breaker guests each have 2 CPUs and 2 GiB. The test i
         "$LOAD_OUTPUT/cpu.jsonl" "$LOAD_OUTPUT/page.jsonl" "$LOAD_OUTPUT/restart.jsonl"
     echo 'PASS: 3 independent trips and 3 breaker acknowledgements.'
     cat "$LOAD_OUTPUT/trip-delay.txt"
+    cat "$LOAD_OUTPUT/trip-delay-no-priority.txt"
 } >"$LOAD_OUTPUT/receipts.txt"
 
 stop_guests
@@ -178,5 +196,6 @@ echo 'PASS: both test guests stopped.' >>"$LOAD_OUTPUT/receipts.txt"
 if $record; then
     cp "$LOAD_OUTPUT/receipts.txt" "$here/receipts-after.txt"
     cp "$LOAD_OUTPUT/trip-delay.txt" "$root/evidence/tests-trip-delay.txt"
+    cp "$LOAD_OUTPUT/trip-delay-no-priority.txt" "$root/evidence/tests-trip-delay-no-priority.txt"
 fi
 cat "$LOAD_OUTPUT/receipts.txt"

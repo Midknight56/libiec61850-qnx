@@ -1,10 +1,24 @@
-"""Check the simulated relay and breaker receipts for a complete batch."""
+"""Check the simulated relay and breaker receipts for a complete batch.
+
+Pass rule, written before the runs it judges:
+* Every one of the planted faults gives pickup, trip, breaker open and reset, in order.
+* A trip is late when it comes more than PICKUP_DEADLINE_MS after its pickup. The relay
+  settings ask for a 5 ms delay, so this allows 5 ms more.
+* An acknowledgement is late when the breaker open comes more than ACK_DEADLINE_MS after
+  the trip. 8 ms is the upper end of the trip command time in the sourced substation table.
+* The run with the relay's normal priorities must have 0 late trips and 0 late
+  acknowledgements. The control run (--control, all relay threads at one priority) is
+  measured and reported; its late counts do not decide the result.
+"""
 
 import json
 from pathlib import Path
 import re
 import statistics
 import sys
+
+PICKUP_DEADLINE_MS = 10
+ACK_DEADLINE_MS = 8
 
 
 def check(events_path, breaker_path, expected):
@@ -35,9 +49,12 @@ def check(events_path, breaker_path, expected):
 
 
 def main(args):
+    control = bool(args) and args[0] == "--control"
+    if control:
+        args = args[1:]
     try:
         if len(args) != 4:
-            raise ValueError("usage: check_batch.py EVENTS BREAKER_LOG FAULTS ACTIVE_GUESTS")
+            raise ValueError("usage: check_batch.py [--control] EVENTS BREAKER_LOG FAULTS ACTIVE_GUESTS")
         expected, guests = map(int, args[2:])
         if expected < 1 or guests < 2:
             raise ValueError("expected a positive fault count and at least 2 active guests on the host")
@@ -46,11 +63,23 @@ def main(args):
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
 
+    late_trips = sum(delay > PICKUP_DEADLINE_MS for delay in pickup)
+    late_acks = sum(delay > ACK_DEADLINE_MS for delay in ack)
     print(f"PASS: {expected} of {expected} trips delivered and acknowledged.")
     for label, delays in (("Pickup to trip", pickup), ("Trip to acknowledgement", ack)):
         print(f"{label}: median {statistics.median(delays):g} ms, worst {max(delays)} ms. "
               f"Active test guests: 2. Active guests on the host at start: {guests}. "
               "Measured in the QEMU emulator on an x86_64 PC.")
+    print(f"Trips later than {PICKUP_DEADLINE_MS} ms after pickup: {late_trips} of {expected}.")
+    print(f"Acknowledgements later than {ACK_DEADLINE_MS} ms after the trip: {late_acks} of {expected}.")
+    if control:
+        print("Control run: measured and reported, not judged against the deadlines.")
+        return 0
+    if late_trips or late_acks:
+        print(f"FAIL: {late_trips} late trips and {late_acks} late acknowledgements "
+              "with the relay's normal priorities.", file=sys.stderr)
+        return 1
+    print("PASS: 0 late trips and 0 late acknowledgements with the relay's normal priorities.")
     return 0
 
 

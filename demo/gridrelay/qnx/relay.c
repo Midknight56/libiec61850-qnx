@@ -17,7 +17,11 @@
 #include <sys/neutrino.h>
 #include <time.h>
 
-enum { EVENT_CAPACITY = 256, ACK_LIMIT_MS = 2000, SENDER_PRIORITY = 21 };
+enum { EVENT_CAPACITY = 256, ACK_LIMIT_MS = 2000 };
+
+/* The relay's own priority settings. GRID_FLAT_PRIORITY=N puts all three
+ * relay threads at N, for the control run in T7. */
+static int relay_priority = 20, sender_priority = 21, writer_priority = 10;
 enum source_mode { MANUAL, FAULTS, QUIET, BATCH };
 enum pulse_code { SAMPLE = _PULSE_CODE_MINAVAIL, TRIP, REPEAT, FINAL_REPEAT, STOP };
 
@@ -131,13 +135,13 @@ static bool receive_pulse(int chid, struct _pulse *pulse)
 
 static bool send_trip(trip_sender *sender, enum pulse_code code, uint32_t sequence)
 {
-    return MsgSendPulse(sender->channel.coid, SENDER_PRIORITY, code, (int32_t)sequence) == 0;
+    return MsgSendPulse(sender->channel.coid, sender_priority, code, (int32_t)sequence) == 0;
 }
 
 static void *publish_trips(void *context)
 {
     trip_sender *sender = context;
-    bool priority_ok = use_priority("Sender", SENDER_PRIORITY);
+    bool priority_ok = use_priority("Sender", sender_priority);
     atomic_store(&sender->failed, !priority_ok);
     atomic_store(&sender->ready, true);
     if (!priority_ok)
@@ -177,7 +181,7 @@ static bool flush_events(log_writer *writer, event_device *device)
 static void *write_log(void *context)
 {
     log_writer *writer = context;
-    event_device *device = use_priority("Writer", 10) ? event_device_open() : NULL;
+    event_device *device = use_priority("Writer", writer_priority) ? event_device_open() : NULL;
     atomic_store(&writer->failed, !device);
     atomic_store(&writer->ready, true);
     if (!device) {
@@ -379,6 +383,16 @@ int main(int argc, char **argv)
         return 2;
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
+    const char *flat = getenv("GRID_FLAT_PRIORITY");
+    if (flat) {
+        uint32_t level = 0;
+        if (!positive_u32(flat, &level) || level > 63) {
+            fprintf(stderr, "GRID_FLAT_PRIORITY must be a priority from 1 to 63\n");
+            return 2;
+        }
+        relay_priority = sender_priority = writer_priority = (int)level;
+        printf("Priority setting: all relay threads at %d\n", (int)level);
+    }
     relay_process relay = {.writer.settings_path = argv[2], .sequence = first - 1};
     log_writer *writer = &relay.writer;
     if (!read_settings(argv[2], &relay.settings))
@@ -419,7 +433,7 @@ int main(int argc, char **argv)
     } else {
         while (!atomic_load(&writer->ready) || !atomic_load(&sender->ready))
             grid_sleep_sample();
-        if (!atomic_load(&writer->failed) && !atomic_load(&sender->failed) && use_priority("Relay", 20))
+        if (!atomic_load(&writer->failed) && !atomic_load(&sender->failed) && use_priority("Relay", relay_priority))
             failure = run_samples(&relay, mode, limit, &planted);
     }
     if (sender_started) {
