@@ -1,0 +1,39 @@
+Host output checks.
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.038s
+
+OK
+
+Final checks of 27 case logs from the isolated Linux example run.
+PASS: server_example_61400_25
+PASS: server_example_access_control
+PASS: server_example_config_file
+PASS: server_example_deadband
+PASS: server_example_dynamic
+PASS: server_example_service_tracking
+PASS: server_example_sg
+PASS: server_example_simple
+PASS: server_example_substitution
+PASS: server_example_threadless
+PASS: server_example_write_handler
+PASS: basic
+PASS: directory
+PASS: dataset
+PASS: reporting
+PASS: reporting-async
+PASS: async
+PASS: control
+PASS: file
+PASS: file-async
+PASS: journal
+PASS: array-model
+PASS: goose
+PASS: goose-observer
+PASS: goose-control
+PASS: goose-control-async
+PASS: sampled-values
+
+Default target build verified. 39 executable examples.
+0 of 39 built examples run and verified on QNX.
+Guest runs await machine approval.

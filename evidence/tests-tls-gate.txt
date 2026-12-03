@@ -1,0 +1,20 @@
+Host test. Gate row with a stand in for the secure exchange.
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.094s
+
+OK
+
+Isolated Linux loopback. Real secure exchange with the planted certificate.
+FAIL: the server refused the planted certificate.
+Exit code 1.
+
+Isolated Linux loopback. Real secure exchange with the original certificate.
+PASS: all eight examples built.
+PASS: logging server wrote the startup value 123 to its database.
+PASS: trusted client read a value and disconnected.
+PASS: server refused the unlisted client certificate.
+PASS: untrusted client reported refusal and exited normally.
+Exit code 0.
+
+Guest build completed. Guest certificate test awaits machine approval.

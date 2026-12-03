@@ -1,50 +1,52 @@
-| Example directory | Target | Build | Launch | Exchange | Dependency or scope |
-| --- | --- | --- | --- | --- | --- |
-| goose_observer | goose_observer | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| goose_publisher | goose_publisher_example | Built | PASS (QNX) | PASS | Tagged raw Ethernet frames and decoded values. |
-| goose_subscriber | goose_subscriber_example | Built | PASS (QNX) | PASS | Tagged raw Ethernet frames and decoded values. |
-| iec61850_9_2_LE_example | sv_9_2_LE_example | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example1 | iec61850_client_example1 | Built | PASS (Linux) | PASS | Data read and report from the Linux build. |
-| iec61850_client_example2 | iec61850_client_example2 | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example4 | iec61850_client_example4 | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example5 | iec61850_client_example5 | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_ClientGooseControl | iec61850_client_example_ClientGooseControl | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_ClientGooseControlAsync | iec61850_client_example_ClientGooseControlAsync | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_array | iec61850_client_example_array | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_async | iec61850_client_async | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_control | client_example_control | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_files | file-tool | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_log | iec61850_client_example_log | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_no_thread | iec61850_client_no_thread | Skipped | Not run | Not run | The upstream examples build does not include this directory. |
-| iec61850_client_example_rcbAsync | iec61850_client_example_rcbAsync | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_example_reporting | iec61850_client_example_reporting | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_client_file_async | iec61850_client_file_async | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| iec61850_sv_client_example | iec61850_sv_client_example | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| mms_utility | mms_utility | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| r_goose_publisher_example | r_goose_publisher_example | Built | Not run | Not run | Built with Mbed TLS. |
-| r_goose_receiver_example | r_goose_subscriber_example | Built | Not run | Not run | Built with Mbed TLS. |
-| rsv_publisher_example | r_sv_publisher_example | Built | Not run | Not run | Built with Mbed TLS. |
-| rsv_subscriber_example | r_sv_subscriber_example | Built | Not run | Not run | Built with Mbed TLS. |
-| server_example_61400_25 | server_example_61400_25 | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_access_control | server_example_access_control | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_basic_io | server_example_basic_io | Built | PASS (QNX) | PASS | Data read and report. |
-| server_example_complex_array | server_example_ca | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_config_file | server_example_config_file | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_control | server_example_control | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_deadband | server_example_deadband | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_dynamic | server_example_dynamic | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_files | server_example_files | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_goose | server_example_goose | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_logging | server_example_logging | Built | PASS (QNX) | Not run | Wrote startup value 123 to the SQLite database. |
-| server_example_password_auth | server_example_password_auth | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_service_tracking | server_example_service_tracking | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_setting_groups | server_example_sg | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_simple | server_example_simple | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_substitution | server_example_substitution | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_threadless | server_example_threadless | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| server_example_write_handler | server_example_write_handler | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| sntp_example | sntp_example | Built | Not run | Not run | Built with Mbed TLS. |
-| sv_publisher | sv_publisher_example | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| sv_subscriber | sv_subscriber_example | Built | Not run | Not run | Build only. Outside the scripted exchanges. |
-| tls_client_example | tls_client_example | Built | PASS (QNX) | PASS | The trusted client read a value and disconnected. The unlisted client exited abnormally. |
-| tls_server_example | tls_server_example | Built | PASS (QNX) | PASS | Served the trusted client and refused the unlisted certificate. |
+| Example directory | Target | Build | Run on QNX | Evidence or reason |
+| --- | --- | --- | --- | --- |
+| goose_observer | goose_observer | Built | Pending | Guest run pending. |
+| goose_publisher | goose_publisher_example | Built | Pending | Guest run pending. |
+| goose_subscriber | goose_subscriber_example | Built | Pending | Guest run pending. |
+| iec61850_9_2_LE_example | sv_9_2_LE_example | Built | No check | Needs a client that enables its MSVCB01 sample stream. |
+| iec61850_client_example1 | iec61850_client_example1 | Built | Pending | Guest run pending. |
+| iec61850_client_example2 | iec61850_client_example2 | Built | Pending | Guest run pending. |
+| iec61850_client_example4 | iec61850_client_example4 | Built | Pending | Guest run pending. |
+| iec61850_client_example5 | iec61850_client_example5 | Built | No check | The password client has no success output and stays open. |
+| iec61850_client_example_ClientGooseControl | iec61850_client_example_ClientGooseControl | Built | Pending | Guest run pending. |
+| iec61850_client_example_ClientGooseControlAsync | iec61850_client_example_ClientGooseControlAsync | Built | Pending | Guest run pending. |
+| iec61850_client_example_array | iec61850_client_example_array | Built | No check | The client does not print the returned array. |
+| iec61850_client_example_async | iec61850_client_async | Built | Pending | Guest run pending. |
+| iec61850_client_example_control | client_example_control | Built | Pending | Guest run pending. |
+| iec61850_client_example_files | file-tool | Built | Pending | Guest run pending. |
+| iec61850_client_example_log | iec61850_client_example_log | Built | No check | The client expects TestIEDGenericIO. The log server exposes simpleIOGenericIO. |
+| iec61850_client_example_no_thread | iec61850_client_no_thread | Skipped | Outside default build | The upstream examples build does not include this directory. |
+| iec61850_client_example_rcbAsync | iec61850_client_example_rcbAsync | Built | Pending | Guest run pending. |
+| iec61850_client_example_reporting | iec61850_client_example_reporting | Built | Pending | Guest run pending. |
+| iec61850_client_file_async | iec61850_client_file_async | Built | Pending | Guest run pending. |
+| iec61850_sv_client_example | iec61850_sv_client_example | Built | No check | The client expects Volt. The sample server exposes MSVCB01. |
+| mms_utility | mms_utility | Built | Pending | Guest run pending. |
+| r_goose_publisher_example | r_goose_publisher_example | Skipped | Outside default build | Needs mbedTLS for Transport Layer Security (TLS). |
+| r_goose_receiver_example | r_goose_subscriber_example | Skipped | Outside default build | Needs mbedTLS for Transport Layer Security (TLS). |
+| rsv_publisher_example | r_sv_publisher_example | Skipped | Outside default build | Needs mbedTLS for Transport Layer Security (TLS). |
+| rsv_subscriber_example | r_sv_subscriber_example | Skipped | Outside default build | Needs mbedTLS for Transport Layer Security (TLS). |
+| server_example_61400_25 | server_example_61400_25 | Built | Pending | Guest run pending. |
+| server_example_access_control | server_example_access_control | Built | Pending | Guest run pending. |
+| server_example_basic_io | server_example_basic_io | Built | Pending | Guest run pending. |
+| server_example_complex_array | server_example_ca | Built | Pending | Guest run pending. |
+| server_example_config_file | server_example_config_file | Built | Pending | Guest run pending. |
+| server_example_control | server_example_control | Built | Pending | Guest run pending. |
+| server_example_deadband | server_example_deadband | Built | Pending | Guest run pending. |
+| server_example_dynamic | server_example_dynamic | Built | Pending | Guest run pending. |
+| server_example_files | server_example_files | Built | Pending | Guest run pending. |
+| server_example_goose | server_example_goose | Built | Pending | Guest run pending. |
+| server_example_logging | server_example_logging | Skipped | Outside default build | Needs the upstream bundled SQLite source. |
+| server_example_password_auth | server_example_password_auth | Built | No check | Needs a client that can read a value with a password. |
+| server_example_service_tracking | server_example_service_tracking | Built | Pending | Guest run pending. |
+| server_example_setting_groups | server_example_sg | Built | Pending | Guest run pending. |
+| server_example_simple | server_example_simple | Built | Pending | Guest run pending. |
+| server_example_substitution | server_example_substitution | Built | Pending | Guest run pending. |
+| server_example_threadless | server_example_threadless | Built | Pending | Guest run pending. |
+| server_example_write_handler | server_example_write_handler | Built | Pending | Guest run pending. |
+| sntp_example | sntp_example | Skipped | Outside default build | Needs mbedTLS for Transport Layer Security (TLS). |
+| sv_publisher | sv_publisher_example | Built | Pending | Guest run pending. |
+| sv_subscriber | sv_subscriber_example | Built | Pending | Guest run pending. |
+| tls_client_example | tls_client_example | Skipped | Outside default build | Needs mbedTLS for Transport Layer Security (TLS). |
+| tls_server_example | tls_server_example | Skipped | Outside default build | Needs mbedTLS for Transport Layer Security (TLS). |
+
+0 of 39 built examples run and verified on QNX.
