@@ -93,7 +93,8 @@ gate_package T3 'Exchange and decode raw frames' tests/target/ethernet/test.sh b
 gate_package T4 'Build and exercise the example set' scripts/examples-on-qnx.sh bash scripts/examples-on-qnx.sh
 gate_case T5 'Check relay settings and fault rules' make -C tests/host/relay OUT="$work/relay-core" test
 gate_package T6 'Receive all planted trips and stay quiet without faults' tests/target/relay/test.sh bash tests/target/relay/test.sh
-gate_package T7 'Deliver trips during load and restart' tests/target/relay/load-driver.sh bash tests/target/load/test.sh
+# T7 measures timing. Set TIMING_LOCK to a lock file to keep other timing runs off the PC while it runs.
+gate_package T7 'Deliver trips during load and restart' tests/target/relay/load-driver.sh ${TIMING_LOCK:+flock "$TIMING_LOCK"} bash tests/target/load/test.sh
 gate_package T8 'Check the page and settings helper' tests/host/page/Makefile make -C tests/host/page OUT="$work/page" test
 gate_case T9 'Verify the secure link' secure_link
 printf '%d of 10 rows red. Logs in %s\n' "$red" "$results"
