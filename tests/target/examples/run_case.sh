@@ -112,14 +112,14 @@ case "$case_name" in
         printf 'file service sample value\n' >"$case_logs/sample.txt"
         remote "$guest" ssh 'mkdir vmd-filestore'
         qvm put "$guest" "$case_logs/sample.txt" "$folder/vmd-filestore/"
-        listen sudo server_example_files "$port"
+        listen sudo server_example_control "$port"
         if [[ $case_name == file ]]; then
             client file-tool -h 127.0.0.1 -p "$port" get sample.txt
             qvm get "$guest" "$folder/sample.txt" "$case_logs/received.txt"
         else
             client iec61850_client_file_async 127.0.0.1 sample.txt
         fi
-        stop "$guest" sudo server_example_files
+        stop "$guest" sudo server_example_control
         ;;
     journal)
         listen ssh server_example_logging "$port"

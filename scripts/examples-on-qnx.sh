@@ -110,6 +110,8 @@ read -r _ _ _ peer_card _ <<<"$(print_bus_card "$peer")"
 for name in "$guest" "$peer"; do qvm ssh "$name" 'mkdir /tmp/iec-examples'; done
 shopt -s nullglob
 qvm put "$guest" "$build"/examples/*/*example* \
+    "$build/examples/iec61850_client_example_async/iec61850_client_async" \
+    "$build/examples/iec61850_client_file_async/iec61850_client_file_async" \
     "$build/examples/mms_utility/mms_utility" \
     "$build/examples/iec61850_client_example_files/file-tool" \
     "$journal_work/build-x86_64/examples/server_example_logging/server_example_logging" \

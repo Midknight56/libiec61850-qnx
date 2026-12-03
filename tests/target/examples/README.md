@@ -16,6 +16,10 @@ journal entry with value 123, event messages and sampled values. The model
 checks verify that the client receives the expected device name from each
 server. The table names the check that supports each pass.
 
+Both file clients use the control server's file service. The dedicated
+file server example serves its model, but exits when asked to open the
+sample file. Its pass covers the model read.
+
 The runner prints the folder with the logs and the generated inventory.
 The checked in table records the build and current guest verification status.
 

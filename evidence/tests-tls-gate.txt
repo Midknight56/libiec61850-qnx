@@ -1,20 +1,25 @@
-Host test. Gate row with a stand in for the secure exchange.
-.
-----------------------------------------------------------------------
-Ran 1 test in 0.094s
-
-OK
-
-Isolated Linux loopback. Real secure exchange with the planted certificate.
+Secure link gate with a planted certificate.
+One test guest in the QEMU emulator on an x86_64 PC.
+| Test | Check | Result |
+| --- | --- | --- |
+| T9 | Verify the secure link | FAIL |
 FAIL: the server refused the planted certificate.
-Exit code 1.
+Gate exit code 1.
 
-Isolated Linux loopback. Real secure exchange with the original certificate.
+Secure link gate with the original certificate.
+One test guest in the QEMU emulator on an x86_64 PC.
+| Test | Check | Result |
+| --- | --- | --- |
+| T9 | Verify the secure link | PASS |
 PASS: all eight examples built.
 PASS: logging server wrote the startup value 123 to its database.
 PASS: trusted client read a value and disconnected.
 PASS: server refused the unlisted client certificate.
 PASS: untrusted client reported refusal and exited normally.
-Exit code 0.
+read float value: 0.389418
+Failed to connect to 127.0.0.1
+Gate exit code 0.
 
-Guest build completed. Guest certificate test awaits machine approval.
+Both test guests stopped.
+iec-g3 inactive
+iec-g4 inactive
