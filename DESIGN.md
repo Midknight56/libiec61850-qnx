@@ -32,7 +32,7 @@ The relay process accepts paths for its settings and event log. The page reads t
 | `demo/gridrelay/qnx/`, `demo/page/`, `demo/ai/` | Planned relay process, page and local settings helper. |
 | `host/busdump/`, `build-files/ports/libiec61850/` | Host capture tool and QNX build recipe. |
 | `tests/host/`, `tests/target/`, `evidence/` | Host checks, guest checks and their results. |
-| `docs/wp/`, `codelab/` | Package assignments and planned user guide. |
+| `codelab/` | User guide. |
 
 ## Build from WSL
 

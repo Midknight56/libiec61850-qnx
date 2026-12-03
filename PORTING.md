@@ -78,8 +78,7 @@ of the platform library with `socket`. It links both forms of
 
 ## Report logging
 
-The [first guest run notes](docs/HANDOFF-foundation.md#L40) record
-“its client received no report” after connecting and reading a value.
+The first guest run connected and read a value,but its client received no report.
 The example logger passed an absent field name to `printf` with `%s`
 during a whole report read. The [QNX printf reference](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/printf.html)
 requires a valid pointer for the string.
