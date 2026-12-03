@@ -160,7 +160,7 @@ stop_cpu
 environment='The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.'
 {
     echo 'CPU load batch with the relay priorities: relay 20, trip sender 21, event writer 10.'
-    echo 'Two busy processes ran on the relay guest at the normal user priority, 10.'
+    echo 'Two busy processes ran on the relay guest, started from a normal user shell.'
     echo "$environment"
     python3 "$here/check_batch.py" "$LOAD_OUTPUT/batch.jsonl" "$LOAD_OUTPUT/batch-breaker.log" 1000 "$batch_guests"
 } >"$LOAD_OUTPUT/trip-delay.txt"
@@ -176,7 +176,7 @@ cpu_ready
 active_test_guests >/dev/null
 stop_cpu
 {
-    echo 'Control batch with all relay threads at priority 10, the same as the busy processes.'
+    echo 'Control batch with all relay threads at priority 10 and the same two busy processes.'
     echo "$environment"
     python3 "$here/check_batch.py" --control "$LOAD_OUTPUT/batch.jsonl" "$LOAD_OUTPUT/batch-breaker.log" 1000 "$control_guests"
 } >"$LOAD_OUTPUT/trip-delay-no-priority.txt"

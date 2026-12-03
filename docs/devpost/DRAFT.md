@@ -13,6 +13,8 @@ See a grid protection relay detect a fault, send a trip and show the breaker ope
 
 **Potential Impact**. Protection engineers can rehearse a message exchange before connecting field equipment. The lab subscriber accepts 3 messages and rejects a message with an extra value. [Check it](../../codelab/markdown/iec61850-first-device/iec61850-first-device.md)
 
+The relay's own priority settings matter under load. With all relay threads at one priority instead, 547 of 1000 breaker acknowledgements came later than 8 ms in QEMU. With its own settings none did. [Check it](../../evidence/tests-trip-delay-no-priority.txt)
+
 **Innovation & AI Creativity**. A local helper turns plain text into proposed relay settings. The same checker used by the relay rejects invalid values. The settings check records 3 rejections that kept the last accepted file. [Check it](../../tests/host/page/test_page.py)
 
 ## In short

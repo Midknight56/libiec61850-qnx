@@ -19,7 +19,7 @@ It then plants 1000 faults under CPU load with a fresh relay and breaker.
 It checks the event device and the breaker log against all 1000 sequence numbers.
 It reports the median and worst delays for the batch and the guest counts at the start of each phase.
 Then it runs a control batch: the same 1000 faults and the same busy load, but with
-all relay threads at priority 10, the same priority as the busy processes. This
+all relay threads at priority 10. This
 compares the relay's own priority settings on the same system. It is not a
 comparison with another system.
 
