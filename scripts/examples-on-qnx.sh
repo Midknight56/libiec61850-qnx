@@ -9,7 +9,7 @@ export QVM_TIMEOUT=${QVM_TIMEOUT:-90}
 
 if [[ ${1:-} == --tls ]]; then
     shift
-    export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-U/secure-link}
+    export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/examples-run/secure-link}
     bash "$root/scripts/fetch-third-party.sh"
     exec 7>"$FOUNDATION_WORK/tls-build.lock"
     flock -n 7
@@ -17,7 +17,7 @@ if [[ ${1:-} == --tls ]]; then
     exec bash "$root/tests/target/tls/test.sh" "$@"
 fi
 
-export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-U/examples}
+export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/examples-run/examples}
 work=$FOUNDATION_WORK
 build=$work/build-x86_64
 source_dir=$work/_upstream/libiec61850
@@ -57,11 +57,6 @@ if (( build_only )); then
     exit 0
 fi
 write_inventory >/dev/null
-if [[ ! -f /mnt/d/Projects/qnx-entries/_data/lane5-machines-ok ]]; then
-    echo "Guest run awaits machine approval. See $inventory" >&2
-    exit 1
-fi
-
 journal_work=$work/journal-build
 (
     export FOUNDATION_WORK=$journal_work

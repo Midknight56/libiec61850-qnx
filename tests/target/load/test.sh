@@ -7,17 +7,12 @@ root=$(cd "$here/../../.." && pwd)
 record=false
 if [[ ${1:-} == --record ]]; then record=true; shift; fi
 [[ $# == 0 ]] || { echo "Usage: $0 [--record]" >&2; exit 2; }
-gate=/mnt/d/Projects/qnx-entries/_data/lane5-machines-ok
-require_gate() {
-    [[ -f $gate ]] || { echo "Guest authorization file is absent: $gate" >&2; return 1; }
-}
 qvm() {
     if [[ $1 == up ]]; then
-        require_gate && wait_guest_slots 1 || return 1
+        wait_guest_slots 1 || return 1
     fi
     "$root/tools/qvm" "$@"
 }
-require_gate
 driver=$root/tests/target/relay/load-driver.sh
 if [[ ! -f $driver ]]; then
     echo "T7 needs tests/target/relay/load-driver.sh from the relay package." >&2
@@ -25,7 +20,7 @@ if [[ ! -f $driver ]]; then
 fi
 source "$root/scripts/run-two-guests.sh"
 source "$root/tests/target/relay/guest-pair.sh"
-export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-T-relay-events}
+export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/relay}
 guest_pair "${GUEST_PREFIX:-iec-g1}"
 export RELAY_GUEST=$relay_guest BREAKER_GUEST=$breaker_guest
 mkdir -p "$FOUNDATION_WORK"

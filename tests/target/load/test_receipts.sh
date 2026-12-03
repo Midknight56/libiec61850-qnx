@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-T-relay-events}
+work=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/relay}
 mkdir -p "$work"
 out=$(mktemp -d "$work/receipt.XXXXXX")
 trap 'rm -f -- "$out/cpu.jsonl" "$out/page.jsonl" "$out/restart.jsonl"; rmdir -- "$out"' EXIT

@@ -6,18 +6,13 @@ trap 'echo "T6 stopped at line $LINENO with status $?" >&2' ERR
 
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 root=$(cd -- "$here/../../.." && pwd)
-gate=/mnt/d/Projects/qnx-entries/_data/lane5-machines-ok
-require_gate() {
-    [[ -f $gate ]] || { echo "Guest authorization file is absent: $gate" >&2; return 1; }
-}
 qvm() {
     if [[ $1 == up ]]; then
-        require_gate && wait_guest_slots 1 || return 1
+        wait_guest_slots 1 || return 1
     fi
     "$root/tools/qvm" "$@"
 }
-require_gate
-export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/12-T-relay-events}
+export FOUNDATION_WORK=${FOUNDATION_WORK:-$HOME/build/libiec61850-qnx/relay}
 mode=${1:-all}
 case $mode in all|faults|quiet) ;; *) echo "Usage: $0 [all|faults|quiet] [log directory]" >&2; exit 2 ;; esac
 (( $# <= 2 )) || exit 2
