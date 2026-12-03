@@ -8,7 +8,7 @@ A reader that falls behind receives `EOVERFLOW` and can read again from the firs
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-export FOUNDATION_WORK="$HOME/build/libiec61850-qnx/12-T-relay-events"
+export FOUNDATION_WORK="$HOME/build/libiec61850-qnx/relay"
 bash scripts/build.sh configure
 cmake --build "$FOUNDATION_WORK/build-x86_64" --target iec61850
 make -C demo/gridrelay/qnx guest

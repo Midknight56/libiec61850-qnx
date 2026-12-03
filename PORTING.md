@@ -241,3 +241,7 @@ that value straight to `printf` with `%s`. The Linux C library prints `(null)`;
 the QNX C library stops the program with a segmentation fault (exit 139). The
 [peer address patch](patches/0004-null-peer-address.patch) prints `unknown peer`
 instead. It changes only the two example programs, not the library.
+
+## Relay events device
+
+The status page used to read the relay's events from a file. The relay now serves them as `/dev/relay/events`, a resource manager [a program that answers file calls for a path] in [event_device.c](demo/gridrelay/qnx/event_device.c). It keeps up to 512 KiB of whole lines. Each open starts at the oldest line. A reader can wait on the open file for the next event, and a reader that falls behind gets `EOVERFLOW`. The relay thread runs at priority 20, the trip sender at 21 and the event writer at 10, so the event writer runs below the trip path. The [live check](evidence/tests-relay-events-live.txt) records 1000 distinct trips and acknowledgements for 1000 planted faults, repeated trip frames counted once, and the three priorities read back. The [delay results](evidence/tests-trip-delay.txt) give pickup to trip and trip to acknowledgement times under processor load, measured in the QEMU emulator with the active guest count.
