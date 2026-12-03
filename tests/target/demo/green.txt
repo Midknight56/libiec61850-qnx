@@ -1,0 +1,7 @@
+Waiting for the assigned guest slots.
+Starting the relay and breaker guests.
+Open the lab page at http://127.0.0.1:22272/
+From the repository folder, plant a fault with:
+tools/qvm sudo iec-demo-relay 'kill -s USR1 "$(cat /tmp/demo/relay.pid)"'
+Press Ctrl+C to stop the lab.
+PASS: demo started, one fault went from pickup to breaker open, page answered

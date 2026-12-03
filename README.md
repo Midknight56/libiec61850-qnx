@@ -28,6 +28,8 @@ export GUEST_PREFIX="iec61850-$$"
 bash scripts/gate.sh
 ```
 
+`bash scripts/demo.sh` starts the relay, breaker and page for you to use.
+
 `FOUNDATION_WORK` holds the sources fetched by the build, the build files and the logs. The script builds the code and starts and stops its own virtual machines. It prints the check table and the path to the logs.
 
 ## Check it

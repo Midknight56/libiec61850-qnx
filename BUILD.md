@@ -33,5 +33,10 @@
    bash scripts/gate.sh
    ```
    The script prints the check table and the path to its logs under `FOUNDATION_WORK`.
+7. Start the lab yourself.
+   ```bash
+   bash scripts/demo.sh
+   ```
+   The script prints the page address and a command to plant a fault. Press Ctrl+C to stop the lab.
 
 For the guided lab with manual guest setup, see the [lab guide](codelab/markdown/iec61850-first-device/iec61850-first-device.md).
