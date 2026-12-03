@@ -18,9 +18,9 @@ CLIPS = {
     "02-repeats": (12, "Repeated messages count as one trip per fault."),
     "03-client": (10, "The client reads a value and receives a report."),
     "04-settings": (12, "The helper rejects the request and keeps the last good settings."),
-    "05-gate": (9, "Every gate check passes."),
+    "05-gate": (9, "9 of 10 gate checks pass."),
 }
-GATE_ROWS = 10
+GATE_ROWS = 9
 STILLS = {"01-fault": 6, "03-client": 4, "04-settings": 10}
 REQUIRED = {
     "02-repeats": ("uname -a", "Planted faults: 3", "Breaker stopped: 3 open, 6 duplicate trip frames"),
@@ -212,8 +212,9 @@ def check(output, work):
         for phrase in REQUIRED.get(stem, ()):
             if not any(plain(phrase) in frame for frame in body):
                 raise ValueError(f"{clip.name}: missing screen text {phrase!r}")
-        if stem == "05-gate" and any(frame.split().count("pass") != GATE_ROWS for frame in body):
-            raise ValueError(f"{clip.name}: expected a passing result on every gate row")
+        if stem == "05-gate" and any(frame.split().count("pass") != GATE_ROWS or frame.split().count("fail") != 1
+                                     for frame in body):
+            raise ValueError(f"{clip.name}: expected 9 passing rows and 1 failed row")
         total += duration
         print(f"PASS {clip.name}: {duration} s, all {len(words)} frames checked ({unique} distinct).")
     if total >= 180:

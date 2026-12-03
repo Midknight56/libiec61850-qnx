@@ -22,6 +22,7 @@ EDGE = "#39515a"
 TEXT = "#edf4f6"
 MUTED = "#b9cbd0"
 MINT = "#97edce"
+CORAL = "#ff9f8a"
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 GATE = OUTPUT.parent / "gate-lead-20261203-fresh.md"
 GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
@@ -51,18 +52,14 @@ def gate_rows():
     rows = re.findall(r"^\| (T\d+) \| (.*?) \| (PASS|FAIL) \|$", text, re.M)
     if [number for number, _, _ in rows] != GATE_ORDER:
         raise ValueError("Expected every gate row in the project receipt")
-    reruns = []
-    for number, _, result in rows:
-        if result == "FAIL":
-            section = re.search(rf"^## {number} rerun$(.*?)(?=^## )", text, re.M | re.S)
-            if not section or "FAIL" in section[1] or not re.search(r"^exit 0$", section[1], re.M):
-                raise ValueError(f"{number} failed and has no passing rerun in the receipt")
-            reruns.append(number)
-    return [(number, title, "PASS") for number, title, _ in rows], reruns
+    failed = [number for number, _, result in rows if result == "FAIL"]
+    if failed != ["T7"] or "2 of 1000 breaker acknowledgements" not in text:
+        raise ValueError("The card expects the receipt with T7 as its only failed row")
+    return rows
 
 
 def gate_card():
-    rows, reruns = gate_rows()
+    rows = gate_rows()
     image, draw = canvas("05-gate")
     label(draw, (90, 60), "Project check results", 72, face="Sans-Bold")
     label(draw, (94, 160), f"Fresh clone  /  {GATE_DATE}", 36, MUTED)
@@ -76,10 +73,9 @@ def gate_card():
         if number == "T6":
             title = "Receive every fault trip and stay quiet without faults"
         label(draw, (245, y), title, 33)
-        label(draw, (1620, y), result, 33, MINT, "Sans-Bold")
-    if reruns:
-        label(draw, (128, 860), f"{' and '.join(reruns)} ran again on a fresh clone after a fix to the test itself.",
-              28, MUTED)
+        label(draw, (1620, y), result, 33, MINT if result == "PASS" else CORAL, "Sans-Bold")
+    label(draw, (128, 860), "T7: 2 of 1000 breaker acknowledgements came more than 8 ms after the trip.",
+          28, MUTED)
     return image
 
 

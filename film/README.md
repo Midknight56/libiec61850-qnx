@@ -9,7 +9,7 @@ The captions on screen match the words and times in `captions.srt`.
 | Repeats | 12 s | QNX terminal recording | The relay runs three faults. The breaker opens three times and counts six duplicate trip frames. |
 | Client | 10 s | QNX terminal recording | The client reads a value and receives a report from the server on the same guest. |
 | Settings | 12 s | Local terminal recording | The settings helper rejects the unsafe pickup value. The accepted file stays the same. |
-| Results | 9 s | Final card | Every gate check passed on a fresh clone on 3 December 2026. T5 ran again after a fix to the test itself. |
+| Results | 9 s | Final card | 9 of 10 gate checks passed on a fresh clone on 3 December 2026. T7 failed: 2 of 1000 breaker acknowledgements came more than 8 ms after the trip. |
 
 The opening records the page served directly by the QNX guest. The browser
 starts recording before the fault is sent to the running relay. A valid

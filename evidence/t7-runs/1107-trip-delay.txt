@@ -1,0 +1,37 @@
+CPU load batch with the relay priorities: relay 20, trip sender 21, event writer 10.
+Two busy processes ran on the relay guest, started from a normal user shell.
+The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.
+PASS: 1000 of 1000 trips delivered and acknowledged.
+Pickup to trip: median 6 ms, worst 6 ms. Active test guests: 2. Active guests on the host at start: 2. Measured in the QEMU emulator on an x86_64 PC.
+Trip to acknowledgement: median 4 ms, worst 8 ms. Active test guests: 2. Active guests on the host at start: 2. Measured in the QEMU emulator on an x86_64 PC.
+Trips later than 10 ms after pickup: 0 of 1000.
+Acknowledgements later than 8 ms after the trip: 0 of 1000.
+PASS: 0 late trips and 0 late acknowledgements with the relay's normal priorities.
+
+Control batch with all relay threads at priority 10 and the same two busy processes.
+The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.
+PASS: 1000 of 1000 trips delivered and acknowledged.
+Pickup to trip: median 6.5 ms, worst 12 ms. Active test guests: 2. Active guests on the host at start: 2. Measured in the QEMU emulator on an x86_64 PC.
+Trip to acknowledgement: median 8 ms, worst 15 ms. Active test guests: 2. Active guests on the host at start: 2. Measured in the QEMU emulator on an x86_64 PC.
+Trips later than 10 ms after pickup: 2 of 1000.
+Acknowledgements later than 8 ms after the trip: 400 of 1000.
+Control run: measured and reported, not judged against the deadlines.
+
+Priorities read back with pidin on the relay guest, normal batch:
+     pid tid name                         prio STATE          Blocked                     
+ 2105374   1 bin/bash                      10r RUNNING                                    
+     pid tid name                         prio STATE          Blocked                     
+ 2105375   1 bin/bash                      10r READY                                      
+     pid tid name                         prio STATE          Blocked                     
+ 2027552   1 ./grid-relay                  20r RECEIVE        3                           
+ 2027552   2 ./grid-relay                  21r RECEIVE        1                           
+ 2027552   3 ./grid-relay                  10r READY          2                           
+Priorities read back with pidin on the relay guest, control batch:
+     pid tid name                         prio STATE          Blocked                     
+ 2871326   1 bin/bash                      10r RUNNING                                    
+     pid tid name                         prio STATE          Blocked                     
+ 2871327   1 bin/bash                      10r READY                                      
+     pid tid name                         prio STATE          Blocked                     
+ 2760736   1 ./grid-relay                  10r READY                                      
+ 2760736   2 ./grid-relay                  10r RECEIVE        1                           
+ 2760736   3 ./grid-relay                  10r RECEIVE                                    

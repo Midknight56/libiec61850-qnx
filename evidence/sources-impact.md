@@ -22,4 +22,4 @@ The same paper, page 4, asks for "an expected LAN signal transfer time between d
 
 ## Our measurement beside it
 
-T7 in the [fresh full run](gate-lead-20261203-fresh.md) measured 1000 trips. From the trip to the breaker acknowledgement it took a median of 2 ms and a worst of 6 ms. This was in the QEMU emulator on one x86_64 PC with 10 guests active. It is a round trip from the relay to the simulated breaker and back, so it includes both directions. The paper's figures are for real relay hardware on a substation network. Ours is a software relay and a simulated breaker in QEMU, so the two are not like for like.
+T7 measured 5000 trips in [5 runs](tests-trip-delay-runs.md). From the trip to the breaker acknowledgement the median was 2 to 4 ms. 3 of 5000 took more than 8 ms, and the worst took 60 ms. This was in the QEMU emulator on one x86_64 PC with 2 to 9 guests active. It is a round trip from the relay to the simulated breaker and back, so it includes both directions. The paper's figures are for real relay hardware on a substation network. Ours is a software relay and a simulated breaker in QEMU, so the two are not like for like.
