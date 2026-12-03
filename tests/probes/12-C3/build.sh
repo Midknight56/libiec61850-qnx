@@ -2,7 +2,7 @@
 set -eo pipefail
 
 probe=$(cd -- "$(dirname -- "$0")" && pwd)
-work=$HOME/build/libiec61850-qnx/sol-d
+work=$HOME/build/libiec61850-qnx/g-d
 tag=v1.6.2.1
 mkdir -p "$work"
 if [[ ! -d "$work/upstream/.git" ]]; then

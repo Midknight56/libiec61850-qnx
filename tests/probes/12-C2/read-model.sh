@@ -3,7 +3,7 @@ set -euo pipefail
 # Use this repository's own guest manager first.
 PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 
-work=$HOME/build/libiec61850-qnx/sol-c
+work=$HOME/build/libiec61850-qnx/g-c
 guest=iec-c-1
 guest_port=8102
 host_port=${1:-24102}

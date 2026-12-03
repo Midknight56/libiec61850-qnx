@@ -54,7 +54,7 @@ Upstream tag and commit: scripts/fetch-upstream.sh
 Patch purpose: PORTING.md
 Licence version and later clause: LICENSE and qnx-hal/ethernet_qnx.c
 Recipe result: build-files/ports/libiec61850/after.txt
-T1, T0, T2 and T3 results: evidence/gate-2026-12-02.txt
+T1, T0, T2 and T3 results: evidence/gate-lead-20261202-fresh.md
 T4 counts and result: tests/target/examples/green.txt
 Example runtime scope: PORTING.md
 Recipe dependencies: build-files/ports/libiec61850/common.mk and scripts/fetch-upstream.sh

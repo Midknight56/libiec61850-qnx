@@ -4,7 +4,7 @@ set -euo pipefail
 PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 
 probe=$(cd -- "$(dirname -- "$0")" && pwd)
-build=$HOME/build/libiec61850-qnx/sol-d/build/examples
+build=$HOME/build/libiec61850-qnx/g-d/build/examples
 output=${1:?give a log directory on the WSL disk}
 publisher=iec-d-1
 subscriber=iec-d-2

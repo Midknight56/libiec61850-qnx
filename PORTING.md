@@ -16,7 +16,7 @@ through the Berkeley Packet Filter (BPF).
 The [platform patch](patches/0001-qnx-platform.patch#L9-L17) selects the port's
 BSD based [socket](qnx-hal/socket_qnx.c), [Ethernet](qnx-hal/ethernet_qnx.c)
 and [thread](qnx-hal/thread_qnx.c) sources for QNX. It keeps the Unix time code
-and the common memory code. The [build check](evidence/gate-2026-12-02.txt#L4)
+and the common memory code. The [build check](evidence/gate-lead-20261202-fresh.md#L3)
 records `| T1 | Build before and after the port | PASS |`.
 
 ## Compiler drivers
@@ -169,9 +169,9 @@ list the GOOSE decoder fix.
 
 [BUILD.md step 5](BUILD.md#L16-L25) requires tshark 4.2.3 or newer for T3.
 Set `TSHARK` to use a specific copy. The
-[gate result](evidence/gate-2026-12-02.txt#L7) records
+[gate result](evidence/gate-lead-20261202-fresh.md#L6) records
 `| T3 | Exchange and decode raw frames | PASS |`.
-That [run used 4.6.9](evidence/gate-2026-12-02.txt#L14).
+The [decoder check used 4.6.9](evidence/first-checks/12-C3-C4.md#L35).
 
 ## Example programs
 

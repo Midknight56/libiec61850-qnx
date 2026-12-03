@@ -31,3 +31,5 @@ bash tests/host/page/model-smoke.sh \
     "$FOUNDATION_WORK/model/qwen2.5-0.5b-instruct-q4_0.gguf" \
     "$FOUNDATION_WORK/model/llama-b9000/llama-completion"
 ```
+
+A live run of this check, with the real model and network access off, is saved in [evidence/tests-model-smoke.txt](../../evidence/tests-model-smoke.txt). The model proposed settings for all 3 sentences. The checker accepted the first 2 and rejected the 11000 A pickup as out of range (`RELAY_ERR_PICKUP`).

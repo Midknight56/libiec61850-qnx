@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 root=$PWD
 mode=${1:-capture}
-work=${FILM_WORK:-$HOME/build/libiec61850-qnx/sol-b/live-film}
+work=${FILM_WORK:-$HOME/build/libiec61850-qnx/g-b/live-film}
 mkdir -p "$work"
 work=$(cd "$work" && pwd)
 export FOUNDATION_WORK="$work/build" GUEST_PREFIX=iec-gb

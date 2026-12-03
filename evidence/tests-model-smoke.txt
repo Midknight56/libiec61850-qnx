@@ -1,0 +1,36 @@
+Live run of tests/host/page/model-smoke.sh, 03 Dec 2026 04:52 UTC, on the host (the model runs on the PC, network off).
+Model file: qwen2.5-0.5b-instruct-q4_0.gguf, sha256 7671c0c304e6ce5a
+
+make: Entering directory '/mnt/d/Projects/qnx-entries/libiec61850-qnx/tests/host/relay'
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic ../../../demo/gridrelay/core/relay-check.c ../../../demo/gridrelay/core/relay.c   -o "/home/qnx/build/libiec61850-qnx/12-g/relay-check"
+make: Leaving directory '/mnt/d/Projects/qnx-entries/libiec61850-qnx/tests/host/relay'
+
+Request: Trip if current is over 600 A for 100 ms
+Candidate:
+pickup_a = 600
+delay_ms = 100
+curve = definite_time
+hysteresis_a = 20
+Checker result:
+Accepted
+
+Request: Trip over 750 A after 250 ms with hysteresis of 30 A
+Candidate:
+pickup_a = 750
+delay_ms = 250
+curve = definite_time
+hysteresis_a = 30
+Checker result:
+Accepted
+
+Request: Trip over 11000 A after 100 ms with hysteresis of 20 A
+Candidate:
+pickup_a = 11000
+delay_ms = 100
+curve = definite_time
+hysteresis_a = 20
+Checker result:
+Rejected
+RELAY_ERR_PICKUP
+
+exit 0

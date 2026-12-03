@@ -10,7 +10,7 @@ An IEC 61850 library port and a simulated grid protection relay on QNX 8.0.
 
 **Potential Impact**. Substation automation and grid protection engineers use IEC 61850 MMS reports to monitor equipment and GOOSE messages to carry trip signals. They can rehearse those exchanges before connecting field equipment. A real time base fits because trip handling has deadlines. QNX can let urgent work interrupt less urgent work. T0 and T3 check the report and frame exchange. [Fresh run](evidence/gate-lead-20261202-fresh.md), [MMS reporting](https://www.gevernova.com/electrification/sites/default/files/resources/products/manuals/g500/SWM0124-IEC-61850-Server-User-Guide-V540-R0.pdf#page=26), [substation network guidance](https://webstore.iec.ch/en/publication/64801), [trip delivery requirements](https://selinc.com/api/download/130125/#page=5), [priority scheduling](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/overview_PRIOR.html).
 
-**Innovation & AI Creativity**. A local language model turns a sentence into proposed relay settings. The relay's own checker verifies fields and limits before any settings file is published. T8 uses fixed model output to test that rejection preserves the last accepted file. [Fresh run](evidence/gate-lead-20261202-fresh.md), [settings helper](demo/ai/README.md), [page and settings test](tests/host/page/test_page.py).
+**Innovation & AI Creativity**. A local language model turns a sentence into proposed relay settings. The relay's own checker verifies fields and limits before any settings file is published. T8 uses fixed model output to test that rejection preserves the last accepted file. A saved live run with the real model accepted 2 of 3 sentences and the checker rejected the out of range one. [Live model run](evidence/tests-model-smoke.txt), [Fresh run](evidence/gate-lead-20261202-fresh.md), [settings helper](demo/ai/README.md), [page and settings test](tests/host/page/test_page.py).
 
 ## In short
 
@@ -18,7 +18,7 @@ Protection engineers need to see whether a report reaches a client and a trip re
 
 ## Run it
 
-From the root of a fresh copy, use a host set up as described in [BUILD.md](BUILD.md). It needs the QNX 8.0 kit and image, the guest manager [tools/qvm](tools/qvm) from this repository, a browser that runs without a window, and `tshark` 4.2.3 or newer to decode the capture. The recorded decoder version is 4.6.9. [Kit record](evidence/first-checks/12-C1-C2.md), [decoder notes](evidence/first-checks/12-C3-C4.md), [decoder run](evidence/gate-2026-12-02.txt).
+From the root of a fresh copy, use a host set up as described in [BUILD.md](BUILD.md). It needs the QNX 8.0 kit and image, the guest manager [tools/qvm](tools/qvm) from this repository, a browser that runs without a window, and `tshark` 4.2.3 or newer to decode the capture. The recorded decoder version is 4.6.9. [Kit record](evidence/first-checks/12-C1-C2.md), [decoder notes](evidence/first-checks/12-C3-C4.md), [decoder version](evidence/first-checks/12-C3-C4.md#L35).
 
 ```bash
 source "$HOME/qnx800/qnxsdp-env.sh"

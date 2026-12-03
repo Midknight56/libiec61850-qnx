@@ -5,7 +5,7 @@ PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 
 tool=$(cd -- "$(dirname -- "$0")/.." && pwd)
 probe="$tool/../../tests/probes/12-C3"
-work="$HOME/build/libiec61850-qnx/sol-d"
+work="$HOME/build/libiec61850-qnx/g-d"
 build="$work/build/examples"
 mkdir -p "$work"
 output=$(mktemp -d "$work/busdump-live.XXXXXX")

@@ -1,15 +1,15 @@
 make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page'
-make -C ../relay relay-check OUT="/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8"
+make -C ../relay relay-check OUT="/home/qnx/build/libiec61850-qnx/g-b/page-source-t8"
 make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/relay'
 make[1]: Nothing to be done for 'relay-check'.
 make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/relay'
-python3 test_page.py "../../.." "/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8" --settings
+python3 test_page.py "../../.." "/home/qnx/build/libiec61850-qnx/g-b/page-source-t8" --settings
 PASS: accepted settings and three checker rejections preserve the last accepted file
-make -C "../../../demo/page" host OUT="/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8" CC="gcc" CFLAGS="-std=c99 -Wall -Wextra -Werror -pedantic"
+make -C "../../../demo/page" host OUT="/home/qnx/build/libiec61850-qnx/g-b/page-source-t8" CC="gcc" CFLAGS="-std=c99 -Wall -Wextra -Werror -pedantic"
 make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/demo/page'
 make[1]: Nothing to be done for 'host'.
 make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/demo/page'
-python3 test_page.py "../../.." "/home/qnx/build/libiec61850-qnx/sol-b/page-source-t8" --chrome "/home/qnx/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell"
+python3 test_page.py "../../.." "/home/qnx/build/libiec61850-qnx/g-b/page-source-t8" --chrome "/home/qnx/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell"
 PASS: headless page shows pickup, trip and breaker open in order with A and ms
 PASS: breaker stays closed until the acknowledgement newline arrives
 PASS: page shows checker rejection and keeps accepted settings visible

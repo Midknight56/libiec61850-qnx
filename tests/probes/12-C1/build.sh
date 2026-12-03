@@ -2,7 +2,7 @@
 set -eo pipefail
 
 probe=$(cd "$(dirname "$0")" && pwd)
-work=$HOME/build/libiec61850-qnx/sol-c
+work=$HOME/build/libiec61850-qnx/g-c
 mkdir -p "$work"
 if [[ ! -d $work/upstream/.git ]]; then
     git clone --depth 1 --branch v1.6.2.1 https://github.com/mz-automation/libiec61850.git "$work/upstream"
