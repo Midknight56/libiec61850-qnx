@@ -7,7 +7,11 @@ guest_pair iec-g1
 [[ $relay_guest == iec-g1 && $breaker_guest == iec-g2 ]]
 guest_pair iec-g3
 [[ $relay_guest == iec-g3 && $breaker_guest == iec-g4 ]]
-if guest_pair iec 2>/dev/null; then exit 1; fi
+guest_pair iec-f12
+[[ $relay_guest == iec-f12 && $breaker_guest == iec-f13 ]]
+guest_pair iec-gate
+[[ $relay_guest == iec-gate-relay && $breaker_guest == iec-gate-breaker ]]
+if guest_pair Bad_Name 2>/dev/null; then exit 1; fi
 guest_pair iec-g1
 
 listing='NAME STATE SSH
@@ -32,4 +36,4 @@ listing+=$'\ndcmtk-g1 active 22240'
 if guest_slot_free; then exit 1; fi
 if active_test_guests 2>/dev/null; then exit 1; fi
 
-echo 'PASS: assigned guest names, shared guest slots and active test pair.'
+echo 'PASS: guest pair names, shared guest slots and active test pair.'

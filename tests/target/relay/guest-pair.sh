@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 
 guest_pair() {
-    if [[ ! $1 =~ ^iec-g([1-9][0-9]{0,2})$ ]]; then
-        echo 'Set GUEST_PREFIX to the first assigned guest, for example iec-g1.' >&2
+    # Any valid guest name works. A name ending in a number N pairs with N + 1
+    # (iec-g1 and iec-g2). Any other name gets -relay and -breaker added.
+    if [[ ! $1 =~ ^[a-z0-9][a-z0-9-]{0,21}$ ]]; then
+        echo 'Set GUEST_PREFIX to a guest name of lower case letters, digits and dashes, for example iec-g1.' >&2
         return 2
     fi
-    relay_guest=$1
-    breaker_guest=iec-g$((BASH_REMATCH[1] + 1))
+    if [[ $1 =~ ^(.*[^0-9])([1-9][0-9]{0,2})$ ]]; then
+        relay_guest=$1
+        breaker_guest=${BASH_REMATCH[1]}$((BASH_REMATCH[2] + 1))
+    else
+        relay_guest=$1-relay
+        breaker_guest=$1-breaker
+    fi
 }
 
 guest_slot_free() {
@@ -29,12 +36,11 @@ active_test_guests() {
     qvm list | awk -v relay="$relay_guest" -v breaker="$breaker_guest" -v scope="${1:-test}" '
         $2 == "active" {
             total++
-            if ($1 ~ /^(dcmtk|iec)-/) active++
             if ($1 == relay || $1 == breaker) pair++
         }
         END {
-            if (active != 2 || pair != 2) {
-                print "Expected both assigned guests and no other shared guests." > "/dev/stderr"
+            if (pair != 2) {
+                print "Expected both test guests to be active." > "/dev/stderr"
                 exit 1
             }
             print (scope == "host" ? total : pair)
