@@ -2,6 +2,7 @@
 set -eo pipefail
 root=$(cd -- "$(dirname -- "$0")/../../.." && pwd)
 source "$root/tests/target/relay/guest-pair.sh"
+unset GUEST_LIMIT # the checks below expect the default limit of 2
 
 guest_pair iec-g1
 [[ $relay_guest == iec-g1 && $breaker_guest == iec-g2 ]]
