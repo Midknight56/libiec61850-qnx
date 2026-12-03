@@ -18,14 +18,15 @@ CLIPS = {
     "02-repeats": (12, "Repeated messages count as one trip per fault."),
     "03-client": (10, "The client reads a value and receives a report."),
     "04-settings": (12, "The helper rejects the request and keeps the last good settings."),
-    "05-gate": (9, "All nine checks pass."),
+    "05-gate": (9, "Every gate check passes."),
 }
+GATE_ROWS = 10
 STILLS = {"01-fault": 6, "03-client": 4, "04-settings": 10}
 REQUIRED = {
     "02-repeats": ("uname -a", "Planted faults: 3", "Breaker stopped: 3 open, 6 duplicate trip frames"),
     "03-client": ("PASS: read", "Subscribed and received"),
     "04-settings": ("11000", "Rejected", "Accepted file unchanged."),
-    "05-gate": ("Fresh clone  /  2 December 2026",
+    "05-gate": ("Fresh clone  /  3 December 2026",
                 "Receive every fault trip and stay quiet without faults"),
 }
 BANNED = re.compile(
@@ -211,8 +212,8 @@ def check(output, work):
         for phrase in REQUIRED.get(stem, ()):
             if not any(plain(phrase) in frame for frame in body):
                 raise ValueError(f"{clip.name}: missing screen text {phrase!r}")
-        if stem == "05-gate" and any(frame.split().count("pass") != 9 for frame in body):
-            raise ValueError(f"{clip.name}: expected nine passing rows on screen")
+        if stem == "05-gate" and any(frame.split().count("pass") != GATE_ROWS for frame in body):
+            raise ValueError(f"{clip.name}: expected a passing result on every gate row")
         total += duration
         print(f"PASS {clip.name}: {duration} s, all {len(words)} frames checked ({unique} distinct).")
     if total >= 180:

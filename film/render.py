@@ -23,8 +23,9 @@ TEXT = "#edf4f6"
 MUTED = "#b9cbd0"
 MINT = "#97edce"
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
-GATE = OUTPUT.parent / "gate-lead-20261202-repo-qvm.md"
-GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]
+GATE = OUTPUT.parent / "gate-lead-20261203-fresh.md"
+GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
+GATE_DATE = "3 December 2026"
 TERMINAL = ("02-repeats", "03-client", "04-settings")
 
 
@@ -45,24 +46,40 @@ def canvas(stem):
     return image, draw
 
 
-def gate_card():
-    rows = re.findall(r"^\| (T\d+) \| (.*?) \| (PASS) \|$", GATE.read_text(), re.M)
+def gate_rows():
+    text = GATE.read_text(encoding="utf-8")
+    rows = re.findall(r"^\| (T\d+) \| (.*?) \| (PASS|FAIL) \|$", text, re.M)
     if [number for number, _, _ in rows] != GATE_ORDER:
-        raise ValueError("Expected all nine passing checks in the project receipt")
+        raise ValueError("Expected every gate row in the project receipt")
+    reruns = []
+    for number, _, result in rows:
+        if result == "FAIL":
+            section = re.search(rf"^## {number} rerun$(.*?)(?=^## )", text, re.M | re.S)
+            if not section or "FAIL" in section[1] or not re.search(r"^exit 0$", section[1], re.M):
+                raise ValueError(f"{number} failed and has no passing rerun in the receipt")
+            reruns.append(number)
+    return [(number, title, "PASS") for number, title, _ in rows], reruns
+
+
+def gate_card():
+    rows, reruns = gate_rows()
     image, draw = canvas("05-gate")
     label(draw, (90, 60), "Project check results", 72, face="Sans-Bold")
-    label(draw, (94, 160), "Fresh clone  /  2 December 2026", 36, MUTED)
+    label(draw, (94, 160), f"Fresh clone  /  {GATE_DATE}", 36, MUTED)
     draw.rounded_rectangle((90, 232, 1830, 912), radius=14, fill=PANEL, outline=EDGE, width=2)
     label(draw, (128, 251), "Check", 30, MUTED, "Sans-Bold")
     label(draw, (1620, 251), "Result", 30, MUTED, "Sans-Bold")
     for index, (number, title, result) in enumerate(rows):
-        y = 319 + index * 63
-        draw.line((128, y - 12, 1792, y - 12), fill=EDGE)
-        label(draw, (128, y), number, 35, MINT, "SansMono")
+        y = 312 + index * 54
+        draw.line((128, y - 10, 1792, y - 10), fill=EDGE)
+        label(draw, (128, y), number, 33, MINT, "SansMono")
         if number == "T6":
             title = "Receive every fault trip and stay quiet without faults"
-        label(draw, (245, y), title, 35)
-        label(draw, (1620, y), result, 35, MINT, "Sans-Bold")
+        label(draw, (245, y), title, 33)
+        label(draw, (1620, y), result, 33, MINT, "Sans-Bold")
+    if reruns:
+        label(draw, (128, 860), f"{' and '.join(reruns)} ran again on a fresh clone after a fix to the test itself.",
+              28, MUTED)
     return image
 
 

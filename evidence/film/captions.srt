@@ -16,4 +16,4 @@ The helper rejects the request and keeps the last good settings.
 
 5
 00:00:46,000 --> 00:00:55,000
-All nine checks pass.
+Every gate check passes.

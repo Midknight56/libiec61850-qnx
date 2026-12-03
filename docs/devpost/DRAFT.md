@@ -74,4 +74,4 @@ Pull request URL: N/A until opened
 * 00:12 Repeated messages count as one trip per fault. [Captions](../../evidence/film/captions.srt)
 * 00:24 The client reads a value and receives a report. [Captions](../../evidence/film/captions.srt)
 * 00:34 The helper rejects the request and keeps the last good settings. [Captions](../../evidence/film/captions.srt)
-* 00:46 All nine checks pass. [Captions](../../evidence/film/captions.srt)
+* 00:46 Every gate check passes. [Captions](../../evidence/film/captions.srt)
