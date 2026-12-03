@@ -13,7 +13,7 @@
 2. The guest manager is `tools/qvm` in this repository. The scripts call it from there, so there is nothing to install. It runs QEMU through systemd when the account has passwordless sudo, and otherwise in the background without root. It uses KVM when `/dev/kvm` is usable and runs slower without it. It reads `disk-qemu` and `ifs.bin` from `$HOME/qsti/qemu/output` by default. Set `QVM_IMG` to the image output folder if you installed it elsewhere.
 3. Install the host build and test packages. The scripts fetch the source into the work folder.
    ```bash
-   sudo apt install build-essential binutils cmake ninja-build git curl python3 openssh-client sshpass qemu-system-x86 qemu-utils python3-pil software-properties-common
+   sudo apt install build-essential binutils cmake ninja-build git curl unzip python3 openssh-client sshpass qemu-system-x86 qemu-utils python3-pil software-properties-common
    ```
 4. Install a browser that can run without a window for the page check. The check looks for `$HOME/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell`. Set `CHROME` to the full executable path for another install.
 5. Install tshark 4.2.3 or newer to decode the GOOSE frames. See the [download page](https://www.wireshark.org/download.html) for the Ubuntu package source.
@@ -24,7 +24,11 @@
    tshark --version
    ```
    To use another copy, set `TSHARK` to its path.
-6. From the root of a fresh copy, run the full check. It builds the code and starts and stops its own guests.
+6. The secure link and logging checks fetch mbedTLS and SQLite before building. To fetch them for a separate build, set `FOUNDATION_WORK` to that build's folder outside the repository. Run the fetch script from the repository root.
+   ```bash
+   bash scripts/fetch-third-party.sh
+   ```
+7. From the root of a fresh copy, run the full check. It builds the code and starts and stops its own guests.
    ```bash
    source "$HOME/qnx800/qnxsdp-env.sh"
    FOUNDATION_WORK=$(mktemp -d "$HOME/iec61850.XXXXXX") || exit 1
@@ -33,7 +37,7 @@
    bash scripts/gate.sh
    ```
    The script prints the check table and the path to its logs under `FOUNDATION_WORK`.
-7. Start the lab yourself.
+8. Start the lab yourself.
    ```bash
    bash scripts/demo.sh
    ```

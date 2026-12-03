@@ -151,10 +151,8 @@ def browser_check(chrome, scratch, url, finish_line, reject=None, breaker_log=No
         if breaker_log is not None:
             assert page["faults"] == [["1", "Breaker open", "100 ms", "4 ms"]], page
             assert page["counts"] == [], page
-            breaker_log.write_text("Breaker opened: 1\nBreaker stopped: 1 open, 2 duplicate trip frames")
             with urlopen(url + "breaker-log", timeout=5) as response:
                 assert response.read() == breaker_log.read_bytes()
-            assert read_page()["counts"] == []
             with breaker_log.open("a") as stream:
                 stream.write("\n")
             until(read_page, lambda value: value["counts"] == ["1", "2"])
@@ -172,6 +170,8 @@ def host_page(root, work, scratch, chrome):
     log = scratch / "events.jsonl"
     fixture = (Path(__file__).parent / "core-events.jsonl").read_bytes()
     log.write_bytes(fixture.rstrip(b"\r\n"))
+    breaker_log = state / "breaker.log"
+    breaker_log.write_text("Breaker opened: 1\nBreaker stopped: 1 open, 2 duplicate trip frames")
 
     with subprocess.Popen(
         [work / "relay-page", "0", root / "demo/page", log, state], stdout=subprocess.PIPE,
@@ -191,7 +191,7 @@ def host_page(root, work, scratch, chrome):
                 result = run_helper(root, work, state, REJECTED[2][0])
                 assert result.returncode == 1, result.stderr
 
-            browser_check(chrome, scratch, url, finish, reject, state / "breaker.log")
+            browser_check(chrome, scratch, url, finish, reject, breaker_log)
         finally:
             server.terminate()
             server.wait(timeout=5)

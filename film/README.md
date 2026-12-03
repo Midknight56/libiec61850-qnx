@@ -1,46 +1,41 @@
 # Grid relay film
 
-Play the five clips in order. They run for 55 seconds with no audio.
+Play the seven clips in order. They run for 55 seconds with no audio.
+The status page fills 35 seconds, including the closing hold.
 The captions on screen match the words and times in `captions.srt`.
 
-| Clip | Length | Source | What it shows |
-| --- | ---: | --- | --- |
-| Fault | 12 s | Live browser capture on the QNX guest | The breaker starts closed. The relay picks up the fault. The trip and open rows show the relay clock. |
-| Repeats | 12 s | QNX terminal recording | The relay runs three faults. The breaker opens three times and counts six duplicate trip frames. |
-| Client | 10 s | QNX terminal recording | The client reads a value and receives a report from the server on the same guest. |
-| Settings | 12 s | Local terminal recording | The settings helper rejects the unsafe pickup value. The accepted file stays the same. |
-| Results | 9 s | Final card | 9 of 10 gate checks passed on a fresh clone on 3 December 2026. T7 failed: 2 of 1000 breaker acknowledgements came more than 8 ms after the trip. |
+| Start | Clip | Length | Source | What it shows |
+| --- | --- | ---: | --- | --- |
+| 00:00 | Fault | 12 s | Live status page | Pickup, trip, and breaker open for one fault. |
+| 00:12 | Repeats | 12 s | Live status page | Three faults appear in order. The breaker log reports three opens and six duplicate trip frames. |
+| 00:24 | Load | 8 s | Live status page | Two busy processes run while the page shows pickup to trip and trip to acknowledgement for each fault. |
+| 00:32 | Client | 6 s | Original terminal recording | The client reads a value and receives a report. |
+| 00:38 | Settings | 8 s | Original terminal recording | The helper rejects the unsafe value and keeps the last good settings. |
+| 00:46 | Results | 6 s | Results card | The fresh clone check on 3 December 2026 passed 9 of 10 rows. T7 failed. |
+| 00:52 | Page | 3 s | Last frame of the load clip | The film ends on the page with all three fault rows. |
 
-The opening records the page served directly by the QNX guest. The browser
-starts recording before the fault is sent to the running relay. A valid
-1500 ms pickup delay lets the viewer see the pickup state. The trip and open
-rows then appear together at the next page refresh. The page displays their
-original relay clock values. All 12 seconds come from the live page.
-
-The source box says `Current generator`. It refers to the relay's signal
-generator. The recording shows the whole page, including the settings panel.
-It adjusts spacing and type size for reading. The page reads the live event
-file from the guest throughout the take.
-
-The terminal pictures use the original text and times from the recordings.
-Each clip holds the final screen so there is time to read the result.
+The browser records the page served by the relay guest. It starts before
+each fault run. In the opening clip, a 1500 ms pickup delay gives the viewer
+time to see pickup before the trip. The repeat clip displays the final
+counts once the breaker writes its summary. The load clip uses a 1000 ms
+pickup setting so the fault rows appear one at a time. The page subtracts
+relay clock readings for each fault. The capture changes type size and
+spacing and shows the panels that fit each clip.
 
 ## Rebuild
 
-Run from the repository root in the Linux shell. The guest kit, hidden
-browser from the local browser cache, terminal recorder, and media programs
-must be installed. The encoder, probe and text reader must be on the PATH.
-The settings helper uses the local model with networking disabled.
+Run from the repository root in the Linux shell. Use a headless browser,
+the guest kit, a video encoder and probe, and a text reader. The client
+and settings clips use the original recordings in `evidence/film/capture/`.
 
 ```bash
 bash film/make.sh capture
 ```
 
-The build and raw run logs are under `FILM_WORK`. The default path is
-`~/build/libiec61850-qnx/g-b/live-film`. Set `CHROME` for a different hidden browser.
-Set `FILM_MODEL` and `FILM_COMPLETION` if the local model paths differ.
-`evidence/film/capture/` holds the media sources for the submitted film.
-`shutdown.txt` records the browser exit and both guest states.
+Set `FILM_WORK` for a separate build and capture folder. The default is
+`~/build/libiec61850-qnx/12-X/film`. Set `CHROME` to choose a different
+headless browser. Set `GUEST_PREFIX` to choose a separate guest pair.
+Only the load capture takes the lock at `/tmp/qnx-timing.lock`.
 
 ```bash
 bash film/make.sh build
@@ -51,9 +46,10 @@ bash film/make.sh planted
 ```
 
 The last command writes a blocked word into a temporary copy of a still.
-It must exit with status 1. It leaves the delivered media untouched.
+It must exit with status 1. The delivered media stays intact.
 
-The check compares each opening frame with the timed browser source. It
-requires the source box text in every opening frame and checks every frame
-for blocked words. It reads identical pictures once. The three stills come
-from clips 1, 3, and 4.
+The check reads every frame and reads identical pictures once. It compares
+the page frames with the browser sources and checks the captions, the
+fault order, the breaker totals and the relay clock delays. The capture
+folder holds the original pictures and their live source records.
+`shutdown.txt` records the browser exits and both guest states.

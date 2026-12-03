@@ -157,6 +157,13 @@ def render(work, scratch):
     files = {name for stem in BROWSER_CLIPS for name in sources(stem)[1]}
     for filename in files:
         shutil.copyfile(run / filename, source / filename)
+    timing_receipt = source / "02-timing.json"
+    timing = json.loads(timing_receipt.read_text())
+    timing["busy_processes"] = {
+        when: [int(pid) for pid in (run / f"load-{when}.txt").read_text().splitlines()]
+        for when in ("before", "after")
+    }
+    timing_receipt.write_text(json.dumps(timing, indent=2) + "\n")
     (source / "02-repeats.cast").unlink(missing_ok=True)
     shutil.copyfile(run / "shutdown.txt", OUTPUT / "shutdown.txt")
 

@@ -1,2 +1,1 @@
-FAIL film: source box text missing in the opening clip
-PASS all 288 opening frames match the live browser capture.
+FAIL film: missing clips: 02-timing.mp4, 06-page.mp4

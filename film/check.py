@@ -32,7 +32,8 @@ REQUIRED = {
     "03-client": ("PASS: read", "Subscribed and received"),
     "04-settings": ("11000", "Rejected", "Accepted file unchanged."),
     "05-gate": ("Fresh clone  /  3 December 2026",
-                "Receive every fault trip and stay quiet without faults"),
+                "Receive every fault trip and stay quiet without faults",
+                "T7 Deliver trips during load and restart FAIL"),
 }
 BANNED = re.compile(
     r"\b(?:qemu|wireshark|tshark|simulated|fake|sample|lane|worker|lead|chromium|chrome|"
@@ -80,6 +81,8 @@ def pixels(path):
 def read_words(image, stem=None):
     # Block mode keeps the event columns together. Sparse mode also reads isolated headings.
     layouts = ("6", "11") if stem in (*BROWSER_CLIPS, "06-page") else ("11",)
+    if stem == "05-gate":
+        layouts = ("6",)
     reads = []
     for layout in layouts:
         result = subprocess.run(
@@ -144,7 +147,7 @@ def check_record(stem, record):
     observed = record["observed"]
     opens = list(observed["faults"].values())
     if (list(observed["faults"]) != [str(i) for i in range(1, count + 1)]
-            or not 0 < observed["pickup"] < opens[0]
+            or observed["pickup"] is None or not 0 < observed["pickup"] < opens[0]
             or any(a >= b for a, b in zip(opens, opens[1:]))
             or opens[-1] >= (duration - 1) * RATE):
         raise ValueError(f"{stem}: faults did not appear in order during capture")
@@ -154,8 +157,14 @@ def check_record(stem, record):
         if (totals != [(str(count), str(count * 2))]
                 or re.findall(r"^Breaker opened: (\d+)$", log, re.M) != list(observed["faults"])
                 or record["page"]["totals"] != list(totals[0])
+                or observed["totals"] is None
                 or not opens[-1] <= observed["totals"] < (duration - 1) * RATE):
             raise ValueError("repeat totals differ from what the breaker and page reported")
+    if stem == "02-timing":
+        busy = record["busy_processes"]
+        if (len(set(busy["before"])) != 2 or busy["before"] != busy["after"]
+                or any(pid <= 0 for pid in busy["before"])):
+            raise ValueError("the same two busy processes must be present before and after capture")
 
 
 def check_manifest(output, work):
@@ -181,8 +190,9 @@ def check_manifest(output, work):
         records[stem] = record
         check_source(output, work, stem, stem, "fps=24")
     last = CLIPS[HOLD_SOURCE][0] * RATE - 1
+    hold = CLIPS["06-page"][0] * RATE
     check_source(output, work, "06-page", HOLD_SOURCE,
-                 f"trim=start_frame={last},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop={3 * RATE},fps=24")
+                 f"trim=start_frame={last},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop={hold},fps=24")
     return records
 
 
@@ -212,7 +222,7 @@ def read_frames(stem, clip, work, count):
     selection = "+".join(f"eq(n,{index})" for index in first.values())
     media("ffmpeg", "-v", "error", "-threads", 2, "-i", clip, "-vf", f"select='{selection}'",
           "-fps_mode", "passthrough", "-threads", 1, work / f"{stem}-%04d.png")
-    images = sorted(work.glob(f"{stem}-*.png"))
+    images = sorted(work.glob(f"{stem}-[0-9][0-9][0-9][0-9].png"))
     if len(images) != len(first):
         raise ValueError(f"{clip.name}: unique frame count differs")
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -260,7 +270,7 @@ def check_fault_page(stem, body, record):
         previous = first
     if not timing:
         opens, duplicates = record["page"]["totals"]
-        phrases += [f"breaker opens {opens}", f"duplicate trip frames {duplicates}"]
+        phrases.append(f"breaker opens duplicate trip frames {opens} {duplicates}")
     if any(not all(phrase in frame for phrase in phrases) for frame in last_second):
         raise ValueError(f"{stem}: missing final fault rows or breaker totals")
     print(f"PASS {stem}: all three fault rows and {'relay clock delays' if timing else 'breaker totals'} visible.")

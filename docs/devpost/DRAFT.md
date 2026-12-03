@@ -71,7 +71,9 @@ Pull request URL: N/A until opened
 ## Video guide
 
 * 00:00 Pickup, trip, then breaker open on the status page. [Captions](../../evidence/film/captions.srt)
-* 00:12 Repeated messages count as one trip per fault. [Captions](../../evidence/film/captions.srt)
-* 00:24 The client reads a value and receives a report. [Captions](../../evidence/film/captions.srt)
-* 00:34 The helper rejects the request and keeps the last good settings. [Captions](../../evidence/film/captions.srt)
-* 00:46 9 of 10 gate checks pass. [Captions](../../evidence/film/captions.srt)
+* 00:12 The page shows three faults and the breaker totals. [Captions](../../evidence/film/captions.srt)
+* 00:24 The page shows relay clock times for each fault while two busy processes run. [Captions](../../evidence/film/captions.srt)
+* 00:32 The client reads a value and receives a report. [Captions](../../evidence/film/captions.srt)
+* 00:38 The helper rejects the request and keeps the last good settings. [Captions](../../evidence/film/captions.srt)
+* 00:46 The results card shows 9 of 10 checks passed and T7 failed. [Captions](../../evidence/film/captions.srt)
+* 00:52 The film ends on the status page. [Captions](../../evidence/film/captions.srt)

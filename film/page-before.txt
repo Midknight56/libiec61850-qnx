@@ -1,21 +1,26 @@
-make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page'
-make -C ../relay relay-check OUT="/home/qnx/build/libiec61850-qnx/g-b/page-source-t8"
-make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/relay'
-gcc  -std=c99 -Wall -Wextra -Werror -pedantic ../../../demo/gridrelay/core/relay-check.c ../../../demo/gridrelay/core/relay.c   -o "/home/qnx/build/libiec61850-qnx/g-b/page-source-t8/relay-check"
-make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/relay'
-make -C "../../../demo/page" host OUT="/home/qnx/build/libiec61850-qnx/g-b/page-source-t8" CC="gcc" CFLAGS="-std=c99 -Wall -Wextra -Werror -pedantic"
-make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/demo/page'
-gcc  -std=c99 -Wall -Wextra -Werror -pedantic server.c   -o "/home/qnx/build/libiec61850-qnx/g-b/page-source-t8/relay-page"
-make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/demo/page'
-python3 test_page.py "../../.." "/home/qnx/build/libiec61850-qnx/g-b/page-source-t8" --chrome "/home/qnx/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell"
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/tests/host/page'
+make -C ../relay relay-check OUT="/home/qnx/build/libiec61850-qnx/12-X/page"
+make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/tests/host/relay'
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic ../../../demo/gridrelay/core/relay-check.c ../../../demo/gridrelay/core/relay.c   -o "/home/qnx/build/libiec61850-qnx/12-X/page/relay-check"
+make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/tests/host/relay'
+python3 test_page.py "../../.." "/home/qnx/build/libiec61850-qnx/12-X/page" --settings
+PASS: accepted settings and three checker rejections preserve the last accepted file
+make -C "../../../demo/page" host OUT="/home/qnx/build/libiec61850-qnx/12-X/page" CC="gcc" CFLAGS="-std=c99 -Wall -Wextra -Werror -pedantic"
+make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/demo/page'
+gcc  -std=c99 -Wall -Wextra -Werror -pedantic server.c   -o "/home/qnx/build/libiec61850-qnx/12-X/page/relay-page"
+make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/demo/page'
+python3 test_page.py "../../.." "/home/qnx/build/libiec61850-qnx/12-X/page" --chrome "/home/qnx/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell"
+PASS: headless page shows pickup, trip and breaker open in order with A and ms
+PASS: breaker stays closed until the acknowledgement newline arrives
+PASS: page shows checker rejection and keeps accepted settings visible
 Traceback (most recent call last):
-  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page/test_page.py", line 202, in <module>
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/tests/host/page/test_page.py", line 221, in <module>
     host_page(args.root, args.work, Path(folder), args.chrome)
-  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page/test_page.py", line 175, in host_page
-    browser_check(chrome, scratch, url, finish, reject)
-  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page/test_page.py", line 132, in browser_check
-    assert page["equipment"] == ["Source\nCurrent generator", "Breaker\nClosed", "Line\nTrip sent"], page
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: {'rows': [['1', '1000 ms', 'Pickup', '600 A'], ['1', '1100 ms', 'Trip', '625.5 A']], 'equipment': ['Source\nSimulated current', 'Breaker\nClosed', 'Line\nTrip sent'], 'settings': 'pickup_a = 600\ndelay_ms = 100\ncurve = definite_time\nhysteresis_a = 20\n', 'result': 'Accepted\n'}
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/tests/host/page/test_page.py", line 194, in host_page
+    browser_check(chrome, scratch, url, finish, reject, state / "breaker.log")
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/tests/host/page/test_page.py", line 152, in browser_check
+    assert page["faults"] == [["1", "Breaker open", "100 ms", "4 ms"]], page
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'rows': [['1', '1000 ms', 'Pickup', '600 A'], ['1', '1100 ms', 'Trip', '625.5 A'], ['1', '1104 ms', 'Breaker open', '625.5 A']], 'equipment': ['Source\nCurrent generator', 'Breaker\nOpen', 'Line\nIsolated'], 'faults': [], 'counts': [], 'settings': 'pickup_a = 600\ndelay_ms = 100\ncurve = definite_time\nhysteresis_a = 20\n', 'result': 'Rejected\nRELAY_ERR_FORMAT\n'}
 make: *** [Makefile:19: test-page] Error 1
-make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-page-source/tests/host/page'
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/tests/host/page'
