@@ -17,10 +17,12 @@ guest_pair() {
 }
 
 guest_slot_free() {
-    local needed=${1:-1}
-    qvm list | awk -v needed="$needed" '
+    # GUEST_LIMIT is how many test guests this PC may run at once (default 2).
+    local needed=${1:-1} limit=${GUEST_LIMIT:-2}
+    [[ $limit =~ ^[1-9][0-9]?$ ]] || { echo 'Set GUEST_LIMIT to a number from 1 to 99.' >&2; return 2; }
+    qvm list | awk -v needed="$needed" -v limit="$limit" '
         /^(dcmtk|iec)-/ && $2 == "active" { active++ }
-        END { exit (active + needed > 2) }
+        END { exit (active + needed > limit) }
     '
 }
 

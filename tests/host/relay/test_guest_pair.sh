@@ -35,5 +35,8 @@ if active_test_guests 2>/dev/null; then exit 1; fi
 listing+=$'\ndcmtk-g1 active 22240'
 if guest_slot_free; then exit 1; fi
 if active_test_guests 2>/dev/null; then exit 1; fi
+GUEST_LIMIT=4 guest_slot_free 2
+if GUEST_LIMIT=4 guest_slot_free 3; then exit 1; fi
+if GUEST_LIMIT=x guest_slot_free 2>/dev/null; then exit 1; fi
 
 echo 'PASS: guest pair names, shared guest slots and active test pair.'
