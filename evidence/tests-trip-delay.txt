@@ -1,3 +1,5 @@
+Note added 3 December 2026: the line about the busy processes and priority 10 below states what the script intended. Nobody read that priority back on the guest in this run. The run output below is unchanged.
+
 CPU load batch with the relay priorities: relay 20, trip sender 21, event writer 10.
 Two busy processes ran on the relay guest at the normal user priority, 10.
 The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.

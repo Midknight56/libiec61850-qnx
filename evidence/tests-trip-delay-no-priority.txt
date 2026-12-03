@@ -1,3 +1,5 @@
+Note added 3 December 2026: "the same as the busy processes" below states what the script intended. Nobody read the busy processes' priority back on the guest in this run. The run output below is unchanged.
+
 Control batch with all relay threads at priority 10, the same as the busy processes.
 The relay and breaker guests each have 2 CPUs and 2 GiB. The test is limited to 2 guests.
 PASS: 1000 of 1000 trips delivered and acknowledged.

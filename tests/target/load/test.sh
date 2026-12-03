@@ -94,6 +94,15 @@ card=$(print_bus_card "$BREAKER_GUEST")
 read -r _ _ _ BREAKER_BUS _ <<<"$card"
 export RELAY_BUS BREAKER_BUS
 drive() { timeout 45 bash "$driver" "$@"; }
+read_priorities() {
+    # Read the priorities back on the relay guest while the batch load runs.
+    {
+        echo "Priorities read back with pidin on the relay guest, $1 batch:"
+        qvm ssh "$RELAY_GUEST" 'for file in /tmp/t7-cpu-1.pid /tmp/t7-cpu-2.pid /tmp/t7/relay.pid; do
+            pidin -p "$(cat "$file")"
+        done' || echo "pidin could not be read"
+    } >>"$LOAD_OUTPUT/priorities.txt" 2>&1
+}
 drive start
 
 start_cpu
@@ -152,6 +161,7 @@ drive batch-start
 start_cpu
 cpu_ready
 batch_guests=$(active_test_guests host)
+read_priorities normal
 timeout 260 bash "$driver" batch-run
 cpu_ready
 active_test_guests >/dev/null
@@ -171,6 +181,7 @@ qvm ssh "$RELAY_GUEST" "grep -qx 'Priority setting: all relay threads at 10' /tm
 start_cpu
 cpu_ready
 control_guests=$(active_test_guests host)
+read_priorities control
 timeout 260 bash "$driver" batch-run
 cpu_ready
 active_test_guests >/dev/null
@@ -188,6 +199,7 @@ stop_cpu
     echo 'PASS: 3 independent trips and 3 breaker acknowledgements.'
     cat "$LOAD_OUTPUT/trip-delay.txt"
     cat "$LOAD_OUTPUT/trip-delay-no-priority.txt"
+    cat "$LOAD_OUTPUT/priorities.txt"
 } >"$LOAD_OUTPUT/receipts.txt"
 
 stop_guests
@@ -197,5 +209,6 @@ if $record; then
     cp "$LOAD_OUTPUT/receipts.txt" "$here/receipts-after.txt"
     cp "$LOAD_OUTPUT/trip-delay.txt" "$root/evidence/tests-trip-delay.txt"
     cp "$LOAD_OUTPUT/trip-delay-no-priority.txt" "$root/evidence/tests-trip-delay-no-priority.txt"
+    cp "$LOAD_OUTPUT/priorities.txt" "$root/evidence/tests-trip-delay-priorities.txt"
 fi
 cat "$LOAD_OUTPUT/receipts.txt"
