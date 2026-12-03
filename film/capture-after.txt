@@ -9,8 +9,8 @@ Browser closed. Process 3734762 exited. Profile has no running processes.
 Captured 144 live browser frames for 02-repeats.
 Browser closed. Process 30382 exited. Profile has no running processes.
 Captured 96 live browser frames for 02-timing.
-Guest l5-sol-x-1 down. State inactive.
-Guest l5-sol-x-2 down. State inactive.
+Guest iec-film-1 down. State inactive.
+Guest iec-film-2 down. State inactive.
 PASS 01-fault: all 288 frames match the live browser source.
 PASS 02-repeats: all 288 frames match the live browser source.
 PASS 02-timing: all 192 frames match the live browser source.

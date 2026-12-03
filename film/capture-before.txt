@@ -16,8 +16,8 @@ Traceback (most recent call last):
     helpers["until"](read_page, lambda page: page["status"] == "Live relay log")
                                              ~~~~^^^^^^^^^^
 KeyError: 'status'
-Guest l5-sol-x-1 down. State inactive.
-Guest l5-sol-x-2 down. State inactive.
+Guest iec-film-1 down. State inactive.
+Guest iec-film-2 down. State inactive.
 Traceback (most recent call last):
   File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/test_capture.py", line 20, in <module>
     assert page["status"] == "", page
@@ -41,8 +41,8 @@ Traceback (most recent call last):
   File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/check.py", line 120, in fault_rows
     raise ValueError(f"expected {count} complete fault cycles")
 ValueError: expected 3 complete fault cycles
-Guest l5-sol-x-1 down. State inactive.
-Guest l5-sol-x-2 down. State inactive.
+Guest iec-film-1 down. State inactive.
+Guest iec-film-2 down. State inactive.
 
 Load capture with the fresh fault source:
 PASS: reading a blank tab gives an empty status until the page loads
@@ -61,8 +61,8 @@ Traceback (most recent call last):
   File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/check.py", line 120, in fault_rows
     raise ValueError(f"expected {count} complete fault cycles")
 ValueError: expected 3 complete fault cycles
-Guest l5-sol-x-1 down. State inactive.
-Guest l5-sol-x-2 down. State inactive.
+Guest iec-film-1 down. State inactive.
+Guest iec-film-2 down. State inactive.
 PASS: reading a blank tab gives an empty status until the page loads
 Traceback (most recent call last):
   File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/test_capture.py", line 49, in <module>
@@ -83,8 +83,8 @@ Browser closed. Process 3123353 exited. Profile has no running processes.
 Captured 144 live browser frames for 02-repeats.
 Browser closed. Process 3623199 exited. Profile has no running processes.
 Captured 96 live browser frames for 02-timing.
-Guest l5-sol-x-1 down. State inactive.
-Guest l5-sol-x-2 down. State inactive.
+Guest iec-film-1 down. State inactive.
+Guest iec-film-2 down. State inactive.
 FAIL film: 02-timing: missing or out of order fault row '1 breaker open 1000 ms 2 ms'
 PASS 01-fault: all 288 frames match the live browser source.
 PASS 02-repeats: all 288 frames match the live browser source.

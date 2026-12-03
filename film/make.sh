@@ -6,7 +6,7 @@ mode=${1:-capture}
 work=${FILM_WORK:-$HOME/build/libiec61850-qnx/12-X/film}
 mkdir -p "$work"
 work=$(cd "$work" && pwd)
-export FOUNDATION_WORK="$work/build" GUEST_PREFIX=${GUEST_PREFIX:-l5-sol-x}
+export FOUNDATION_WORK="$work/build" GUEST_PREFIX=${GUEST_PREFIX:-iec-film}
 export FILM_WORK="$work" FILM_SOURCE="$work/source"
 export PYTHONDONTWRITEBYTECODE=1
 unset DISPLAY WAYLAND_DISPLAY
