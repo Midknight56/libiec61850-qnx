@@ -98,9 +98,9 @@ read_priorities() {
     # Read the priorities back on the relay guest while the batch load runs.
     {
         echo "Priorities read back with pidin on the relay guest, $1 batch:"
-        qvm ssh "$RELAY_GUEST" 'for file in /tmp/t7-cpu-1.pid /tmp/t7-cpu-2.pid /tmp/t7/relay.pid; do
-            pidin -p "$(cat "$file")"
-        done' || echo "pidin could not be read"
+        # The relay runs as root, so pidin needs root to read its threads.
+        qvm sudo "$RELAY_GUEST" 'for file in /tmp/t7-cpu-1.pid /tmp/t7-cpu-2.pid /tmp/t7/relay.pid; do pidin -p $(cat $file); done' ||
+            echo "pidin could not be read"
     } >>"$LOAD_OUTPUT/priorities.txt" 2>&1
 }
 drive start
