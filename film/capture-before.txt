@@ -23,3 +23,23 @@ Traceback (most recent call last):
     assert page["status"] == "", page
            ~~~~^^^^^^^^^^
 KeyError: 'status'
+
+Load capture with the idle fault source:
+PASS: reading a blank tab gives an empty status until the page loads
+Build log is in /home/qnx/build/libiec61850-qnx/12-X/film/build.log.
+Film build ready.
+Browser closed. Process 3557748 exited. Profile has no running processes.
+Captured 144 live browser frames for 01-fault.
+Browser closed. Process 3567856 exited. Profile has no running processes.
+Captured 144 live browser frames for 02-repeats.
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/capture.py", line 183, in <module>
+    capture(args, frames, Path(scratch) / "profile")
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/capture.py", line 141, in capture
+    assert page["faults"] == fault_rows(events, 1 if args.stem == "01-fault" else 3)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/libiec61850-qnx-12-X-film-page/film/check.py", line 120, in fault_rows
+    raise ValueError(f"expected {count} complete fault cycles")
+ValueError: expected 3 complete fault cycles
+Guest l5-sol-x-1 down. State inactive.
+Guest l5-sol-x-2 down. State inactive.

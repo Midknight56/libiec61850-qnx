@@ -37,6 +37,15 @@ port() {
 
 case ${1:-} in
     trigger)
+        if [[ $2 == 02-timing ]]; then
+            # Start the fault source on camera without leaving it idle in the lock queue.
+            qvm sudo "$relay" "cd /tmp/film && {
+                env GRID_PEER_MAC=$FILM_BREAKER_MAC ./grid-relay $FILM_RELAY_CARD \
+                    load.conf events.jsonl faults 3 </dev/null >relay-load.log 2>&1 &
+                echo \$! >relay.pid
+            }"
+            exit
+        fi
         qvm sudo "$relay" 'kill -s USR1 $(cat /tmp/film/relay.pid)'
         if [[ $2 == 02-repeats ]]; then
             wait_line "$relay" '^Planted faults: 3$' relay-repeats.log
@@ -90,6 +99,10 @@ pair=$FILM_SOURCE/scripts/run-two-guests.sh
 cleanup() {
     local status=$?
     trap - EXIT
+    if (( status != 0 )) && [[ -f $run/load-before.txt ]]; then
+        QVM_TIMEOUT=10 qvm ssh "$relay" 'cat /tmp/film/relay-load.log' >"$run/load-relay.log" 2>&1 || :
+        QVM_TIMEOUT=10 qvm ssh "$breaker" 'cat /tmp/film/breaker-load.log' >"$run/load-breaker.log" 2>&1 || :
+    fi
     bash "$pair" --down >"$run/guest-stop.log" 2>&1 || status=1
     local name state
     for name in "$relay" "$breaker"; do
@@ -121,6 +134,7 @@ read -r breaker_card breaker_mac < <(awk -v name="$breaker" '$1 == name {gsub(/[
 [[ $relay_card =~ ^[[:alnum:]_]+$ && $breaker_card =~ ^[[:alnum:]_]+$ ]]
 mac='^([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}$'
 [[ $relay_mac =~ $mac && $breaker_mac =~ $mac ]]
+export FILM_RELAY_CARD="$relay_card" FILM_BREAKER_MAC="$breaker_mac"
 
 cat >"$run/current.conf" <<'EOF'
 pickup_a = 600
@@ -187,10 +201,9 @@ encode_page 02-repeats
 stop_relay
 
 start_breaker breaker-load.log --test-reclose
-start_relay load load.conf batch 3
+qvm ssh "$relay" 'cd /tmp/film && : >events.jsonl && rm -f breaker.log'
 flock /tmp/qnx-timing.lock bash film/record.sh timing
 encode_page 02-timing
-stop_relay
 stop_process "$breaker" breaker
 wait_line "$breaker" '^Breaker stopped:' breaker-load.log
 sed -n '/^Browser closed\./p' "$run/browser.log" >"$run/shutdown.txt"
