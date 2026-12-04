@@ -40,7 +40,7 @@
   "05-gate": {
     "source": "card",
     "files": {},
-    "clip_sha256": "19a0e7b3d2187882ebc16890beeff5fdaaeec8a3f3280dbba36b6b0c3571505e"
+    "clip_sha256": "99a37c99a80c7364f0a440f6768443fdfeff12d83267e76118e57eb2f4bb329e"
   },
   "06-page": {
     "source": "browser hold",

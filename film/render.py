@@ -24,9 +24,9 @@ MUTED = "#b9cbd0"
 MINT = "#97edce"
 CORAL = "#ff9f8a"
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
-GATE = OUTPUT.parent / "gate-20261203-final.md"
+GATE = OUTPUT.parent / "gate-20261204.md"
 GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
-GATE_DATE = "3 December 2026"
+GATE_DATE = "4 December 2026"
 # Clips that show live relay clock times carry the note beside their caption.
 TIMED = {*BROWSER_CLIPS, "06-page"}
 
@@ -77,7 +77,7 @@ def gate_card():
             title = "Receive every fault trip and stay quiet without faults"
         label(draw, (245, y), title, 33)
         label(draw, (1620, y), result, 33, MINT if result == "PASS" else CORAL, "Sans-Bold")
-    label(draw, (128, 860), "T7 from a rerun: the first run overlapped other load, shown in the record, not counted.",
+    label(draw, (128, 860), "T7: 0 of 1000 breaker acknowledgements came more than 8 ms after the trip.",
           28, MUTED)
     return image
 

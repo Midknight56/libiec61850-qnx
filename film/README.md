@@ -11,7 +11,7 @@ The captions on screen match the words and times in `captions.srt`.
 | 00:24 | Load | 8 s | Live status page | Two busy processes run while the page shows pickup to trip and trip to acknowledgement for each fault. |
 | 00:32 | Client | 6 s | Original terminal recording | The client reads a value and receives a report. |
 | 00:38 | Settings | 8 s | Original terminal recording | The helper rejects the unsafe value and keeps the last good settings. |
-| 00:46 | Results | 6 s | Results card | The fresh clone check on 3 December 2026 passed 10 of 10 rows. |
+| 00:46 | Results | 6 s | Results card | The declared fresh clone check on 4 December 2026 passed 10 of 10 rows. |
 | 00:52 | Page | 3 s | Last frame of the load clip | The film ends on the page with all three fault rows. |
 
 The browser opens the page served by the relay guest before each fault run.

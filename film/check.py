@@ -31,10 +31,10 @@ STILLS = {"01-fault": 6, "03-client": 4, "04-settings": 7}
 REQUIRED = {
     "03-client": ("PASS: read", "Subscribed and received"),
     "04-settings": ("11000", "Rejected", "Accepted file unchanged."),
-    "05-gate": ("Fresh clone  /  3 December 2026",
+    "05-gate": ("Fresh clone  /  4 December 2026",
                 "Receive every fault trip and stay quiet without faults",
                 "T7 Deliver trips during load and restart PASS",
-                "QEMU test machine", "T7 from a rerun"),
+                "QEMU test machine", "0 of 1000 breaker acknowledgements"),
     **{stem: ("Timings on a QEMU test machine",) for stem in ("01-fault", "02-repeats", "02-timing", "06-page")},
 }
 BANNED = re.compile(
