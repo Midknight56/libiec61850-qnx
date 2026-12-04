@@ -29,6 +29,8 @@ GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
 GATE_DATE = "4 December 2026"
 # Clips that show live relay clock times carry the note beside their caption.
 TIMED = {*BROWSER_CLIPS, "06-page"}
+# The film sets a long pickup delay on purpose so each step stays on screen. film/record.sh writes these values.
+FILM_DELAY_MS = {"01-fault": 1500, "02-repeats": 1500, "02-timing": 1000, "06-page": 1000}
 
 
 def font(size, face="Sans"):
@@ -47,6 +49,9 @@ def canvas(stem):
     draw.text((960, 1018), CLIPS[stem][1], font=font(42), fill=TEXT, anchor="mm")
     if stem in TIMED:
         draw.text((1890, 1068), f"Timings on a {CARD_NOTE}", font=font(22), fill=MUTED, anchor="rs")
+    if stem in FILM_DELAY_MS:
+        draw.text((30, 1068), f"Film setting: {FILM_DELAY_MS[stem]} ms delay from pickup to trip",
+                  font=font(22), fill=MUTED, anchor="ls")
     return image, draw
 
 

@@ -35,7 +35,8 @@ REQUIRED = {
                 "Receive every fault trip and stay quiet without faults",
                 "T7 Deliver trips during load and restart PASS",
                 "QEMU test machine", "0 of 1000 breaker acknowledgements", "11 of 11000 acknowledgements"),
-    **{stem: ("Timings on a QEMU test machine",) for stem in ("01-fault", "02-repeats", "02-timing", "06-page")},
+    **{stem: ("Timings on a QEMU test machine", f"Film setting: {delay} ms delay from pickup to trip")
+       for stem, delay in (("01-fault", 1500), ("02-repeats", 1500), ("02-timing", 1000), ("06-page", 1000))},
 }
 BANNED = re.compile(
     r"\b(?:qemu|wireshark|tshark|simulated|fake|sample|lane|worker|lead|chromium|chrome|"

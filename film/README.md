@@ -19,7 +19,7 @@ The load recording starts when the first fault appears. In the opening clip,
 a 1500 ms pickup delay gives the viewer
 time to see pickup before the trip. The repeat clip displays the final
 counts once the breaker writes its summary. The load clip uses a 1000 ms
-pickup setting so the fault rows appear one at a time. The page subtracts
+pickup setting so the fault rows appear one at a time. Each clip says its delay setting on screen. The page subtracts
 relay clock readings for each fault. The capture changes type size and
 spacing and shows the panels that fit each clip.
 

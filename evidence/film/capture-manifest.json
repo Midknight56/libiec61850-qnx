@@ -5,7 +5,7 @@
       "capture/01-fault.mp4": "779ff263c410a44d8ec50fce450816b25bec281b79b1d612fa85ff140817cdec",
       "capture/01-fault.json": "77ce8d63ef42c72f8cede59cea1e24b265829dae987f64f7d8c5112cb7956dbf"
     },
-    "clip_sha256": "ca04673b990c06e00af922546e4f79da4ccd2576b4fbe3964000c32972706712"
+    "clip_sha256": "00932bf9e186c0a918532dc1d9d0c210f2785aa7869e78786fbc441d07c13913"
   },
   "02-repeats": {
     "source": "browser capture",
@@ -13,7 +13,7 @@
       "capture/02-repeats.mp4": "b7009fbc2781f0ffe9492634147c24ab0ba72c9452cdbdb90f0e0f6a380d5386",
       "capture/02-repeats.json": "95ff096e9f49a6be2198afc6897d9ddaa0924bd1c1b4bfa3fdfe6e49cb8fb696"
     },
-    "clip_sha256": "7d847768cbe4449e85375c3b45df0695ceaba4b92a2e9d245105ad46b350e5b7"
+    "clip_sha256": "0855f5c222e31164b8850e1e810fdb9da3af83f48c99f551c7fdc2152374c7c6"
   },
   "02-timing": {
     "source": "browser capture",
@@ -21,7 +21,7 @@
       "capture/02-timing.mp4": "f0cf68c79b72f75650df428979c1f8d5ab394785495e04d133446e4e296bd744",
       "capture/02-timing.json": "7262f588436e87c67d80a46464748b82884bb382f4fa88ff9b17b17da3eb1898"
     },
-    "clip_sha256": "cedcc64cb4fc3646c02c6d778c646e57d71266243360976ca344c5f0bbc17fc5"
+    "clip_sha256": "b98515425283ce73d5416a7337646e49cf1f7340d95028f108821d989957d4ce"
   },
   "03-client": {
     "source": "terminal recording",
@@ -47,6 +47,6 @@
     "files": {
       "capture/02-timing.mp4": "f0cf68c79b72f75650df428979c1f8d5ab394785495e04d133446e4e296bd744"
     },
-    "clip_sha256": "5fbc91b461bb4a02fe7bca29582892e72b8131431c798f0c9b92a17476138918"
+    "clip_sha256": "d83bcbb95b2f4115eb137adc5ec270b2d23abbb40d6d77f027c7c9110c30a187"
   }
 }
