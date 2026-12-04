@@ -1,5 +1,7 @@
 # Why some T7 acknowledgements came late
 
+All runs here were on QEMU test machines on one x86_64 PC, with 3 to 5 guests active at the start of each run. Two clocks appear below. The PC's clock times the bus capture. The relay's clock, inside the relay guest, times the relay's own records.
+
 Short answer: the relay guest stopped running for short spells, all inside one burst of less than half a second, while the PC kept running. The breaker's reply was on the network 2.7 to 9.6 ms after the trip frame, before the relay recorded it 9 to 33 ms after the trip. QNX priorities order the work inside a guest. They cannot give a guest CPU time that the emulator on the PC does not give it. The [8 ms pass rule](../tests/target/load/README.md#pass-rule) is unchanged.
 
 ## How we looked
