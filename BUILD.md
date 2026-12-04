@@ -41,6 +41,11 @@
    ```bash
    bash scripts/demo.sh
    ```
-   The script prints the page address and a command to plant a fault. Press Ctrl+C to stop the lab.
+   The script prints the page address, a command to plant a fault, the breaker totals command and a settings command. Press Ctrl+C to stop the lab.
+9. In a second terminal, with the same `FOUNDATION_WORK` and `GUEST_PREFIX`, plant a fault with the printed command. Then run:
+   ```bash
+   bash scripts/demo.sh --breaker-totals
+   ```
+   The page shows the breaker's opens and duplicate trip frames. Then run the printed `bash scripts/demo.sh --settings` command. The page shows the checker's rejection of the 11000 A pickup. [Saved demo check](tests/target/demo/green.txt)
 
 For the guided lab with manual guest setup, see the [lab guide](codelab/markdown/iec61850-first-device/iec61850-first-device.md).
