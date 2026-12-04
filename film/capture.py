@@ -26,6 +26,7 @@ STYLE = """
     h2 { font-size: 31px; margin: 0 0 12px; }
     th, td { font-size: 30px; padding: 5px 14px; }
     #fault-empty { font-size: 30px; }
+    #settings-panel pre, #settings-panel .label { font-size: 24px; }
     header { margin-bottom: 24px; }
     .diagram { margin-bottom: 24px; }
     .diagram > div:not(.wire) { padding: 22px 30px; }

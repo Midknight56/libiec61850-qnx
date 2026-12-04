@@ -74,6 +74,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { padding: .6rem; border-bottom: 1px solid var(--edge); text-align: left; }
 th { color: var(--muted); font-weight: 600; }
 td { white-space: nowrap; font-family: var(--mono); }
+td:first-child { font-family: system-ui, sans-serif; }
 #event-count { margin-bottom: 0; }
 #breaker-counts { margin-top: 1rem; }
 #breaker-counts strong { color: var(--text); }
