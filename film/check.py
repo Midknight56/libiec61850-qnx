@@ -34,7 +34,8 @@ REQUIRED = {
     "05-gate": ("Fresh clone  /  3 December 2026",
                 "Receive every fault trip and stay quiet without faults",
                 "T7 Deliver trips during load and restart PASS",
-                "QEMU test machine"),
+                "QEMU test machine", "T7 from a rerun"),
+    **{stem: ("Timings on a QEMU test machine",) for stem in ("01-fault", "02-repeats", "02-timing", "06-page")},
 }
 BANNED = re.compile(
     r"\b(?:qemu|wireshark|tshark|simulated|fake|sample|lane|worker|lead|chromium|chrome|"

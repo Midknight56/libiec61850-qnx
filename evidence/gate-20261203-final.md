@@ -19,7 +19,7 @@ The PC owner started a game on the same PC during T7, at about 6:43 PM. That T7 
 | T9 | Verify the secure link | PASS |
 ```
 
-10 of 10 rows passed. The T7 rerun had 0 of 1000 late trips and 0 of 1000 late breaker acknowledgements. Every T7 run since the pass rule was committed, counted or not, is listed in [tests-trip-delay-runs.md](tests-trip-delay-runs.md).
+10 of 10 rows passed. The T7 rerun had 0 of 1000 late trips and 0 of 1000 late breaker acknowledgements. Across the 10 counted T7 runs since the pass rule, 11 of 10000 breaker acknowledgements and 2 of 10000 trips were late, all on QEMU test machines. Every T7 run since the pass rule was committed, counted or not, is listed in [tests-trip-delay-runs.md](tests-trip-delay-runs.md).
 
 ## Result lines from each row
 

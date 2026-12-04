@@ -1,6 +1,6 @@
 # Why some T7 acknowledgements came late
 
-Short answer: the relay guest stopped running for short spells, all inside one burst of less than half a second, while the PC kept running. The breaker's reply was already on the network. QNX priorities order the work inside a guest. They cannot give a guest CPU time that the emulator on the PC does not give it. The [8 ms pass rule](../tests/target/load/README.md#pass-rule) is unchanged.
+Short answer: the relay guest stopped running for short spells, all inside one burst of less than half a second, while the PC kept running. The breaker's reply was on the network 2.7 to 9.6 ms after the trip frame, before the relay recorded it 9 to 33 ms after the trip. QNX priorities order the work inside a guest. They cannot give a guest CPU time that the emulator on the PC does not give it. The [8 ms pass rule](../tests/target/load/README.md#pass-rule) is unchanged.
 
 ## How we looked
 
@@ -34,7 +34,7 @@ Every frame and time above is in the [bus trace](t7-runs/1655-bus-trace.txt). Th
 
 ## What it means
 
-1. **The breaker answered in time.** Its reply reached the PC's network 2.7 to 9.6 ms after the trip frame. The relay wrote it down 9 to 33 ms after the trip.
+1. **The breaker's reply came before the relay saw it.** Its reply reached the PC's network 2.7 to 9.6 ms after the trip frame. The relay wrote it down 9 to 33 ms after the trip. Fault 52's reply took 9.6 ms even on the network, past the 8 ms rule, so the bus times alone do not clear every late acknowledgement.
 2. **The relay guest was not running.** In faults 42, 52 and 53 the third trip frame left at 22.6, 21.0 and 32.6 ms instead of about 12 ms. That frame comes from the priority 21 thread, which nothing inside the guest can hold back. The receiving thread was late by about the same amount. Both threads stopped together, so the guest's CPUs stopped.
 3. **The PC did not stop.** The probe on the PC logged 0 pauses of more than 5 ms during the whole run ([bus trace](t7-runs/1655-bus-trace.txt), line 3). Only the relay guest lost time.
 

@@ -27,6 +27,8 @@ FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 GATE = OUTPUT.parent / "gate-20261203-final.md"
 GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
 GATE_DATE = "3 December 2026"
+# Clips that show live relay clock times carry the note beside their caption.
+TIMED = {*BROWSER_CLIPS, "06-page"}
 
 
 def font(size, face="Sans"):
@@ -43,6 +45,8 @@ def canvas(stem):
     draw.rectangle((0, BODY_HEIGHT, 1920, 1080), fill="#0b1419")
     draw.line((0, BODY_HEIGHT, 1920, BODY_HEIGHT), fill=EDGE, width=2)
     draw.text((960, 1018), CLIPS[stem][1], font=font(42), fill=TEXT, anchor="mm")
+    if stem in TIMED:
+        draw.text((1890, 1068), f"Timings on a {CARD_NOTE}", font=font(22), fill=MUTED, anchor="rs")
     return image, draw
 
 
@@ -73,7 +77,7 @@ def gate_card():
             title = "Receive every fault trip and stay quiet without faults"
         label(draw, (245, y), title, 33)
         label(draw, (1620, y), result, 33, MINT if result == "PASS" else CORAL, "Sans-Bold")
-    label(draw, (128, 860), "T7: 0 of 1000 breaker acknowledgements came more than 8 ms after the trip.",
+    label(draw, (128, 860), "T7 from a rerun: the first run overlapped other load, shown in the record, not counted.",
           28, MUTED)
     return image
 

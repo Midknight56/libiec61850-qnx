@@ -24,7 +24,7 @@ All figures were measured in the QEMU emulator on one x86_64 PC. "Guests" is the
 
 Total over the 10 counted runs: 11 of 10000 acknowledgements were late (0, 2, 1, 0, 0, 0, 0, 8, 0, 0). 2 of 10000 trips were late, both in the 4:55 PM run. T7 failed in the 6:56 AM, 10:57 AM and 4:55 PM runs and passed in the other 7. The 6:40 PM run, not counted, had 0 late trips and 0 late acknowledgements.
 
-The first three late acknowledgements took 12 ms, 60 ms and 9 ms. The 4:55 PM run caught 8 more and 2 late trips, all in one burst of less than half a second, with a bus capture running. The capture shows the breaker's reply on the network in time while the relay guest's own threads stopped. The relay guest was not given CPU time by the emulator for a short spell. [The cause, in detail](t7-late-ack-cause.md).
+The first three late acknowledgements took 12 ms, 60 ms and 9 ms. The 4:55 PM run caught 8 more and 2 late trips, all in one burst of less than half a second, with a bus capture running. The capture shows the breaker's reply on the network 2.7 to 9.6 ms after the trip frame, while the relay recorded it 9 to 33 ms after the trip and the relay guest's own threads stopped. The relay guest was not given CPU time by the emulator for a short spell. [The cause, in detail](t7-late-ack-cause.md).
 
 ## Control: all relay threads at priority 10
 
