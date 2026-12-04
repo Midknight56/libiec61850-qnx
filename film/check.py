@@ -34,7 +34,7 @@ REQUIRED = {
     "05-gate": ("Fresh clone  /  4 December 2026",
                 "Receive every fault trip and stay quiet without faults",
                 "T7 Deliver trips during load and restart PASS",
-                "QEMU test machine", "0 of 1000 breaker acknowledgements"),
+                "QEMU test machine", "0 of 1000 breaker acknowledgements", "11 of 11000 acknowledgements"),
     **{stem: ("Timings on a QEMU test machine",) for stem in ("01-fault", "02-repeats", "02-timing", "06-page")},
 }
 BANNED = re.compile(

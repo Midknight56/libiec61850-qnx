@@ -77,8 +77,10 @@ def gate_card():
             title = "Receive every fault trip and stay quiet without faults"
         label(draw, (245, y), title, 33)
         label(draw, (1620, y), result, 33, MINT if result == "PASS" else CORAL, "Sans-Bold")
-    label(draw, (128, 860), "T7: 0 of 1000 breaker acknowledgements came more than 8 ms after the trip.",
-          28, MUTED)
+    label(draw, (128, 842), "T7 in this run: 0 of 1000 breaker acknowledgements came more than 8 ms after the trip.",
+          26, MUTED)
+    label(draw, (128, 876), "All 11 counted runs: 11 of 11000 acknowledgements and 2 of 11000 trips late.",
+          26, MUTED)
     return image
 
 
