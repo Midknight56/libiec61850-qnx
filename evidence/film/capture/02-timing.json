@@ -100,12 +100,12 @@
   ],
   "observed": {
     "pickup": 0,
-    "open": 10,
+    "open": 11,
     "totals": null,
     "faults": {
-      "1": 10,
+      "1": 11,
       "2": 21,
-      "3": 41
+      "3": 42
     }
   },
   "relay_port": 8080,
@@ -148,7 +148,7 @@
     },
     {
       "sequence": 2,
-      "time_ms": 2021,
+      "time_ms": 2023,
       "kind": "breaker_open",
       "current_a": 625
     },
@@ -172,7 +172,7 @@
     },
     {
       "sequence": 3,
-      "time_ms": 3039,
+      "time_ms": 3037,
       "kind": "breaker_open",
       "current_a": 625
     },
@@ -226,7 +226,7 @@
       ],
       [
         "2",
-        "2021 ms",
+        "2023 ms",
         "Breaker open",
         "625 A"
       ],
@@ -250,7 +250,7 @@
       ],
       [
         "3",
-        "3039 ms",
+        "3037 ms",
         "Breaker open",
         "625 A"
       ],
@@ -272,25 +272,25 @@
         "2",
         "Breaker open",
         "1000 ms",
-        "2 ms"
+        "4 ms"
       ],
       [
         "3",
         "Breaker open",
         "1000 ms",
-        "4 ms"
+        "2 ms"
       ]
     ],
     "totals": []
   },
   "busy_processes": {
     "before": [
-      2547741,
-      2547743
+      2252829,
+      2252831
     ],
     "after": [
-      2547741,
-      2547743
+      2252829,
+      2252831
     ]
   }
 }
