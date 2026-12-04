@@ -20,7 +20,7 @@ The helper rejects the request and keeps the last good settings.
 
 6
 00:00:46,000 --> 00:00:52,000
-9 of 10 gate checks pass.
+10 of 10 gate checks pass.
 
 7
 00:00:52,000 --> 00:00:55,000

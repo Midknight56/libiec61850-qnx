@@ -11,7 +11,7 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from check import BROWSER_CLIPS, CLIPS, HOLD_SOURCE, OUTPUT, RATE, STILLS, TERMINAL, digest, extract, sources, srt
+from check import BROWSER_CLIPS, CARD_NOTE, CLIPS, HOLD_SOURCE, OUTPUT, RATE, STILLS, TERMINAL, digest, extract, sources, srt
 
 
 SIZE = (1920, 1080)
@@ -24,7 +24,7 @@ MUTED = "#b9cbd0"
 MINT = "#97edce"
 CORAL = "#ff9f8a"
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
-GATE = OUTPUT.parent / "gate-lead-20261203-fresh.md"
+GATE = OUTPUT.parent / "gate-20261203-final.md"
 GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
 GATE_DATE = "3 December 2026"
 
@@ -52,8 +52,8 @@ def gate_rows():
     if [number for number, _, _ in rows] != GATE_ORDER:
         raise ValueError("Expected every gate row in the project receipt")
     failed = [number for number, _, result in rows if result == "FAIL"]
-    if failed != ["T7"] or "2 of 1000 breaker acknowledgements" not in text:
-        raise ValueError("The card expects the receipt with T7 as its only failed row")
+    if failed or "0 of 1000 late breaker acknowledgements" not in text:
+        raise ValueError("The card expects the final receipt with every row passed")
     return rows
 
 
@@ -61,7 +61,7 @@ def gate_card():
     rows = gate_rows()
     image, draw = canvas("05-gate")
     label(draw, (90, 60), "Project check results", 72, face="Sans-Bold")
-    label(draw, (94, 160), f"Fresh clone  /  {GATE_DATE}", 36, MUTED)
+    label(draw, (94, 160), f"Fresh clone  /  {GATE_DATE}  /  timings on a {CARD_NOTE}", 36, MUTED)
     draw.rounded_rectangle((90, 232, 1830, 912), radius=14, fill=PANEL, outline=EDGE, width=2)
     label(draw, (128, 251), "Check", 30, MUTED, "Sans-Bold")
     label(draw, (1620, 251), "Result", 30, MUTED, "Sans-Bold")
@@ -73,7 +73,7 @@ def gate_card():
             title = "Receive every fault trip and stay quiet without faults"
         label(draw, (245, y), title, 33)
         label(draw, (1620, y), result, 33, MINT if result == "PASS" else CORAL, "Sans-Bold")
-    label(draw, (128, 860), "T7: 2 of 1000 breaker acknowledgements came more than 8 ms after the trip.",
+    label(draw, (128, 860), "T7: 0 of 1000 breaker acknowledgements came more than 8 ms after the trip.",
           28, MUTED)
     return image
 

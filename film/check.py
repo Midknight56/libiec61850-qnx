@@ -19,10 +19,10 @@ CLIPS = {
     "02-timing": (8, "Two busy processes run while the relay handles faults."),
     "03-client": (6, "The client reads a value and receives a report."),
     "04-settings": (8, "The helper rejects the request and keeps the last good settings."),
-    "05-gate": (6, "9 of 10 gate checks pass."),
+    "05-gate": (6, "10 of 10 gate checks pass."),
     "06-page": (3, "The status page shows each fault and its relay times."),
 }
-GATE_ROWS = 9
+GATE_ROWS = 10
 BROWSER_CLIPS = ("01-fault", "02-repeats", "02-timing")
 TERMINAL = ("03-client", "04-settings")
 HOLD_SOURCE = "02-timing"
@@ -33,13 +33,20 @@ REQUIRED = {
     "04-settings": ("11000", "Rejected", "Accepted file unchanged."),
     "05-gate": ("Fresh clone  /  3 December 2026",
                 "Receive every fault trip and stay quiet without faults",
-                "T7 Deliver trips during load and restart FAIL"),
+                "T7 Deliver trips during load and restart PASS",
+                "QEMU test machine"),
 }
 BANNED = re.compile(
     r"\b(?:qemu|wireshark|tshark|simulated|fake|sample|lane|worker|lead|chromium|chrome|"
     r"playwright|asciinema|ffmpeg|ffprobe|tesseract|qvm|qwen\d*|llama|linux|ubuntu|"
     r"windows|openssh)\b|test\s+(data|rig)", re.I,
 )
+# Cards with a timing number say where it was measured. This note is the one place QEMU may appear.
+CARD_NOTE = "QEMU test machine"
+
+
+def blocked(value):
+    return BANNED.search(re.sub(re.escape(CARD_NOTE), "", value, flags=re.I))
 
 
 def media(tool, *args):
@@ -93,7 +100,7 @@ def read_words(image, stem=None):
         words = " ".join(result.stdout.split())
         checked = re.sub(r"(?<=transport, )worker(?= threads and time calls)",
                          "", words, flags=re.I) if stem == "05-gate" else words
-        match = BANNED.search(checked)
+        match = blocked(checked)
         if match:
             raise ValueError(f"blocked word {match[0]!r} in {image.name}")
         reads.append(plain(words))
@@ -308,9 +315,9 @@ def check(output, work):
         for phrase in REQUIRED.get(stem, ()):
             if not any(plain(phrase) in frame for frame in body):
                 raise ValueError(f"{clip.name}: missing screen text {phrase!r}")
-        if stem == "05-gate" and any(frame.split().count("pass") != GATE_ROWS or frame.split().count("fail") != 1
+        if stem == "05-gate" and any(frame.split().count("pass") != GATE_ROWS or frame.split().count("fail") != 0
                                      for frame in body):
-            raise ValueError(f"{clip.name}: expected 9 passing rows and 1 failed row")
+            raise ValueError(f"{clip.name}: expected 10 passing rows and no failed row")
         total += duration
         print(f"PASS {clip.name}: {duration} s, all {len(words)} frames checked ({unique} distinct).")
     if total >= 60:

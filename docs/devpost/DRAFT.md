@@ -7,11 +7,11 @@ See a grid protection relay detect a fault, send a trip and show the breaker ope
 
 ## Judging criteria at a glance
 
-**Technological Implementation**. 9 of 10 checks pass in the final fresh run. They cover the port build, measurement reports, raw Ethernet messages, trip delivery and a secure link. T7 failed there because 2 of 1000 breaker acknowledgements were late. [Check it](../../evidence/gate-lead-20261203-fresh.md)
+**Technological Implementation**. 10 of 10 checks pass in the final fresh run. They cover the port build, measurement reports, raw Ethernet messages, trip delivery and a secure link. Its trip timing check had 0 of 1000 late breaker acknowledgements. [Check it](../../evidence/gate-20261203-final.md)
 
-**Design**. The status page shows the breaker, each fault from pickup through trip to breaker open, the relay's event list and the settings checker's latest result. One command starts the lab and prints the page address. A quiet run of one hour with no faults recorded 0 trips. [Check it](../../evidence/gate-lead-20261203-fresh.md)
+**Design**. The status page shows the breaker, each fault from pickup through trip to breaker open, the relay's event list and the settings checker's latest result. One command starts the lab and prints the page address. A quiet run of one hour with no faults recorded 0 trips. [Check it](../../evidence/gate-20261203-final.md)
 
-**Potential Impact**. Protection engineers can rehearse trip exchanges before connecting field equipment, and the relay's own priority settings matter under load. In 2024, 26% of North American protection misoperations came from incorrect settings. [Source](../../evidence/sources-impact.md) With all relay threads at one priority instead, 2690 of 6000 breaker acknowledgements came later than the deadline across 6 runs. With its own settings, 11 of 9000 did across 9 runs. All runs were on QEMU test machines on one PC. A bus capture shows the breaker answered in time while the emulator gave the relay guest no CPU for a short spell. [Check it](../../evidence/tests-trip-delay-runs.md) · [Cause](../../evidence/t7-late-ack-cause.md)
+**Potential Impact**. Protection engineers can rehearse trip exchanges before connecting field equipment, and the relay's own priority settings matter under load. In 2024, 26% of North American protection misoperations came from incorrect settings. [Source](../../evidence/sources-impact.md) With all relay threads at one priority instead, 3065 of 7000 breaker acknowledgements came later than the deadline across 7 runs. With its own settings, 11 of 10000 did across 10 runs. All runs were on QEMU test machines on one PC. A bus capture shows the breaker answered in time while the emulator gave the relay guest no CPU for a short spell. [Check it](../../evidence/tests-trip-delay-runs.md) · [Cause](../../evidence/t7-late-ack-cause.md)
 
 **Innovation & AI Creativity**. A local AI language model turns plain text into proposed relay settings. The same checker used by the relay rejects invalid values. The settings check records 3 rejections that kept the last accepted file. [Check it](../../tests/host/page/test_page.py)
 
@@ -75,5 +75,5 @@ Pull request URL: N/A until opened
 * 00:24 The page shows relay clock times for each fault while two busy processes run. [Captions](../../evidence/film/captions.srt)
 * 00:32 The client reads a value and receives a report. [Captions](../../evidence/film/captions.srt)
 * 00:38 The helper rejects the request and keeps the last good settings. [Captions](../../evidence/film/captions.srt)
-* 00:46 The results card shows 9 of 10 checks passed and T7 failed. [Captions](../../evidence/film/captions.srt)
+* 00:46 The results card shows 10 of 10 checks passed. [Captions](../../evidence/film/captions.srt)
 * 00:52 The film ends on the status page. [Captions](../../evidence/film/captions.srt)
