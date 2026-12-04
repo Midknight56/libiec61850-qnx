@@ -252,15 +252,16 @@ if [[ ${1:-} == --check ]]; then
         echo "Expected the page to serve the pickup rejection. Received: $result" >&2
         exit 1
     fi
-    # The page answers 404 while no settings file has been accepted.
-    if curl -fs --max-time 5 -o /dev/null "${url}settings"; then
-        echo 'Expected no accepted settings after a rejection.' >&2
+    # The page answers 404 while no settings file has been accepted. Any other answer fails.
+    settings_status=$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' "${url}settings" || :)
+    if [[ $settings_status != 404 ]]; then
+        echo "Expected HTTP 404 for the empty settings panel. Received ${settings_status:-no answer}." >&2
         exit 1
     fi
     cleanup
     trap - EXIT
     echo "PASS: page serves the breaker totals: $totals"
-    echo 'PASS: page serves the checker rejection of the 11000 A pickup and no accepted settings'
+    echo 'PASS: page serves the checker rejection of the 11000 A pickup and HTTP 404 for accepted settings'
     echo 'PASS: demo started, one fault went from pickup to breaker open, page answered'
 else
     while true; do sleep 1; done
