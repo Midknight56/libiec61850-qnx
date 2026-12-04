@@ -252,7 +252,8 @@ if [[ ${1:-} == --check ]]; then
         echo "Expected the page to serve the pickup rejection. Received: $result" >&2
         exit 1
     fi
-    if curl -fsS --max-time 5 -o /dev/null "${url}settings"; then
+    # The page answers 404 while no settings file has been accepted.
+    if curl -fs --max-time 5 -o /dev/null "${url}settings"; then
         echo 'Expected no accepted settings after a rejection.' >&2
         exit 1
     fi
