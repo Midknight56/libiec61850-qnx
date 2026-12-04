@@ -39,6 +39,7 @@ SUMMARY = """
     #faults th, #faults td { font-size: 38px; padding: 14px 24px; }
     #faults-heading { font-size: 36px; }
     #breaker-counts > div { padding: 10px 30px; }
+    #breaker-counts strong { font-size: 52px; }
 """
 REPEATS = """
     #faults th:nth-child(n+3), #faults td:nth-child(n+3) { display: none; }
