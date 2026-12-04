@@ -26,11 +26,18 @@ STYLE = """
     h2 { font-size: 31px; margin: 0 0 12px; }
     th, td { font-size: 30px; padding: 5px 14px; }
     #fault-empty { font-size: 30px; }
+    header { margin-bottom: 24px; }
+    .diagram { margin-bottom: 24px; }
+    .diagram > div:not(.wire) { padding: 22px 30px; }
+    .diagram span { font-size: 28px; margin-bottom: 8px; }
+    .diagram strong { font-size: 33px; white-space: nowrap; }
+    .diagram > .wire { flex-basis: 100px; height: 12px; }
 """
 SUMMARY = """
-    main > .equipment, #relay-events, #settings-panel { display: none; }
-    #faults th, #faults td { font-size: 42px; padding: 22px 24px; }
-    #faults-heading { font-size: 40px; }
+    #relay-events, #settings-panel { display: none; }
+    #faults th, #faults td { font-size: 38px; padding: 14px 24px; }
+    #faults-heading { font-size: 36px; }
+    #breaker-counts > div { padding: 10px 30px; }
 """
 REPEATS = """
     #faults th:nth-child(n+3), #faults td:nth-child(n+3) { display: none; }

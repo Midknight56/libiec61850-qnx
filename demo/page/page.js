@@ -66,13 +66,15 @@ function render(log) {
         }
     }
     show(breaker, breakerState);
-    show(line, breakerState === "Open" ? "Isolated" : lineState);
+    const shownLine = breakerState === "Open" ? "Isolated" : lineState;
+    show(line, shownLine);
+    line.dataset.state = shownLine;
     breaker.dataset.state = breakerState;
     const recent = valid.slice(-100);
     const rows = document.createDocumentFragment();
     for (const event of recent) {
         addRow(rows, [event.sequence, `${event.time_ms} ms`, labels.get(event.kind),
-            `${event.current_a} A`]);
+            `${event.current_a} A`], event.kind);
     }
     events.replaceChildren(rows);
     const summary = recent.length ? `Showing ${recent.length} of ${valid.length} events` :
@@ -81,8 +83,10 @@ function render(log) {
     renderFaults(valid);
 }
 
-function addRow(rows, values) {
+function addRow(rows, values, kind) {
     const row = rows.appendChild(document.createElement("tr"));
+    if (kind)
+        row.dataset.kind = kind;
     for (const value of values)
         row.insertCell().textContent = value;
 }
@@ -105,7 +109,7 @@ function renderFaults(records) {
         const latest = fault.breaker_open !== undefined ? "Breaker open" :
             fault.trip !== undefined ? "Trip" : "Pickup";
         addRow(rows, [sequence, latest, elapsed(fault.pickup, fault.trip),
-            elapsed(fault.trip, fault.breaker_open)]);
+            elapsed(fault.trip, fault.breaker_open)], Object.keys(fault).pop());
     }
     faults.replaceChildren(rows);
     document.getElementById("fault-empty").hidden = bySequence.size > 0;

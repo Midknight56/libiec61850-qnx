@@ -16,13 +16,18 @@ from check import BROWSER_CLIPS, CARD_NOTE, CLIPS, HOLD_SOURCE, OUTPUT, RATE, ST
 
 SIZE = (1920, 1080)
 BODY_HEIGHT = 956
-BG = "#101c22"
-PANEL = "#17282f"
-EDGE = "#39515a"
-TEXT = "#edf4f6"
-MUTED = "#b9cbd0"
-MINT = "#97edce"
-CORAL = "#ff9f8a"
+# The control room look: charcoal page, amber accent, red for trip and green for closed.
+# The terminal stays black with light text, as a real QNX screen does.
+BG = "#23262b"
+PANEL = "#2e3238"
+EDGE = "#4a4f57"
+TEXT = "#e9e6df"
+MUTED = "#c3beb2"
+AMBER = "#ffb000"
+GREEN = "#3fb950"
+RED_TEXT = "#ff7a7e"
+BAR = "#1a1c20"
+TERMINAL_BG = "#000000"
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 GATE = OUTPUT.parent / "gate-20261204.md"
 GATE_ORDER = ["T1", "T0", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
@@ -42,10 +47,10 @@ def label(draw, position, text, size, color=TEXT, face="Sans"):
 
 
 def canvas(stem):
-    image = Image.new("RGB", SIZE, BG)
+    image = Image.new("RGB", SIZE, TERMINAL_BG if stem in TERMINAL else BG)
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, BODY_HEIGHT, 1920, 1080), fill="#0b1419")
-    draw.line((0, BODY_HEIGHT, 1920, BODY_HEIGHT), fill=EDGE, width=2)
+    draw.rectangle((0, BODY_HEIGHT, 1920, 1080), fill=BAR)
+    draw.line((0, BODY_HEIGHT, 1920, BODY_HEIGHT), fill=AMBER, width=3)
     draw.text((960, 1018), CLIPS[stem][1], font=font(42), fill=TEXT, anchor="mm")
     if stem in TIMED:
         draw.text((1890, 1068), f"Timings on a {CARD_NOTE}", font=font(22), fill=MUTED, anchor="rs")
@@ -69,19 +74,20 @@ def gate_rows():
 def gate_card():
     rows = gate_rows()
     image, draw = canvas("05-gate")
-    label(draw, (90, 60), "Project check results", 72, face="Sans-Bold")
-    label(draw, (94, 160), f"Fresh clone  /  {GATE_DATE}  /  timings on a {CARD_NOTE}", 36, MUTED)
-    draw.rounded_rectangle((90, 232, 1830, 912), radius=14, fill=PANEL, outline=EDGE, width=2)
+    draw.rectangle((90, 56, 98, 196), fill=AMBER)
+    label(draw, (122, 60), "Project check results", 72, face="Sans-Bold")
+    label(draw, (126, 160), f"Fresh clone  /  {GATE_DATE}  /  timings on a {CARD_NOTE}", 36, MUTED)
+    draw.rectangle((90, 232, 1830, 912), fill=PANEL, outline=EDGE, width=2)
     label(draw, (128, 251), "Check", 30, MUTED, "Sans-Bold")
     label(draw, (1620, 251), "Result", 30, MUTED, "Sans-Bold")
     for index, (number, title, result) in enumerate(rows):
         y = 312 + index * 54
         draw.line((128, y - 10, 1792, y - 10), fill=EDGE)
-        label(draw, (128, y), number, 33, MINT, "SansMono")
+        label(draw, (128, y), number, 33, AMBER, "SansMono")
         if number == "T6":
             title = "Receive every fault trip and stay quiet without faults"
         label(draw, (245, y), title, 33)
-        label(draw, (1620, y), result, 33, MINT if result == "PASS" else CORAL, "Sans-Bold")
+        label(draw, (1620, y), result, 33, GREEN if result == "PASS" else RED_TEXT, "Sans-Bold")
     label(draw, (128, 842), "T7 in this run: 0 of 1000 breaker acknowledgements came more than 8 ms after the trip.",
           26, MUTED)
     label(draw, (128, 876), "All 11 counted runs: 11 of 11000 acknowledgements and 2 of 11000 trips late.",
@@ -131,7 +137,7 @@ def terminal_image(stem, body):
     for index, line in enumerate(body.split("\n")[-18:]):
         face = "SansMono"
         size = 34
-        color = MINT if line.startswith(("QNX> ", "> ")) else TEXT
+        color = AMBER if line.startswith(("QNX> ", "> ")) else TEXT
         if font(size, face).getlength(line) > SIZE[0] - 128:
             raise ValueError(f"{stem}: terminal line does not fit: {line!r}")
         label(draw, (64, 48 + index * 47), line, size, color, face)

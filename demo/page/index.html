@@ -13,9 +13,11 @@
       <h1>Grid relay status</h1>
       <p id="connection" role="status">Waiting for the relay log</p>
     </header>
-    <section class="equipment" aria-label="Circuit state">
+    <section class="equipment diagram" aria-label="Circuit state">
       <div id="source"><span>Source</span><strong>Current generator</strong></div>
+      <div class="wire" aria-hidden="true"></div>
       <div id="breaker"><span>Breaker</span><strong>Closed</strong></div>
+      <div class="wire after" aria-hidden="true"></div>
       <div id="line"><span>Line</span><strong>Monitoring</strong></div>
     </section>
     <section class="panel" aria-labelledby="faults-heading">

@@ -1,32 +1,81 @@
+/* Grid relay status: a power control room. Every colour is set once, here. */
 :root {
     color-scheme: dark;
     font-family: system-ui, sans-serif;
-    color: #edf4f6;
-    background: #101c22;
-    --panel: #17282f;
-    --edge: #39515a;
-    --muted: #b9cbd0;
-    --accent: #97edce;
+    --page: #23262b;
+    --panel: #2e3238;
+    --text: #e9e6df;
+    --muted: #c3beb2;
+    --edge: #4a4f57;
+    --accent: #ffb000;
+    --open: #e5484d;
+    --open-text: #ff7a7e;
+    --closed: #3fb950;
+    --mono: "DejaVu Sans Mono", ui-monospace, Consolas, monospace;
+    color: var(--text);
+    background: var(--page);
 }
 
 body { margin: 0; }
 main { max-width: 60rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
 h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0; }
 h2 { font-size: 1.15rem; margin: 0 0 1rem; }
+header { border-left: .35rem solid var(--accent); padding-left: 1rem; margin-bottom: 1rem; }
 header p, #event-count, #fault-empty, .label { color: var(--muted); }
-.equipment { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; }
+.equipment { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem; }
 .equipment[hidden] { display: none; }
-.equipment > div, .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: .5rem; padding: 1rem; }
-.equipment span { display: block; color: var(--muted); margin-bottom: .25rem; }
-.equipment strong { display: block; color: var(--accent); font-size: 1.1rem; }
-.equipment [data-state="Open"] { color: #ffca91; }
+.equipment > div, .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 0; padding: 1rem; }
+.equipment span { display: block; color: var(--muted); margin-bottom: .5rem; }
+.equipment strong { display: block; color: var(--accent); font-family: var(--mono); font-size: 1.1rem; }
+
+/* The one line diagram: source, breaker and line joined by a wire. The wire is live while the breaker is closed. */
+.diagram { display: flex; align-items: stretch; gap: 0; margin-bottom: 1.5rem; }
+.diagram > div:not(.wire) { border-top: .25rem solid var(--accent); }
+.diagram > div:not(.wire) { flex: 1 1 0; min-width: 0; padding: 2rem; }
+.diagram span { font-size: 1rem; letter-spacing: .08em; }
+.diagram strong { font-size: clamp(1rem, 2.4vw, 1.5rem); }
+.diagram > .wire { flex: 0 0 4rem; align-self: center; height: .5rem; padding: 0; border: 0;
+    background: var(--closed); box-shadow: 0 0 .6rem var(--closed); }
+.diagram:has(#breaker strong[data-state="Open"]) .wire.after {
+    background: repeating-linear-gradient(90deg, var(--edge) 0 .5rem, transparent .5rem 1rem); box-shadow: none; }
+.diagram:has(#breaker strong[data-state="Open"]) #breaker { box-shadow: 0 0 1rem rgba(229, 72, 77, .45); }
+
+/* Breaker, source and line states are lit lamps: red open, green closed, amber for pickup. */
+#source strong, #breaker strong, #line strong { display: flex; align-items: center; gap: .6em; }
+#source strong::before, #breaker strong::before, #line strong::before {
+    content: ""; flex: none; width: .8em; height: .8em; border-radius: 50%;
+    background: var(--lamp, var(--closed)); box-shadow: 0 0 .7em .12em var(--lamp, var(--closed));
+}
+#source strong { color: var(--text); }
+#breaker strong { --lamp: var(--closed); color: var(--closed); }
+#breaker strong[data-state="Open"] { --lamp: var(--open); color: var(--open-text); }
+#breaker:has(strong[data-state="Open"]) { border-color: var(--open); }
+#line strong { --lamp: var(--closed); }
+#line strong[data-state="Pickup"] { --lamp: var(--accent); color: var(--accent); }
+#line strong[data-state="Trip sent"], #line strong[data-state="Isolated"] { --lamp: var(--open); color: var(--open-text); }
+#line strong[data-state="Monitoring"] { color: var(--closed); }
+
+/* Event names take the colour of the lamp they light. */
+tr[data-kind="pickup"] td:nth-child(3), tr[data-kind="pickup"] td:nth-child(2) { color: var(--accent); }
+tr[data-kind="trip"] td:nth-child(3), tr[data-kind="trip"] td:nth-child(2),
+tr[data-kind="breaker_open"] td:nth-child(3), tr[data-kind="breaker_open"] td:nth-child(2) { color: var(--open-text); }
+tr[data-kind="reset"] td:nth-child(3) { color: var(--closed); }
+
+@media (max-width: 40rem) {
+    .diagram { flex-direction: column; }
+    .diagram > .wire { flex: 0 0 1.5rem; align-self: center; width: .5rem; height: auto; }
+    .diagram:has(#breaker strong[data-state="Open"]) .wire.after {
+        background: repeating-linear-gradient(180deg, var(--edge) 0 .5rem, transparent .5rem 1rem); }
+}
+
 .panel { margin-top: 1rem; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: .6rem; border-bottom: 1px solid var(--edge); text-align: left; }
 th { color: var(--muted); font-weight: 600; }
-td { white-space: nowrap; }
+td { white-space: nowrap; font-family: var(--mono); }
 #event-count { margin-bottom: 0; }
 #breaker-counts { margin-top: 1rem; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .4rem 0; }
+#breaker-counts strong { color: var(--text); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .4rem 0; font-family: var(--mono); }
 .label { margin: 1rem 0 .4rem; }
