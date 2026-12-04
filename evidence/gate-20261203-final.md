@@ -21,6 +21,50 @@ The PC owner started a game on the same PC during T7, at about 6:43 PM. That T7 
 
 10 of 10 rows passed. The T7 rerun had 0 of 1000 late trips and 0 of 1000 late breaker acknowledgements. Across the 10 counted T7 runs since the pass rule, 11 of 10000 breaker acknowledgements and 2 of 10000 trips were late, all on QEMU test machines. Every T7 run since the pass rule was committed, counted or not, is listed in [tests-trip-delay-runs.md](tests-trip-delay-runs.md).
 
+## Rows run again on later commits
+
+After this run, `scripts/demo.sh` gained the steps that put the breaker totals and a settings rejection on the page, in commits 80af61d and fe27832. Outside the evidence, film and text files, `scripts/demo.sh` is the only file that differs from ff3f1a3. The rows that use the demo or the page ran again from fresh clones and passed. The other rows stand at ff3f1a3. None of these rows is timed.
+
+| Row | Commit | When | Guests active at start | Result |
+| --- | --- | --- | ---: | --- |
+| T8 | 80af61d | 10:25 PM, 3 December | 1 | PASS |
+| T6 | 80af61d | 11:10 PM, 3 December, to 12:12 AM, 4 December | 1 | PASS |
+| Demo check | fe27832 | 10:46 PM, 3 December | 0 | PASS |
+| Film check | fe27832 | 10:48 PM to 11:10 PM, 3 December | 0 | PASS |
+
+fe27832 only stops the demo check from printing the expected 404 answer for a page with no accepted settings, so T6 and T8 were not run again on it.
+
+### T6 at 80af61d
+
+```
+PASS: headless page shows live pickup, trip and breaker open in order
+PASS: a device reader waited for the first pickup on the same open file after interruption
+PASS: /dev/relay/events shows 1000 distinct trips and acknowledgements for 1000 planted faults
+PASS: 2000 repeated trip frames counted only once per fault
+PASS: relay priority 20, sender priority 21 and event writer priority 10 read back
+PASS: separate 3600 second quiet run. 0 planted faults, 0 trips, 0 acknowledgements
+```
+
+### T8 at 80af61d
+
+```
+PASS: accepted settings and three checker rejections preserve the last accepted file
+PASS: headless page shows pickup, trip and breaker open in order with A and ms
+PASS: breaker stays closed until the acknowledgement newline arrives
+PASS: page shows checker rejection and keeps accepted settings visible
+PASS: fault delays and changing breaker totals come from complete records
+```
+
+### Demo check at fe27832
+
+```
+PASS: page serves the breaker totals: Breaker stopped: 1 open, 2 duplicate trip frames
+PASS: page serves the checker rejection of the 11000 A pickup and no accepted settings
+PASS: demo started, one fault went from pickup to breaker open, page answered
+```
+
+The full demo output is in [tests/target/demo/green.txt](../tests/target/demo/green.txt).
+
 ## Result lines from each row
 
 ### T0

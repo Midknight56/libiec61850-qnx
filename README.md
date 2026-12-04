@@ -32,9 +32,9 @@ bash scripts/gate.sh
 
 With the lab running, use a second terminal in the repository folder, with the same `FOUNDATION_WORK` and `GUEST_PREFIX` if you set them:
 
-1. Plant a fault with the command the lab prints. The page shows pickup, trip and breaker open.
-2. Run `bash scripts/demo.sh --breaker-totals`. The breaker stops, reports its opens and duplicate trip frames, and starts again. The page shows those totals.
-3. Run the `bash scripts/demo.sh --settings` command the lab prints. Its file asks for an 11000 A pickup. The relay's checker rejects it, and the page shows the rejection with no accepted settings.
+* Plant a fault with the command the lab prints. The page shows pickup, trip and breaker open.
+* Run `bash scripts/demo.sh --breaker-totals`. The breaker stops, reports its opens and duplicate trip frames, and starts again. The page shows those totals.
+* Then run the `bash scripts/demo.sh --settings` command the lab prints. Its file asks for an 11000 A pickup. The relay's checker rejects it, and the page shows the rejection with no accepted settings. [Saved demo check](tests/target/demo/green.txt)
 
 `bash scripts/demo.sh --check` runs these steps by itself. [Saved demo check](tests/target/demo/green.txt).
 

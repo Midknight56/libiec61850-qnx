@@ -1,7 +1,18 @@
-Waiting for the assigned guest slots.
+Build log in /home/qnx/build/gates/iec-demo-film-20261203-2246/demo/demo-files/build.log
 Starting the relay and breaker guests.
-Open the lab page at http://127.0.0.1:22272/
+Open the lab page at http://127.0.0.1:22202/
 From the repository folder, plant a fault with:
 tools/qvm sudo iec-demo-relay 'kill -s USR1 "$(cat /tmp/demo/relay.pid)"'
+Show the breaker totals on the page (the breaker restarts with new totals):
+bash scripts/demo.sh --breaker-totals
+Check a settings file. This one asks for an 11000 A pickup, so the checker rejects it:
+bash scripts/demo.sh --settings /home/qnx/build/gates/iec-demo-film-20261203-2246/demo/demo-files/too-high-pickup.conf
 Press Ctrl+C to stop the lab.
+Breaker stopped: 1 open, 2 duplicate trip frames
+The breaker is running again with new totals.
+RELAY_ERR_PICKUP
+Rejected
+RELAY_ERR_PICKUP
+PASS: page serves the breaker totals: Breaker stopped: 1 open, 2 duplicate trip frames
+PASS: page serves the checker rejection of the 11000 A pickup and no accepted settings
 PASS: demo started, one fault went from pickup to breaker open, page answered

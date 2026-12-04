@@ -1,5 +1,5 @@
-Browser closed. Process 3734516 exited. Profile has no running processes.
-Browser closed. Process 3734762 exited. Profile has no running processes.
-Browser closed. Process 30382 exited. Profile has no running processes.
+Browser closed. Process 785527 exited. Profile has no running processes.
+Browser closed. Process 792798 exited. Profile has no running processes.
+Browser closed. Process 804587 exited. Profile has no running processes.
 Guest iec-film-1 down. State inactive.
 Guest iec-film-2 down. State inactive.

@@ -13,7 +13,7 @@
     0.75,
     0.833,
     0.917,
-    1.001,
+    1.0,
     1.083,
     1.167,
     1.25,
@@ -160,73 +160,73 @@
   "events": [
     {
       "sequence": 1,
-      "time_ms": 1637,
+      "time_ms": 1561,
       "kind": "pickup",
       "current_a": 625
     },
     {
       "sequence": 1,
-      "time_ms": 3137,
+      "time_ms": 3061,
       "kind": "trip",
       "current_a": 625
     },
     {
       "sequence": 1,
-      "time_ms": 3139,
+      "time_ms": 3065,
       "kind": "breaker_open",
       "current_a": 625
     },
     {
       "sequence": 1,
-      "time_ms": 3151,
+      "time_ms": 3075,
       "kind": "reset",
       "current_a": 0
     },
     {
       "sequence": 2,
-      "time_ms": 3153,
+      "time_ms": 3077,
       "kind": "pickup",
       "current_a": 625
     },
     {
       "sequence": 2,
-      "time_ms": 4653,
+      "time_ms": 4577,
       "kind": "trip",
       "current_a": 625
     },
     {
       "sequence": 2,
-      "time_ms": 4657,
+      "time_ms": 4581,
       "kind": "breaker_open",
       "current_a": 625
     },
     {
       "sequence": 2,
-      "time_ms": 4667,
+      "time_ms": 4591,
       "kind": "reset",
       "current_a": 0
     },
     {
       "sequence": 3,
-      "time_ms": 4669,
+      "time_ms": 4593,
       "kind": "pickup",
       "current_a": 625
     },
     {
       "sequence": 3,
-      "time_ms": 6169,
+      "time_ms": 6093,
       "kind": "trip",
       "current_a": 625
     },
     {
       "sequence": 3,
-      "time_ms": 6171,
+      "time_ms": 6095,
       "kind": "breaker_open",
       "current_a": 625
     },
     {
       "sequence": 3,
-      "time_ms": 6183,
+      "time_ms": 6107,
       "kind": "reset",
       "current_a": 0
     }
@@ -238,73 +238,73 @@
     "rows": [
       [
         "1",
-        "1637 ms",
+        "1561 ms",
         "Pickup",
         "625 A"
       ],
       [
         "1",
-        "3137 ms",
+        "3061 ms",
         "Trip",
         "625 A"
       ],
       [
         "1",
-        "3139 ms",
+        "3065 ms",
         "Breaker open",
         "625 A"
       ],
       [
         "1",
-        "3151 ms",
+        "3075 ms",
         "Reset",
         "0 A"
       ],
       [
         "2",
-        "3153 ms",
+        "3077 ms",
         "Pickup",
         "625 A"
       ],
       [
         "2",
-        "4653 ms",
+        "4577 ms",
         "Trip",
         "625 A"
       ],
       [
         "2",
-        "4657 ms",
+        "4581 ms",
         "Breaker open",
         "625 A"
       ],
       [
         "2",
-        "4667 ms",
+        "4591 ms",
         "Reset",
         "0 A"
       ],
       [
         "3",
-        "4669 ms",
+        "4593 ms",
         "Pickup",
         "625 A"
       ],
       [
         "3",
-        "6169 ms",
+        "6093 ms",
         "Trip",
         "625 A"
       ],
       [
         "3",
-        "6171 ms",
+        "6095 ms",
         "Breaker open",
         "625 A"
       ],
       [
         "3",
-        "6183 ms",
+        "6107 ms",
         "Reset",
         "0 A"
       ]
@@ -314,7 +314,7 @@
         "1",
         "Breaker open",
         "1500 ms",
-        "2 ms"
+        "4 ms"
       ],
       [
         "2",

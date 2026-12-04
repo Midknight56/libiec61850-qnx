@@ -158,25 +158,25 @@
   "events": [
     {
       "sequence": 1,
-      "time_ms": 1815,
+      "time_ms": 1989,
       "kind": "pickup",
       "current_a": 625
     },
     {
       "sequence": 1,
-      "time_ms": 3315,
+      "time_ms": 3489,
       "kind": "trip",
       "current_a": 625
     },
     {
       "sequence": 1,
-      "time_ms": 3317,
+      "time_ms": 3491,
       "kind": "breaker_open",
       "current_a": 625
     },
     {
       "sequence": 1,
-      "time_ms": 3329,
+      "time_ms": 3503,
       "kind": "reset",
       "current_a": 0
     }
@@ -188,25 +188,25 @@
     "rows": [
       [
         "1",
-        "1815 ms",
+        "1989 ms",
         "Pickup",
         "625 A"
       ],
       [
         "1",
-        "3315 ms",
+        "3489 ms",
         "Trip",
         "625 A"
       ],
       [
         "1",
-        "3317 ms",
+        "3491 ms",
         "Breaker open",
         "625 A"
       ],
       [
         "1",
-        "3329 ms",
+        "3503 ms",
         "Reset",
         "0 A"
       ]
